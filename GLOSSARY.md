@@ -25,11 +25,11 @@ Also keep LinkedIn, Discord, Figma, Claude Desktop, PDF.js, models.dev, iOS, MIT
 and WCAG 2.1 AA unchanged. **Word**, when naming an import or download format, means
 **Microsoft Word**; do not translate it as the ordinary noun "word".
 
-Names in sample documents and job postings are proper nouns too: Alex Morgan, Amruth Pillai,
-Fieldnote, Northwind Labs, Parcel & Co., Lumen, and University of Porto. Keep these names
-unchanged, including inside longer sentences. Translate surrounding job titles and descriptions,
-not the person's, company's, or institution's name. Preserve place names such as Lisbon, Porto,
-and Portugal in these examples as well.
+Names in sample documents and job postings are proper nouns too: 陈默, 云集电商, 合信支付, 云启云,
+浙江大学, Lumen, Fieldnote, Northwind Labs, and Parcel & Co. Keep these names unchanged, including
+inside longer sentences. Translate surrounding job titles and descriptions, not the person's,
+company's, or institution's name. Preserve place names such as 杭州, Lisbon, and Porto in these
+examples as well.
 
 Configuration identifiers such as `ENCRYPTION_SECRET`, file extensions, example email addresses,
 and literal URLs are syntax, not translatable prose. Keep them exactly as written.
@@ -38,9 +38,11 @@ AI provider names are brand names and stay in English: OpenAI, Anthropic Claude,
 Gemini, Vercel AI Gateway, OpenRouter, Mistral AI, Cohere, xAI Grok, Groq, DeepSeek, Together.ai,
 Fireworks, Cerebras, Perplexity, Ollama.
 
-Template names are proper nouns and are never translated: Azurill, Bronzor, Chikorita, Ditgar,
-Ditto, Gengar, Glalie, Kakuna, Lapras, Leafish, Meowth, Onyx, Pikachu, Porygon, Rhyhorn, Scizor,
-Smeargle.
+Template names say what the layout looks like, so they are translated like any other interface
+word: Sidebar, Ledger, Margin, Portrait, Compact, Midnight, Frost, Classic, Fresh, Column, Crisp,
+Standard, Editorial, Spark, Minimal, Academic, Business, Studio. The stored template ids still
+carry the borrowed names they shipped with (azurill, bronzor, …); ids are storage, never shown,
+and never translated.
 
 ## The document
 

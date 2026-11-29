@@ -34,7 +34,7 @@ You own your data. No tracking, no ads, and no paid tier. Optional AI features u
 
 **Templates and Customization**
 
-- 18 templates, including the new Porygon and Smeargle, previewed with your own content
+- 18 templates, including the new Minimal and Studio, previewed with your own content
 - One-column, two-column, and ATS-safe template filters
 - Font presets, custom fonts, colors, spacing, A4 and Letter paper, and left or right sidebars
 - Fit overflowing content by adjusting density, margins, and text size
@@ -89,82 +89,82 @@ You own your data. No tracking, no ads, and no paid tier. Optional AI features u
 <table>
   <tr>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/azurill.jpg" alt="Azurill" width="150" />
-      <br /><sub><b>Azurill</b></sub>
+      <img src="apps/web/public/templates/jpg/azurill.jpg" alt="Sidebar" width="150" />
+      <br /><sub><b>Sidebar</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/bronzor.jpg" alt="Bronzor" width="150" />
-      <br /><sub><b>Bronzor</b></sub>
+      <img src="apps/web/public/templates/jpg/bronzor.jpg" alt="Ledger" width="150" />
+      <br /><sub><b>Ledger</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/chikorita.jpg" alt="Chikorita" width="150" />
-      <br /><sub><b>Chikorita</b></sub>
+      <img src="apps/web/public/templates/jpg/chikorita.jpg" alt="Margin" width="150" />
+      <br /><sub><b>Margin</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/ditto.jpg" alt="Ditto" width="150" />
-      <br /><sub><b>Ditto</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="apps/web/public/templates/jpg/gengar.jpg" alt="Gengar" width="150" />
-      <br /><sub><b>Gengar</b></sub>
-    </td>
-    <td align="center">
-      <img src="apps/web/public/templates/jpg/glalie.jpg" alt="Glalie" width="150" />
-      <br /><sub><b>Glalie</b></sub>
-    </td>
-    <td align="center">
-      <img src="apps/web/public/templates/jpg/kakuna.jpg" alt="Kakuna" width="150" />
-      <br /><sub><b>Kakuna</b></sub>
-    </td>
-    <td align="center">
-      <img src="apps/web/public/templates/jpg/lapras.jpg" alt="Lapras" width="150" />
-      <br /><sub><b>Lapras</b></sub>
+      <img src="apps/web/public/templates/jpg/ditto.jpg" alt="Compact" width="150" />
+      <br /><sub><b>Compact</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/leafish.jpg" alt="Leafish" width="150" />
-      <br /><sub><b>Leafish</b></sub>
+      <img src="apps/web/public/templates/jpg/gengar.jpg" alt="Midnight" width="150" />
+      <br /><sub><b>Midnight</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/onyx.jpg" alt="Onyx" width="150" />
-      <br /><sub><b>Onyx</b></sub>
+      <img src="apps/web/public/templates/jpg/glalie.jpg" alt="Frost" width="150" />
+      <br /><sub><b>Frost</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/persian.jpg" alt="Persian" width="150" />
-      <br /><sub><b>Persian</b></sub>
+      <img src="apps/web/public/templates/jpg/kakuna.jpg" alt="Classic" width="150" />
+      <br /><sub><b>Classic</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/pikachu.jpg" alt="Pikachu" width="150" />
-      <br /><sub><b>Pikachu</b></sub>
-    </td>
-    <td align="center">
-      <img src="apps/web/public/templates/jpg/rhyhorn.jpg" alt="Rhyhorn" width="150" />
-      <br /><sub><b>Rhyhorn</b></sub>
+      <img src="apps/web/public/templates/jpg/lapras.jpg" alt="Fresh" width="150" />
+      <br /><sub><b>Fresh</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/ditgar.jpg" alt="Ditgar" width="150" />
-      <br /><sub><b>Ditgar</b></sub>
+      <img src="apps/web/public/templates/jpg/leafish.jpg" alt="Column" width="150" />
+      <br /><sub><b>Column</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/meowth.jpg" alt="Meowth" width="150" />
-      <br /><sub><b>Meowth</b></sub>
+      <img src="apps/web/public/templates/jpg/onyx.jpg" alt="Standard" width="150" />
+      <br /><sub><b>Standard</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/scizor.jpg" alt="Scizor" width="150" />
-      <br /><sub><b>Scizor</b></sub>
+      <img src="apps/web/public/templates/jpg/persian.jpg" alt="Editorial" width="150" />
+      <br /><sub><b>Editorial</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/porygon.jpg" alt="Porygon" width="150" />
-      <br /><sub><b>Porygon</b></sub>
+      <img src="apps/web/public/templates/jpg/pikachu.jpg" alt="Spark" width="150" />
+      <br /><sub><b>Spark</b></sub>
     </td>
     <td align="center">
-      <img src="apps/web/public/templates/jpg/smeargle.jpg" alt="Smeargle" width="150" />
-      <br /><sub><b>Smeargle</b></sub>
+      <img src="apps/web/public/templates/jpg/rhyhorn.jpg" alt="Academic" width="150" />
+      <br /><sub><b>Academic</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="apps/web/public/templates/jpg/ditgar.jpg" alt="Portrait" width="150" />
+      <br /><sub><b>Portrait</b></sub>
+    </td>
+    <td align="center">
+      <img src="apps/web/public/templates/jpg/meowth.jpg" alt="Crisp" width="150" />
+      <br /><sub><b>Crisp</b></sub>
+    </td>
+    <td align="center">
+      <img src="apps/web/public/templates/jpg/scizor.jpg" alt="Business" width="150" />
+      <br /><sub><b>Business</b></sub>
+    </td>
+    <td align="center">
+      <img src="apps/web/public/templates/jpg/porygon.jpg" alt="Minimal" width="150" />
+      <br /><sub><b>Minimal</b></sub>
+    </td>
+    <td align="center">
+      <img src="apps/web/public/templates/jpg/smeargle.jpg" alt="Studio" width="150" />
+      <br /><sub><b>Studio</b></sub>
     </td>
   </tr>
 </table>
