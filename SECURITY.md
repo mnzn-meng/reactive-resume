@@ -1,5 +1,7 @@
 # Security Policy
 
+<sub>English · <a href="./SECURITY.zh-CN.md">简体中文</a></sub>
+
 ## Supported Versions
 
 职页 provides security updates for version `5.0.x` and newer.

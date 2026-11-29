@@ -10,6 +10,8 @@
   <p>
     <a href="https://zhiye.example"><strong>Get Started</strong></a>
   </p>
+
+  <p><sub>English · <a href="./README.zh-CN.md">简体中文</a></sub></p>
 </div>
 
 ---
