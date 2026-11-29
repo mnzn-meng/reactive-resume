@@ -219,7 +219,7 @@ docker compose up -d --build
 | [v6 有哪些变化](https://docs.zhiye.example/guides/whats-new-in-v6)          | 变动内容，以及熟悉的功能移到了哪里      |
 | [检查简历](https://docs.zhiye.example/guides/checking-your-resume)          | 可读性、职位匹配与写作评审              |
 | [使用助手](https://docs.zhiye.example/guides/using-the-assistant)           | 提出修改请求并审阅拟修改                |
-| [简历与求职智能体技能](plugins/reactive-resume/README.md)                   | 32 项技能，覆盖简历写作、特定岗位与求职 |
+| [简历与求职智能体技能](https://github.com/reactive-resume/skills)           | 32 项技能，覆盖简历写作、特定岗位与求职 |
 | [跟踪求职申请](https://docs.zhiye.example/guides/tracking-job-applications) | 已存职位、阶段、面试与洞察              |
 | [导出简历](https://docs.zhiye.example/guides/exporting-your-resume)         | PDF、Word、Markdown 与 JSON 下载        |
 | [API](https://docs.zhiye.example/guides/using-the-api)                      | 连接脚本与外部工具                      |

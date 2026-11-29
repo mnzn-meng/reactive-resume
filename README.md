@@ -219,7 +219,7 @@ The full documentation lives at [docs.zhiye.example](https://docs.zhiye.example)
 | [What's new in v6](https://docs.zhiye.example/guides/whats-new-in-v6)                    | Changes and where familiar features moved                       |
 | [Checking your resume](https://docs.zhiye.example/guides/checking-your-resume)           | Readability, job match, and writing reviews                     |
 | [Using the assistant](https://docs.zhiye.example/guides/using-the-assistant)             | Ask for changes and review proposed edits                       |
-| [Resume and career agent skills](plugins/reactive-resume/README.md)                      | 32 skills for resume writing, specific roles and the job search |
+| [Resume and career agent skills](https://github.com/reactive-resume/skills)              | 32 skills for resume writing, specific roles and the job search |
 | [Tracking job applications](https://docs.zhiye.example/guides/tracking-job-applications) | Saved jobs, stages, interviews, and insights                    |
 | [Exporting your resume](https://docs.zhiye.example/guides/exporting-your-resume)         | PDF, Word, Markdown, and JSON downloads                         |
 | [API](https://docs.zhiye.example/guides/using-the-api)                                   | Connect scripts and external tools                              |
