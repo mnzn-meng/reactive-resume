@@ -7,9 +7,11 @@ import {
 	getApplicationLane,
 } from "./lanes";
 
-describe("default lanes by interface language", () => {
-	it("keeps the six canonical categories for an English board", () => {
-		expect(createDefaultApplicationLanes("en-US").map((lane) => lane.id)).toEqual([
+describe("default lanes", () => {
+	// Six categories, whatever the interface language: a board that needs 笔试 or 群面 adds them as its own lanes,
+	// which is what user lanes are for.
+	it("starts every board on the six canonical categories", () => {
+		expect(createDefaultApplicationLanes().map((lane) => lane.id)).toEqual([
 			"saved",
 			"applied",
 			"screening",
@@ -19,22 +21,9 @@ describe("default lanes by interface language", () => {
 		]);
 	});
 
-	it("puts the written test, the group interview and the HR round where a Chinese board expects them", () => {
-		const lanes = createDefaultApplicationLanes("zh-CN");
-		expect(lanes.map((lane) => lane.id)).toEqual([
-			"saved",
-			"applied",
-			"written-test",
-			"screening",
-			"group-interview",
-			"interview",
-			"hr-interview",
-			"offer",
-			"closed",
-		]);
-		const written = lanes.find((lane) => lane.id === "written-test");
-		expect(written).toMatchObject({ category: "screening", label: "笔试", systemKey: null, position: 2 });
-		// A user lane never claims a canonical status, so status-only writes still land on `screening`.
+	it("keys each lane on its category, so a status-only write lands on it", () => {
+		const lanes = createDefaultApplicationLanes();
+		expect(lanes.every((lane) => lane.systemKey === lane.category && lane.label === null)).toBe(true);
 		expect(lanes.filter((lane) => lane.systemKey === "screening")).toHaveLength(1);
 	});
 });

@@ -194,23 +194,17 @@ describe.skipIf(!databaseUrl)("application lanes: persisted owner and workflow i
 		expect((await lanes.get("bob")).lanes).toHaveLength(6);
 	});
 
-	it("seeds the domestic stages when the board is first opened in Chinese", async () => {
-		const pipeline = await lanes.get("bob", "zh-CN");
+	it("seeds the six categories once, whoever opens the board", async () => {
+		const pipeline = await lanes.get("bob");
 		expect(pipeline.lanes.map((lane) => lane.label ?? lane.systemKey)).toEqual([
 			"saved",
 			"applied",
-			"笔试",
 			"screening",
-			"群面",
 			"interview",
-			"HR 面",
 			"offer",
 			"closed",
 		]);
-		expect(pipeline.lanes.find((lane) => lane.label === "笔试")).toMatchObject({
-			category: "screening",
-			systemKey: null,
-		});
+		expect(pipeline.lanes.every((lane) => lane.systemKey === lane.category)).toBe(true);
 	});
 
 	it("rolling old-server writes reconcile non-null lane references and preserve existing history", async () => {

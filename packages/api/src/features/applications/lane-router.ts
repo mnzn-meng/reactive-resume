@@ -21,7 +21,7 @@ export const applicationLanesRouter = {
 		})
 		.input(z.object({}).optional().default({}))
 		.output(applicationPipelineSchema)
-		.handler(({ context }) => applicationLaneService.get(context.user.id, context.locale)),
+		.handler(({ context }) => applicationLaneService.get(context.user.id)),
 	create: protectedProcedure
 		.route({
 			method: "POST",

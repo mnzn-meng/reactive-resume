@@ -15,16 +15,9 @@ import { generateId } from "@zhiye/utils/string";
 import { lockUser } from "../documents/ownership";
 
 /** Call with the owner lock held. IDs are deterministic across migration, lazy seeding and retries. */
-export async function ensureApplicationPipeline(
-	tx: DbOrTx,
-	userId: string,
-	locale?: string,
-): Promise<ApplicationPipeline> {
+export async function ensureApplicationPipeline(tx: DbOrTx, userId: string): Promise<ApplicationPipeline> {
 	await tx.insert(schema.applicationPipeline).values({ userId }).onConflictDoNothing();
-	await tx
-		.insert(schema.applicationLane)
-		.values(createDefaultOwnedApplicationLanes(userId, locale))
-		.onConflictDoNothing();
+	await tx.insert(schema.applicationLane).values(createDefaultOwnedApplicationLanes(userId)).onConflictDoNothing();
 	const [pipeline] = await tx
 		.select()
 		.from(schema.applicationPipeline)
@@ -155,10 +148,10 @@ export async function applicationTransitionValues(
 }
 
 export const applicationLaneService = {
-	get: (userId: string, locale?: string) =>
+	get: (userId: string) =>
 		db.transaction(async (tx) => {
 			await lockUser(tx, userId);
-			return ensureApplicationPipeline(tx, userId, locale);
+			return ensureApplicationPipeline(tx, userId);
 		}),
 	mutate: (
 		userId: string,
