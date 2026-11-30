@@ -211,6 +211,21 @@ const reply = () =>
 		offer: null,
 		applied: null,
 	});
+const briefing = () =>
+	item("Interview briefing", {
+		kind: "briefing",
+		headline: "Harbor engineering round",
+		summary: "A short round about the payments work.",
+		plan: [],
+		questions: [],
+		focus: "The payments rewrite",
+		opening: "I build payment systems.",
+		stories: [],
+		honesty: "No on-call evidence yet.",
+		storyIds: [],
+		missingStory: null,
+		practiceQuestions: ["Walk me through the payments rewrite."],
+	});
 const debrief = () =>
 	item("Saved debrief", {
 		kind: "debrief",
@@ -506,11 +521,13 @@ it("does not log after failed clipboard access, duplicate presses or an account 
 });
 
 it("retains the practice answer after leaving, without exposing it to another signed-in account", () => {
+	api.data.savedItems = [briefing()];
 	const first = mount(<PractiseTab {...props} />);
 	fireEvent.change(screen.getByRole("textbox", { name: "Your answer" }), {
 		target: { value: "My unrehearsed explanation" },
 	});
 	first.unmount();
+	api.data.savedItems = [briefing()];
 	const next = mount(<PractiseTab {...props} />);
 	expect(screen.getByRole("textbox", { name: "Your answer" })).toHaveValue("My unrehearsed explanation");
 	api.userId = "another-user";
@@ -615,6 +632,7 @@ it("does not play a delayed spoken question after leaving Practise", async () =>
 	api.speak.mockReturnValue(speech.promise);
 	const createAudio = vi.fn();
 	vi.stubGlobal("Audio", createAudio);
+	api.data.savedItems = [briefing()];
 	const view = mount(<PractiseTab {...props} />);
 	fireEvent.click(screen.getByRole("button", { name: "Hear it" }));
 	await waitFor(() => expect(api.speak).toHaveBeenCalledOnce());
@@ -638,6 +656,7 @@ it("stops question playback and releases its audio when leaving Practise", async
 	);
 	const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:question");
 	const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+	api.data.savedItems = [briefing()];
 	const view = mount(<PractiseTab {...props} />);
 	fireEvent.click(screen.getByRole("button", { name: "Hear it" }));
 	await waitFor(() => expect(play).toHaveBeenCalledOnce());
@@ -976,6 +995,7 @@ it.each(["first receipt", "legacy"] as const)("opens the correct recorded answer
 it("keeps approved practice generation running when its tab unmounts", async () => {
 	const pending = deferred<{ item: null }>();
 	api.generate.mockReturnValueOnce(pending.promise);
+	api.data.savedItems = [briefing()];
 	const view = mount(<PractiseTab {...props} />);
 	fireEvent.change(screen.getByRole("textbox", { name: "Your answer" }), {
 		target: { value: "I coordinated the fictional recovery." },
@@ -1142,16 +1162,13 @@ it("requires the current packet review and resets approval when its destination 
 	);
 });
 
-it("starts practice without an application with three general questions and keeps story practice available", () => {
+it("starts practice without an application on the empty state, since questions come from a briefing", () => {
 	mount(<StoryPractice storyId="story-1" />);
 	expect(screen.getByRole("heading", { name: "Practice without an application" })).toBeVisible();
-	expect(screen.getByText("Question 1 of 3 · simulated")).toBeVisible();
-	expect(
-		screen.getByRole("heading", {
-			name: "Tell me about a piece of work you're proud of. What was your part in it, and how did you measure success?",
-		}),
-	).toBeVisible();
+	expect(screen.getByText("No questions for this round yet")).toBeVisible();
 	expect(screen.getByRole("button", { name: "Practice this story" })).toBeEnabled();
+	// Without an application there is no interview to brief, so nothing offers to generate questions.
+	expect(screen.queryByRole("button", { name: "Generate questions" })).toBeNull();
 });
 
 it("shows the recorded reply changes after reload using the previous stage, not the current follow-up", () => {

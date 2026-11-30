@@ -233,7 +233,7 @@ function PrepWithoutAi({ application, interview, now, go }: PrepWithoutAiProps) 
 				actions={
 					<Button onClick={() => go("practise", { warmup: true, round: interview.id })}>
 						<Icon name="microphone" />
-						<Trans>Practice 3 general questions</Trans>
+						<Trans>Practice this round’s questions</Trans>
 					</Button>
 				}
 				subtitle={<InterviewLine interview={interview} now={now} go={go} />}

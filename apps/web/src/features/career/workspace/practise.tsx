@@ -12,9 +12,9 @@ import { m } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import { AI_VOICE_MODELS } from "@zhiye/ai/types";
-import { threePracticeQuestions } from "@zhiye/schema/career-practice";
 import { Button } from "@zhiye/ui/components/button";
 import { Checkbox } from "@zhiye/ui/components/checkbox";
+import { EmptyState } from "@zhiye/ui/components/empty-state";
 import { Icon } from "@zhiye/ui/components/icon";
 import { IconButton } from "@zhiye/ui/components/icon-button";
 import { Label } from "@zhiye/ui/components/label";
@@ -59,29 +59,74 @@ type Mode = Practice["mode"];
 
 const isAttempt = (item: SavedItem): item is Attempt => item.data.kind === "practice";
 
-/** The briefing's practice questions for this interview, then questions recalled in Debrief; generic ones without either. */
-function practiceQuestions(
-	items: SavedItem[] | undefined,
-	interviewId: string | undefined,
-	company: string,
-	warmup = false,
-) {
+/** The briefing's practice questions for this interview, then questions recalled in Debrief. Nothing generic: a
+ *  question nobody asked and nobody recalled is not this writer's to rehearse. */
+function practiceQuestions(items: SavedItem[] | undefined, interviewId: string | undefined) {
 	const simulated = latest(items, "briefing", interviewId)?.data.practiceQuestions ?? [];
 	const recalled = (items ?? []).flatMap((item) => (item.data.kind === "debrief" ? [item.data.question] : []));
-	const questions: Question[] = [
+	return [
 		...simulated.map((text) => ({ text, origin: "simulated" as const })),
 		...[...new Set(recalled)].map((text) => ({ text, origin: "recalled" as const })),
 	];
-	const fallbacks = [
-		t`Tell me about a piece of work you're proud of. What was your part in it, and how did you measure success?`,
-		t`Tell me about a time you disagreed with a colleague. How did you resolve it?`,
-		company ? t`Why do you want this role at ${company}?` : t`What would you like to work on next, and why?`,
-	];
-	if (warmup) return threePracticeQuestions(questions, fallbacks);
-	return questions.length > 0 ? questions : fallbacks.map((text) => ({ text, origin: "simulated" as const }));
 }
 
 type PractiseProps = Omit<WorkspaceTabProps, "application"> & { application: WorkspaceTabProps["application"] | null };
+
+/**
+ * Nothing to rehearse yet. Questions come from the round's briefing, so the empty state offers to make it — the
+ * three likely questions for this round arrive with it — rather than inventing generic questions nobody asked.
+ */
+function PracticeEmpty({
+	application,
+	interview,
+	go,
+}: {
+	application: PractiseProps["application"];
+	interview: PractiseProps["interview"];
+	go: PractiseProps["go"];
+}) {
+	const connection = useDefaultProvider();
+	const { provider } = connection;
+	const generate = useGenerate(application?.id ?? null);
+	const plan =
+		application && interview
+			? () => void generate.run({ task: "briefing", interviewId: interview.id }).catch(() => undefined)
+			: undefined;
+	return (
+		<EmptyState
+			title={<Trans>No questions for this round yet</Trans>}
+			description={
+				interview ? (
+					<Trans>
+						Questions come from the interview briefing: three likely ones for this round, plus anything you recalled in
+						a debrief. Generate the briefing once and they appear here.
+					</Trans>
+				) : (
+					<Trans>
+						Questions come from the interview briefing. Add the interview first, then generate its briefing and the
+						questions appear here.
+					</Trans>
+				)
+			}
+			action={
+				plan ? (
+					connection.isUnavailable ? undefined : provider ? (
+						<Button loading={generate.isPending} onClick={plan}>
+							{generate.isPending ? <Working steps={workingSteps("briefing")} /> : <Trans>Generate questions</Trans>}
+						</Button>
+					) : (
+						<SetUpAi />
+					)
+				) : application ? (
+					// No interview to brief yet: the questions start with one, so send the writer to add it.
+					<Button variant="secondary" onClick={() => go("prepare")}>
+						<Trans>Add an interview</Trans>
+					</Button>
+				) : undefined
+			}
+		/>
+	);
+}
 
 type StoryPracticeProps = { storyId: string };
 
@@ -146,10 +191,10 @@ export function PractiseTab({ application, version, interview, speak, story, war
 					origin: "simulated",
 				},
 			]
-		: practiceQuestions(application ? saved.data : [], interview?.id, application?.company ?? "", warmup);
+		: practiceQuestions(application ? saved.data : [], interview?.id);
 	const briefed = latest(saved.data, "briefing", interview?.id)?.data.practiceQuestions ?? [];
-	const general =
-		!selectedStory && questions.every((item) => item.origin !== "recalled" && !briefed.includes(item.text));
+	// A warm-up round asks at most three of the round's own questions, in the order they were briefed.
+	const asked = warmup ? questions.slice(0, 3) : questions;
 	if (story && knowledge.isError)
 		return (
 			<Notice icon="warning-circle">
@@ -219,9 +264,7 @@ export function PractiseTab({ application, version, interview, speak, story, war
 							: t`Practicing your story “${selectedStory.data.title}”. The question is simulated.`
 						: application
 							? interview
-								? general && questions.length === 3
-									? t`Three general questions for ${time.format(interview.at, { weekday: "long" })}'s ${interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)} interview. They are simulated, not from ${application.company}.`
-									: t`Likely questions for ${time.format(interview.at, { weekday: "long" })}'s ${interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)} interview. They are simulated, not from ${application.company}.`
+								? t`Likely questions for ${time.format(interview.at, { weekday: "long" })}'s ${interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)} interview. They are simulated, not from ${application.company}.`
 								: t`Practice for ${application.company}. Questions are simulated, not from ${application.company}.`
 							: undefined
 				}
@@ -247,13 +290,15 @@ export function PractiseTab({ application, version, interview, speak, story, war
 						<Skeleton className="h-40 rounded-xl" />
 						<Skeleton className="h-60 rounded-xl" />
 					</div>
+				) : asked.length === 0 ? (
+					<PracticeEmpty application={application} interview={interview} go={go} />
 				) : (
 					<Session
 						key={`${application?.id ?? "shared"}:${interview?.id ?? "none"}:${story ?? "general"}:${warmup ? "three" : "all"}`}
 						application={application}
 						applicationId={application?.id ?? null}
 						interviewId={interview?.id ?? null}
-						questions={questions}
+						questions={asked}
 						storyId={selectedStory?.id}
 						storyTitle={selectedStory?.data.title}
 						voice={voice}

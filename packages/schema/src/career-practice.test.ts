@@ -1,10 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import {
-	canUseCareerStory,
-	interviewPreparationDue,
-	storyDraftFactIds,
-	threePracticeQuestions,
-} from "./career-practice";
+import { canUseCareerStory, interviewPreparationDue, storyDraftFactIds } from "./career-practice";
 
 it("starts a shared story only with its cited active shared facts", () => {
 	const fact = { id: "shared", text: "I rebuilt the design system.", applicationId: null, status: "active" };
@@ -38,23 +33,6 @@ it("offers immediate preparation only from the start of the 24-hour window throu
 	] as const)
 		expect(interviewPreparationDue(new Date(now.getTime() + offset), now)).toBe(due);
 	expect(interviewPreparationDue("not-a-date", now)).toBe(false);
-});
-
-it("keeps actual question origins and fills exactly three distinct questions without repeating saved questions", () => {
-	expect(
-		threePracticeQuestions(
-			[
-				{ text: "Round question", origin: "simulated" },
-				{ text: " Round question ", origin: "recalled" },
-				{ text: "Recalled question", origin: "recalled" },
-			],
-			["Round question", "Fallback one", "Fallback two", "Fallback three"],
-		),
-	).toEqual([
-		{ text: "Round question", origin: "simulated" },
-		{ text: "Recalled question", origin: "recalled" },
-		{ text: "Fallback one", origin: "simulated" },
-	]);
 });
 
 it("allows only backed, unchanged stories and facts visible in the selected scope", () => {
