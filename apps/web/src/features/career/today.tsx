@@ -144,8 +144,9 @@ export function TodayPage({ schedule, onScheduleChange }: TodayPageProps) {
 	const results = showRead ? notifications.data.filter((row) => !pending.includes(row.id)) : unread;
 	const readCount = notifications.data.length - unread.length;
 
-	// No resume at all is the first run, whatever else the account has: the page's job is to get one written.
-	if (documents.data.length === 0)
+	// No resume at all is the first run: the page's job is to get one written. Unread schedule results still lead,
+	// because a briefing is read here and only here in one glance; the start card waits for the next visit.
+	if (documents.data.length === 0 && unread.length === 0)
 		return (
 			<>
 				<FirstRun />
