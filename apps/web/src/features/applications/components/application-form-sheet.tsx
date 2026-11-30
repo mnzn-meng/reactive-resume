@@ -34,8 +34,9 @@ import { toastError } from "@/libs/error-message";
 import { isImeComposing } from "@/libs/keyboard";
 import { orpc } from "@/libs/orpc/client";
 
-// Preset source suggestions surfaced via a <datalist>; the field itself stays free-text.
-const SOURCE_OPTIONS = ["LinkedIn", "Indeed", "Company Website", "Referral", "Recruiter", "Other"];
+// Preset source suggestions surfaced via a <datalist>; the field itself stays free-text. Brands keep their names, the
+// rest read in the interface language, the same way the field's label does.
+const sourceOptions = () => [t`LinkedIn`, t`Indeed`, t`Company Website`, t`Referral`, t`Recruiter`, t`Other`];
 // Mirrors the server-side cap on `applications.ai.autofill`.
 const MAX_JOB_DESCRIPTION_CHARS = 20_000;
 // ponytail: a paste shorter than this is a snippet, not a posting — don't burn an AI call on it.
@@ -408,7 +409,7 @@ export function ApplicationFormSheet({ open, onOpenChange, application: requeste
 										onChange={(event) => set("source", event.target.value)}
 									/>
 									<datalist id="application-sources">
-										{SOURCE_OPTIONS.map((option) => (
+										{sourceOptions().map((option) => (
 											<option key={option} value={option} />
 										))}
 									</datalist>

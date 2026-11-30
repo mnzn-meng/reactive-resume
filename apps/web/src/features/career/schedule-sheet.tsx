@@ -274,8 +274,13 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 	};
 
 	const dateLabel = draft?.kind === "follow-up" ? t`Remind me on` : t`First run`;
-	// "Lisbon": the city of the timezone the times are entered in.
-	const city = timeZone.split("/").at(-1)?.replaceAll("_", " ") ?? timeZone;
+	// "Lisbon (GMT+1)": the city of the timezone the times are entered in, then its offset in the reader's language,
+	// so a Latin city name still says which zone the schedule runs in.
+	const zoneName = timeZone.split("/").at(-1)?.replaceAll("_", " ") ?? timeZone;
+	const zoneOffset = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "short" })
+		.formatToParts(now)
+		.find((part) => part.type === "timeZoneName")?.value;
+	const city = zoneOffset ? `${zoneName} (${zoneOffset})` : zoneName;
 	// "tavily" → "Tavily": the service's own name is its id with a capital.
 	const searchService = webAccess?.provider
 		? webAccess.provider.charAt(0).toUpperCase() + webAccess.provider.slice(1)

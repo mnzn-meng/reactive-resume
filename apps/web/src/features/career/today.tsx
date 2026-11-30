@@ -93,7 +93,6 @@ export function TodayPage({ schedule, onScheduleChange }: TodayPageProps) {
 	const [showRead, setShowRead] = useState(false);
 	const [pending, setPending] = useState<string[]>([]);
 	const [addingJob, setAddingJob] = useState(false);
-	const { startBlank, creating } = useStartDocument();
 	// Deleted schedules stay hidden locally until the Undo toast closes; any mutation refetches every query.
 	const [deleted, setDeleted] = useState<string[]>([]);
 
@@ -145,7 +144,8 @@ export function TodayPage({ schedule, onScheduleChange }: TodayPageProps) {
 	const results = showRead ? notifications.data.filter((row) => !pending.includes(row.id)) : unread;
 	const readCount = notifications.data.length - unread.length;
 
-	if (documents.data.length === 0 && applications.data.length === 0 && notifications.data.length === 0)
+	// No resume at all is the first run, whatever else the account has: the page's job is to get one written.
+	if (documents.data.length === 0)
 		return (
 			<>
 				<FirstRun />
@@ -155,33 +155,24 @@ export function TodayPage({ schedule, onScheduleChange }: TodayPageProps) {
 
 	const resultsLead = results.length > 0;
 
-	// The next thing this library is missing, said once above the page: a reader with no resume gets one, and a reader
-	// whose tracker is empty gets the job saved. Both disappear as soon as they are done.
-	const needsDocument = documents.data.length === 0;
-	const needsFirstJob = !needsDocument && applications.data.length === 0;
-	const nextStep = needsDocument ? (
-		<EmptyState
-			variant="compact"
-			className="mt-1"
-			title={<Trans>No resume yet. Make one, and applications can carry it.</Trans>}
-			action={
-				<Button size="sm" variant="secondary" disabled={creating} onClick={() => void startBlank()}>
-					<Trans>New document</Trans>
-				</Button>
-			}
-		/>
-	) : needsFirstJob ? (
-		<EmptyState
-			variant="compact"
-			className="mt-1"
-			title={<Trans>No jobs saved yet. Save one and this page tracks it from here.</Trans>}
-			action={
-				<Button size="sm" variant="secondary" onClick={() => setAddingJob(true)}>
-					<Trans>Save a job</Trans>
-				</Button>
-			}
-		/>
-	) : null;
+	// One quiet card naming the next missing step: a reader with a resume but an empty tracker gets the job saved.
+	// It disappears as soon as there is one.
+	const nextStep =
+		applications.data.length === 0 ? (
+			<HeroCard
+				wide
+				className="mt-1"
+				title={<Trans>No jobs saved yet</Trans>}
+				actions={
+					<Button size="lg" onClick={() => setAddingJob(true)}>
+						<Icon name="briefcase" />
+						<Trans>Save a job</Trans>
+					</Button>
+				}
+			>
+				<Trans>Paste a job link, and this page tracks it from the first stage to the offer.</Trans>
+			</HeroCard>
+		) : null;
 
 	return (
 		<>
