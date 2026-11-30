@@ -36,6 +36,7 @@ import { Columns } from "@/components/calm/page";
 import { SectionHeading } from "@/components/calm/section-heading";
 import { StageDot } from "@/components/calm/stage-dot";
 import { interviewCalendarAction } from "@/features/applications/calendar";
+import { AddApplicationDialog } from "@/features/applications/components/add-application-dialog";
 import { interviewStepTitle } from "@/features/applications/next-step";
 import { applicationsListQueryOptions, savedOffersQueryOptions } from "@/features/applications/queries";
 import { useApplicationActions } from "@/features/applications/use-application-actions";
@@ -91,6 +92,8 @@ export function TodayPage({ schedule, onScheduleChange }: TodayPageProps) {
 	const applications = useQuery(applicationsListQueryOptions());
 	const [showRead, setShowRead] = useState(false);
 	const [pending, setPending] = useState<string[]>([]);
+	const [addingJob, setAddingJob] = useState(false);
+	const { startBlank, creating } = useStartDocument();
 	// Deleted schedules stay hidden locally until the Undo toast closes; any mutation refetches every query.
 	const [deleted, setDeleted] = useState<string[]>([]);
 
@@ -152,9 +155,38 @@ export function TodayPage({ schedule, onScheduleChange }: TodayPageProps) {
 
 	const resultsLead = results.length > 0;
 
+	// The next thing this library is missing, said once above the page: a reader with no resume gets one, and a reader
+	// whose tracker is empty gets the job saved. Both disappear as soon as they are done.
+	const needsDocument = documents.data.length === 0;
+	const needsFirstJob = !needsDocument && applications.data.length === 0;
+	const nextStep = needsDocument ? (
+		<EmptyState
+			variant="compact"
+			className="mt-1"
+			title={<Trans>No resume yet. Make one, and applications can carry it.</Trans>}
+			action={
+				<Button size="sm" variant="secondary" disabled={creating} onClick={() => void startBlank()}>
+					<Trans>New document</Trans>
+				</Button>
+			}
+		/>
+	) : needsFirstJob ? (
+		<EmptyState
+			variant="compact"
+			className="mt-1"
+			title={<Trans>No jobs saved yet. Save one and this page tracks it from here.</Trans>}
+			action={
+				<Button size="sm" variant="secondary" onClick={() => setAddingJob(true)}>
+					<Trans>Save a job</Trans>
+				</Button>
+			}
+		/>
+	) : null;
+
 	return (
 		<>
 			{!resultsLead && <InterviewHero now={now} />}
+			{!resultsLead && nextStep}
 			{resultsLead ? (
 				<Columns
 					className="mt-1"
@@ -176,7 +208,7 @@ export function TodayPage({ schedule, onScheduleChange }: TodayPageProps) {
 						onHide={(id) => setPending((current) => [...current, id])}
 						onRestore={(id) => setPending((current) => current.filter((item) => item !== id))}
 					/>
-					<NewRoles now={now} selecting accent />
+					<NewRoles now={now} selecting accent onStartDiscovery={() => onScheduleChange("new:discovery")} />
 				</Columns>
 			) : (
 				<div className="grid items-start gap-x-12 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -187,12 +219,25 @@ export function TodayPage({ schedule, onScheduleChange }: TodayPageProps) {
 						<ComingUp now={now} />
 					</aside>
 					<div className="min-w-0 xl:col-start-1">
-						<NewRoles now={now} selecting={false} accent={false} />
+						<NewRoles
+							now={now}
+							selecting={false}
+							accent={false}
+							onStartDiscovery={() => onScheduleChange("new:discovery")}
+						/>
 						<PickUp documents={documents.data} />
 					</div>
 				</div>
 			)}
 			{sheet}
+			<AddApplicationDialog
+				open={addingJob}
+				onOpenChange={setAddingJob}
+				onAdded={() => {
+					setAddingJob(false);
+					void queryClient.invalidateQueries({ queryKey: orpc.applications.key() });
+				}}
+			/>
 		</>
 	);
 }
@@ -629,9 +674,11 @@ type NewRolesProps = {
 	selecting: boolean;
 	/** No hero above: the selection's Track is the page's accent. */
 	accent: boolean;
+	/** Opens the schedule sheet on a new role-discovery run, for a reader who has none yet. */
+	onStartDiscovery: () => void;
 };
 
-function NewRoles({ now, selecting: selectingByDefault, accent }: NewRolesProps) {
+function NewRoles({ now, selecting: selectingByDefault, accent, onStartDiscovery }: NewRolesProps) {
 	const queryClient = useQueryClient();
 	const { time } = useCareerTime();
 	const distance = useDayDistance();
@@ -784,6 +831,8 @@ function NewRoles({ now, selecting: selectingByDefault, accent }: NewRolesProps)
 				<Trans>New roles</Trans>
 			</SectionHeading>
 			{visible.length === 0 ? (
+				// Without a discovery schedule there is nothing to wait for, so the row offers the one thing that would
+				// fill it rather than saying roles arrive every morning to a reader who never asked for them.
 				<EmptyState
 					variant="compact"
 					title={
@@ -791,6 +840,13 @@ function NewRoles({ now, selecting: selectingByDefault, accent }: NewRolesProps)
 							<Trans>No new roles. Role discovery runs again at {clock}.</Trans>
 						) : (
 							<Trans>Get new roles here every morning</Trans>
+						)
+					}
+					action={
+						discovery ? undefined : (
+							<Button size="sm" variant="secondary" onClick={onStartDiscovery}>
+								<Trans>Turn on role discovery</Trans>
+							</Button>
 						)
 					}
 				/>
