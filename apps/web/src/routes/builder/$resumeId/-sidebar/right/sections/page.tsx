@@ -62,10 +62,10 @@ export function PageSectionBuilder() {
 						)
 					}
 				>
+					<SegmentedControlItem value="a4">A4</SegmentedControlItem>
 					<SegmentedControlItem value="letter">
 						<Trans context="US Letter paper size (8.5 × 11 in), shown beside A4">Letter</Trans>
 					</SegmentedControlItem>
-					<SegmentedControlItem value="a4">A4</SegmentedControlItem>
 					<SegmentedControlItem value="free-form">
 						<Trans>Free-form</Trans>
 					</SegmentedControlItem>
