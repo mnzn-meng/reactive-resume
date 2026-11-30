@@ -9,6 +9,7 @@ import { cn } from "@zhiye/utils/style";
 import { List } from "@/components/calm/list-row";
 import { Combobox } from "@/components/ui/combobox";
 import { getLocaleOptions } from "@/features/locale/locale-options";
+import { dateFormatOnOffer, dateFormatsOnOffer } from "@/features/resume/editor/design/date-formats";
 import { DesignHeading, Field, Help, PointField, SwitchListRow } from "@/features/resume/editor/design/fields";
 import { applyDensity, applyMargins, matchDensity, matchMargins } from "@/features/resume/editor/design/presets";
 import { useDesign } from "@/features/resume/editor/design/style-groups";
@@ -20,24 +21,32 @@ const DATE_FORMATS = (): { value: DateFormat; label: string }[] => [
 	{ value: "iso", label: "2022-03" },
 ];
 
+/** Paper is measured in centimetres; the document keeps points (1 pt = 1/72 in). */
+const CM_PER_POINT = 2.54 / 72;
+const centimetres = (points: number) => Math.round(points * CM_PER_POINT * 10) / 10;
+const points = (value: number) => Math.round(value / CM_PER_POINT);
+
 export function PageSectionBuilder() {
 	const { metadata, write } = useDesign();
 	if (!metadata) return null;
 	const { page } = metadata;
 	const margin = matchMargins(metadata);
 	const density = matchDensity(metadata);
-	const numbers = (names: readonly ("marginX" | "marginY" | "gapX" | "gapY")[], labels: string[]) => (
+	const formats = dateFormatsOnOffer(DATE_FORMATS());
+	const numbers = (names: readonly ("marginX" | "marginY" | "gapX" | "gapY")[], labels: string[], paper = false) => (
 		<div className="mt-0.5 grid grid-cols-2 gap-2">
 			{names.map((name, index) => (
 				<PointField
 					key={name}
 					label={labels[index] ?? name}
-					value={page[name]}
+					value={paper ? centimetres(page[name]) : page[name]}
+					unit={paper ? "cm" : "pt"}
+					step={paper ? 0.1 : 1}
 					min={0}
-					max={name.startsWith("margin") ? 100 : undefined}
+					max={paper ? 3.6 : undefined}
 					onValueChange={(next) =>
 						write(name, (draft) => {
-							draft.page[name] = next;
+							draft.page[name] = paper ? points(next) : next;
 						})
 					}
 				/>
@@ -70,6 +79,11 @@ export function PageSectionBuilder() {
 						<Trans>Free-form</Trans>
 					</SegmentedControlItem>
 				</SegmentedControl>
+				{page.format === "free-form" && (
+					<Help>
+						<Trans>One page that grows with its content, with no page breaks. For printing or Word, use A4.</Trans>
+					</Help>
+				)}
 			</Field>
 			<Field label={<Trans>Margins</Trans>} className="mt-3.5">
 				<SegmentedControl
@@ -89,7 +103,7 @@ export function PageSectionBuilder() {
 						<Trans>Wide</Trans>
 					</SegmentedControlItem>
 				</SegmentedControl>
-				{numbers(["marginX", "marginY"], [t`Left and right`, t`Top and bottom`])}
+				{numbers(["marginX", "marginY"], [t`Left and right`, t`Top and bottom`], true)}
 			</Field>
 			<Field
 				label={<Trans>Density</Trans>}
@@ -154,7 +168,7 @@ export function PageSectionBuilder() {
 			<Field label={<Trans>Date format</Trans>} className="mt-3">
 				<SegmentedControl
 					aria-label={t`Date format`}
-					value={page.dateFormat ?? "short"}
+					value={dateFormatOnOffer(DATE_FORMATS(), page.dateFormat ?? "short")}
 					className="w-full *:flex-1 [&_[data-slot=segmented-control-item]]:px-1.5"
 					onValueChange={(value) =>
 						write(
@@ -166,7 +180,7 @@ export function PageSectionBuilder() {
 						)
 					}
 				>
-					{DATE_FORMATS().map((format) => (
+					{formats.map((format) => (
 						<SegmentedControlItem key={format.value} value={format.value}>
 							{format.label}
 						</SegmentedControlItem>
