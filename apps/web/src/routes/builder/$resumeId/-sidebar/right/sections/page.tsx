@@ -44,11 +44,14 @@ export function PageSectionBuilder() {
 					step={paper ? 0.1 : 1}
 					min={0}
 					max={paper ? 3.6 : undefined}
-					onValueChange={(next) =>
+					onValueChange={(next) => {
+						// A margin that reads the same in centimetres is the margin already there: 16 pt shows as 0.6 cm,
+						// and writing that 0.6 back would land on 17 pt for a field the writer never changed.
+						if (paper && next === centimetres(page[name])) return;
 						write(name, (draft) => {
 							draft.page[name] = paper ? points(next) : next;
-						})
-					}
+						});
+					}}
 				/>
 			))}
 		</div>
