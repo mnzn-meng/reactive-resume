@@ -14,14 +14,21 @@ describe("createResumeData", () => {
 		expect(data.basics.name).toBe(sampleResumeData.basics.name);
 	});
 
-	it("starts a blank resume on a readable pairing and accent, on Letter paper where that's the norm", () => {
+	it("starts a blank resume on a readable Latin pairing", () => {
 		const us = createResumeData({ locale: "en-US" });
 		expect(us.metadata.typography.heading.fontFamily).toBe("Source Serif 4");
 		expect(us.metadata.typography.body.fontFamily).toBe("Source Sans 3");
 		expect(us.metadata.design.colors.primary).toBe("rgba(47, 90, 138, 1)");
-		expect(us.metadata.page.format).toBe("letter");
-		expect(createResumeData({ locale: "de-DE" }).metadata.page.format).toBe("a4");
 	});
+
+	// Paper is a choice the writer makes, not a guess from the interface language: a Chinese applicant reading the
+	// English interface prints on A4, and the creation form says A4 while it patches nothing.
+	it.each(["en-US", "en-GB", "es-ES", "fr-FR", "zh-CN", "de-DE"] as const)(
+		"starts a blank resume on A4 for %s",
+		(locale) => {
+			expect(createResumeData({ locale }).metadata.page.format).toBe("a4");
+		},
+	);
 
 	it("starts a blank resume without references, interests or volunteering on the page", () => {
 		const data = createResumeData({ locale: "zh-CN" });

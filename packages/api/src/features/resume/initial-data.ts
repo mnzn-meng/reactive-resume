@@ -5,8 +5,6 @@ import { defaultResumeData } from "@zhiye/schema/resume/default";
 import { sampleResumeData } from "@zhiye/schema/resume/sample";
 import { EMPTY_SEMANTIC_CSS_SOURCE } from "@zhiye/schema/resume/stylesheet";
 
-const LETTER_LOCALES: ReadonlySet<string> = new Set(["en-US", "en-CA", "es-MX", "fr-CA"]);
-
 type CreateResumeDataOptions = {
 	withSampleData?: boolean;
 	/** The person the resume is for, printed as its name: the account holder's name, not the document's. */
@@ -41,8 +39,6 @@ export function createResumeData(options: CreateResumeDataOptions): ResumeData {
 		data.sections.interests.hidden = true;
 		data.sections.volunteer.hidden = true;
 		data.sections.references.hidden = true;
-		// Where Letter is the paper people print on.
-		if (options.locale && LETTER_LOCALES.has(options.locale)) data.metadata.page.format = "letter";
 	}
 	if (options.template) data.metadata.template = options.template;
 	data.metadata.stylesheet = {
