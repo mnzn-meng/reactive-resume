@@ -39,12 +39,11 @@ export type Kind = ScheduleInput["kind"];
 export type Lead = NonNullable<ScheduleInput["lead"]>;
 export type Schedule = RouterOutput["career"]["schedules"][number];
 
-const KINDS: readonly Kind[] = ["discovery", "prepare", "follow-up"];
+const KINDS: readonly Kind[] = ["discovery", "prepare"];
 
 /** The icon and name a schedule goes by in Today and in toasts. */
 export function scheduleKind(kind: string): { icon: IconName; title: string } {
 	if (kind === "prepare") return { icon: "graduation-cap", title: t`Interview preparation` };
-	if (kind === "follow-up") return { icon: "bell", title: t`Follow-up reminder` };
 	return { icon: "globe-simple", title: t`Role discovery` };
 }
 

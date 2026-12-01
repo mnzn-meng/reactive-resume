@@ -11,7 +11,6 @@ import { buildMarkdown, resumeFactProposals } from "@zhiye/resume/markdown";
 import {
 	careerProfileDataSchema,
 	careerWorkspaceSchema,
-	careerWorkspaceDataSchema,
 	EMPTY_WORKSPACE,
 	type CareerProfileData,
 	type CareerProfileUpdate,
@@ -29,13 +28,12 @@ import { countryForTimeZone } from "@zhiye/utils/region";
 import { generateId } from "@zhiye/utils/string";
 import { requestRunCancellation } from "../agent/cancellation";
 import { aiProvidersService } from "../ai-providers/service";
-import { assertAiOperations, combineAiUsage, readAiUsages } from "../ai/usage";
+import { combineAiUsage, readAiUsages } from "../ai/usage";
 import { availableApplicationContext } from "../applications/access";
 import { activeApplications } from "../applications/access";
 import { findTrackedPosting } from "../applications/duplicates";
-import { syncFollowUp } from "../applications/follow-up";
-import { applicationTransitionValues, ensureApplicationPipeline, savedStageOf } from "../applications/lanes";
-import { applicationService, assertApplicationVersion, hasSubmitted, recordSentResume } from "../applications/service";
+import { applicationTransitionValues, ensureApplicationPipeline } from "../applications/lanes";
+import { applicationService, assertApplicationVersion } from "../applications/service";
 import { assertSharedDocument, idInUse, isRetriedCreate, lockUser, recordCreateRequest } from "../documents/ownership";
 import { parseStoredResumeData } from "../resume/resume-data-validation";
 import { matchPosting } from "./matching";
@@ -46,26 +44,8 @@ type FactInput = z.infer<typeof careerFactInputSchema>;
 type StoryInput = z.infer<typeof careerStoryInputSchema>;
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 
-/** Older clients omit provenance; their content edits must preserve the recorded request sources. */
-function inheritAnswerUsage(answers: CareerWorkspace["answers"], current: CareerWorkspace["answers"]) {
-	return answers.map((answer) => {
-		const previous = current.find((entry) => entry.id === answer.id);
-		return answer.aiOperationIds === undefined && previous?.aiOperationIds !== undefined
-			? { ...answer, aiOperationIds: previous.aiOperationIds }
-			: answer;
-	});
-}
-
-const answerOperations = (answers: readonly { aiOperationIds?: string[] | undefined }[]) => [
-	...new Set(answers.flatMap((answer) => answer.aiOperationIds ?? [])),
-];
-
-const savedItemOperations = (item: { aiOperationId: string | null; data: SavedItemData }) => [
-	...new Set([
-		...(item.aiOperationId ? [item.aiOperationId] : []),
-		...(item.data.kind === "answers" ? answerOperations(item.data.answers) : []),
-	]),
-];
+const savedItemOperations = (item: { aiOperationId: string | null; data: SavedItemData }) =>
+	item.aiOperationId ? [item.aiOperationId] : [];
 const visible = (column: typeof tables.careerFact.applicationId, applicationId?: string | null) =>
 	applicationId ? or(isNull(column), eq(column, applicationId)) : isNull(column);
 const ownedFact = (id: string, userId: string) =>
@@ -183,26 +163,6 @@ async function requireFacts(input: Owned, ids: string[], reader: DbOrTx = db) {
 			message: "Some supporting facts aren't available here. Remove them and try again.",
 		});
 	return rows;
-}
-
-/**
- * The account's own facts among those workspace answers cite. Answers are a draft the client saves, so a saved item
- * records only facts that belong to the account (a deleted or foreign id is dropped).
- */
-async function ownedFactIds(reader: DbOrTx, userId: string, answers: { factIds: string[] }[]) {
-	const ids = [...new Set(answers.flatMap((answer) => answer.factIds))];
-	if (!ids.length) return [];
-	const rows = await reader
-		.select({ id: tables.careerFact.id })
-		.from(tables.careerFact)
-		.where(
-			and(
-				and(eq(tables.careerFact.userId, userId), availableApplicationContext(userId, tables.careerFact.applicationId)),
-				inArray(tables.careerFact.id, ids),
-			),
-		);
-	const owned = new Set(rows.map((row) => row.id));
-	return ids.filter((id) => owned.has(id));
 }
 
 export const modelFact = (fact: typeof tables.careerFact.$inferSelect) => ({
@@ -353,12 +313,6 @@ export function hasFitEvidence(context: {
 }
 
 /**
- * Records that the user submitted this application: locks the owner, checks the answers and linked documents they
- * confirmed, moves the application to applied, and snapshots what was sent. Callers may already hold the owner lock
- * and the application row; the advisory lock is re-entrant within one transaction. Returns the row and only stage writes committed by this call.
- */
-async function submitAnswerSnapshot(
-	tx: DbOrTx,
 	userId: string,
 	applicationId: string,
 	answers: CareerWorkspace["answers"],
@@ -443,7 +397,7 @@ async function submitAnswerSnapshot(
 		.where(eq(tables.application.id, applicationId))
 		.returning();
 	if (!submitted) throw new ORPCError("NOT_FOUND");
-	const data = careerWorkspaceDataSchema.parse({ ...current, answers: parsed });
+	const data = careerWorkspaceSchema.parse({ ...current, answers: parsed });
 	await tx
 		.insert(tables.careerWorkspace)
 		.values({ applicationId, userId, data })
@@ -522,16 +476,6 @@ async function resumeForFacts(userId: string, resumeId: string, reader: DbOrTx =
 }
 
 const QUOTE_NOT_IN_SOURCE = "The source does not contain that quotation.";
-
-/** The application fields applying an employer's message owns, as stored on the reply for Undo. */
-const appliedFields = (row: typeof tables.application.$inferSelect) => ({
-	status: row.status,
-	laneId: row.laneId,
-	closedReason: row.closedReason,
-	followUpAt: row.followUpAt?.toISOString() ?? null,
-	followUpNote: row.followUpNote,
-	followUpDateOnly: row.followUpDateOnly,
-});
 
 export const careerService = {
 	memoryVersion,
@@ -993,40 +937,13 @@ export const careerService = {
 			rows.flatMap(({ item }) => savedItemOperations(item)),
 			reader,
 		);
-		return rows.map(({ item, company, role, activity, status, closedReason }) => {
-			// Restore schema key order before hashing: JSONB reorders object keys on disk.
-			const parsed =
-				item.data.kind === "answers" ? careerWorkspaceSchema.shape.answers.safeParse(item.data.answers) : null;
-			const answers = parsed?.success ? parsed.data : null;
-			return {
-				...item,
-				aiUsage: combineAiUsage(savedItemOperations(item).flatMap((id) => usage.get(id) ?? [])),
-				// Submission writers hash the answers; generated drafts use the context version.
-				submission:
-					answers !== null &&
-					(item.inputVersion === hash(JSON.stringify(answers)) ||
-						(activity ?? []).some(
-							(entry) =>
-								entry.type === "stage" &&
-								entry.stage === "applied" &&
-								entry.canonicalTransition !== false &&
-								item.inputVersion === hash(JSON.stringify([item.applicationId, entry.at, answers])),
-						)),
-				application: company === null ? null : { company, role: role ?? "", status, closedReason },
-				// Knowledge, the posting or documents changed since it was written.
-				outdated: item.data.kind !== "answers" && context !== null && item.inputVersion !== context.version,
-			};
-		});
-	},
-	/** The answers the user typed for this application's form, as the Apply tab shows them. */
-	workspaceAnswers: async (userId: string, applicationId: string, reader: DbOrTx = db) => {
-		const [row] = await reader
-			.select({ data: tables.careerWorkspace.data })
-			.from(tables.careerWorkspace)
-			.where(and(eq(tables.careerWorkspace.applicationId, applicationId), eq(tables.careerWorkspace.userId, userId)));
-		const parsed = careerWorkspaceSchema.safeParse({ ...EMPTY_WORKSPACE, ...row?.data });
-		if (!parsed.success) return [];
-		return parsed.data.answers.map(({ question, answer }) => ({ question, answer }));
+		return rows.map(({ item, company, role, status, closedReason }) => ({
+			...item,
+			aiUsage: combineAiUsage(savedItemOperations(item).flatMap((id) => usage.get(id) ?? [])),
+			application: company === null ? null : { company, role: role ?? "", status, closedReason },
+			// Knowledge, the posting or documents changed since it was written.
+			outdated: context !== null && item.inputVersion !== context.version,
+		}));
 	},
 	createOffer: async (userId: string, { applicationId, ...terms }: z.infer<typeof careerOfferInputSchema>) => {
 		const context = await careerService.context({ userId, applicationId });
@@ -1349,258 +1266,13 @@ export const careerService = {
 				),
 			);
 	},
-	/** Applies the ticked changes of a read employer message. Reaching Applied goes through Mark as applied. */
-	applyReply: async (
-		userId: string,
-		id: string,
-		selected: number[],
-		submission?: {
-			answers: CareerWorkspace["answers"];
-			expectedAnswers: CareerWorkspace["answers"];
-			expectedDocuments: { resumeId: string | null };
-		},
-	) => {
-		const [saved] = await db
-			.select()
-			.from(tables.careerArtifact)
-			.where(
-				and(
-					eq(tables.careerArtifact.id, id),
-					and(
-						eq(tables.careerArtifact.userId, userId),
-						availableApplicationContext(userId, tables.careerArtifact.applicationId),
-					),
-				),
-			);
-		if (!saved?.applicationId || saved.data.kind !== "reply") throw new ORPCError("NOT_FOUND");
-		const applicationId = saved.applicationId;
-		// A repeat saved no stage; acknowledging the current row could adopt another device's later move.
-		if (saved.data.applied) return { stages: [] };
-		const context = await careerService.context({ userId, applicationId });
-		return db.transaction(async (tx) => {
-			await lockUser(tx, userId);
-			let [application] = await tx
-				.select()
-				.from(tables.application)
-				.where(and(eq(tables.application.id, applicationId), activeApplications(userId)))
-				.for("update");
-			if (!application) throw new ORPCError("NOT_FOUND");
-			const [item] = await tx
-				.select()
-				.from(tables.careerArtifact)
-				.where(
-					and(
-						eq(tables.careerArtifact.id, id),
-						and(
-							eq(tables.careerArtifact.userId, userId),
-							availableApplicationContext(userId, tables.careerArtifact.applicationId),
-						),
-					),
-				)
-				.for("update");
-			if (!item?.applicationId || item.data.kind !== "reply") throw new ORPCError("NOT_FOUND");
-			const data = item.data;
-			// A retry after a lost success response sees the committed receipt before submitting again.
-			if (data.applied) return { stages: [] };
-
-			if (
-				selected.some((index) => !Number.isInteger(index) || index < 0 || index >= data.changes.length) ||
-				new Set(selected).size !== selected.length
-			)
-				throw new ORPCError("BAD_REQUEST", { message: "Choose valid proposed changes." });
-			if (
-				selected.length &&
-				(item.inputVersion !== context.version ||
-					context.pipelineRevision !== (await pipelineRevision(userId, tx)) ||
-					application.updatedAt.getTime() !== context.application?.updatedAt.getTime() ||
-					context.memoryVersion !== (await memoryVersion(userId, tx)))
-			)
-				throw new ORPCError("CONFLICT", {
-					message:
-						"This application or its knowledge changed since the message was read. Read the message again before applying changes.",
-				});
-			// A stage move from Saved is one change: the receipt (answers, documents, versions) commits in this same
-			// transaction, so a failed or canceled confirmation leaves neither the submission nor the move behind.
-			let submissionStages: ReturnType<typeof savedStageOf>[] = [];
-			if (submission) {
-				const result = await submitAnswerSnapshot(
-					tx,
-					userId,
-					applicationId,
-					submission.answers,
-					submission.expectedAnswers,
-					submission.expectedDocuments,
-				);
-				application = result.application;
-				submissionStages = result.stages;
-			}
-			const changes = data.changes.filter((_, index) => selected.includes(index));
-			const now = new Date();
-			let offerId: string | null = null;
-			let status = application.status;
-			let followUpAt = application.followUpAt;
-			let followUpNote = application.followUpNote;
-			for (const change of changes) {
-				if (change.type === "stage" && change.stage !== application.status) {
-					if (application.status === "saved")
-						throw new ORPCError("BAD_REQUEST", { message: "Mark the application as applied first." });
-					status = change.stage;
-				}
-				// One change owns the next step, so its reminder and its words can't overwrite each other.
-				// The old reminder belonged to the old next step, so a next step with nothing due clears it.
-				if (change.type === "follow-up") {
-					followUpAt = change.at ? new Date(change.at) : null;
-					followUpNote = change.note || followUpNote;
-				}
-				if (change.type === "offer" && data.offer && !offerId) {
-					const [offer] = await tx
-						.insert(tables.careerArtifact)
-						.values({
-							userId,
-							applicationId: application.id,
-							interviewId: null,
-							title: `${application.company} · ${data.offer.version === "verbal" ? "Verbal offer" : "Written offer"}`,
-							data: { kind: "offer", ...data.offer, origin: "message" },
-							evidence: { factIds: [], storyIds: [] },
-							inputVersion: item.inputVersion,
-						})
-						.returning({ id: tables.careerArtifact.id });
-					offerId = offer?.id ?? null;
-				}
-			}
-			const { values, transition } = await applicationTransitionValues(tx, userId, { status }, application, now);
-			const [updated] = await tx
-				.update(tables.application)
-				.set({
-					...values,
-					followUpAt,
-					followUpNote,
-					...(changes.some((change) => change.type === "follow-up") ? { followUpDateOnly: false } : {}),
-				})
-				.where(and(eq(tables.application.id, application.id), activeApplications(userId)))
-				.returning();
-			if (!updated) throw new ORPCError("NOT_FOUND");
-			if (transition.canonicalTransition && !hasSubmitted(application)) await recordSentResume(updated, tx);
-			if (changes.some((change) => change.type === "follow-up")) await syncFollowUp(tx, updated);
-			const undo = { before: appliedFields(application), after: appliedFields(updated), offerId };
-			await tx
-				.update(tables.careerArtifact)
-				.set({ data: { ...data, applied: { at: now.toISOString(), changes: selected, undo } } })
-				.where(eq(tables.careerArtifact.id, id));
-			return { stages: updated && transition.changed ? [savedStageOf(updated)] : submissionStages };
-		});
-	},
-	/**
-	 * Reverses Apply: the fields it set go back and the offer it saved is removed, only while nothing has changed them
-	 * since. Versions recorded as sent stay; they are what the employer received. Undoing twice is a no-op.
-	 */
-	undoReply: (userId: string, id: string) =>
-		db.transaction(async (tx) => {
-			await lockUser(tx, userId);
-			const [item] = await tx
-				.select()
-				.from(tables.careerArtifact)
-				.where(
-					and(
-						eq(tables.careerArtifact.id, id),
-						and(
-							eq(tables.careerArtifact.userId, userId),
-							availableApplicationContext(userId, tables.careerArtifact.applicationId),
-						),
-					),
-				)
-				.for("update");
-			if (!item?.applicationId || item.data.kind !== "reply") throw new ORPCError("NOT_FOUND");
-			const { applied, ...data } = item.data;
-			if (!applied) return { stages: [] };
-			if (!applied.undo)
-				throw new ORPCError("BAD_REQUEST", {
-					message: "This was applied before Undo was available. Change the application in Applications instead.",
-				});
-			const { before, after, offerId } = applied.undo;
-			const [application] = await tx
-				.select()
-				.from(tables.application)
-				.where(and(eq(tables.application.id, item.applicationId), activeApplications(userId)))
-				.for("update");
-			if (!application) throw new ORPCError("NOT_FOUND");
-			const changed = () =>
-				new ORPCError("CONFLICT", {
-					message: "This application changed after the update. Change it in Applications instead.",
-				});
-			if (!isDeepStrictEqual(appliedFields(application), after)) throw changed();
-			if (offerId) {
-				const [offer] = await tx
-					.select({ data: tables.careerArtifact.data })
-					.from(tables.careerArtifact)
-					.where(
-						and(
-							eq(tables.careerArtifact.id, offerId),
-							and(
-								eq(tables.careerArtifact.userId, userId),
-								availableApplicationContext(userId, tables.careerArtifact.applicationId),
-							),
-						),
-					)
-					.for("update");
-				// An offer corrected since is the user's own; a deleted one has nothing left to undo.
-				if (offer?.data.kind === "offer" && offer.data.editedAt) throw changed();
-				if (offer)
-					await tx
-						.delete(tables.careerArtifact)
-						.where(
-							and(
-								eq(tables.careerArtifact.id, offerId),
-								and(
-									eq(tables.careerArtifact.userId, userId),
-									availableApplicationContext(userId, tables.careerArtifact.applicationId),
-								),
-							),
-						);
-			}
-			const { values, transition } = await applicationTransitionValues(
-				tx,
-				userId,
-				{ status: before.status, laneId: before.laneId ?? undefined, closedReason: before.closedReason },
-				application,
-			);
-			// Moving back to Applied is not a new submission: the date sent and what was sent stay as recorded.
-			const activity =
-				values.activity && before.status === "applied"
-					? values.activity.map((entry, index, all) =>
-							index === all.length - 1 && entry.type === "stage" ? { ...entry, canonicalTransition: false } : entry,
-						)
-					: values.activity;
-			const [updated] = await tx
-				.update(tables.application)
-				.set({
-					...values,
-					...(activity ? { activity } : {}),
-					appliedAt: application.appliedAt,
-					followUpAt: before.followUpAt ? new Date(before.followUpAt) : null,
-					followUpNote: before.followUpNote,
-					followUpDateOnly: before.followUpDateOnly,
-				})
-				.where(eq(tables.application.id, application.id))
-				.returning();
-			if (!updated) throw new ORPCError("NOT_FOUND");
-			await syncFollowUp(tx, updated);
-			await tx
-				.update(tables.careerArtifact)
-				.set({ data: { ...data, applied: null } })
-				.where(eq(tables.careerArtifact.id, id));
-			return { stages: transition.changed ? [savedStageOf(updated)] : [] };
-		}),
 	workspace: async (userId: string, applicationId: string) => {
-		const application = await requireCareerApplication({ userId, applicationId });
+		await requireCareerApplication({ userId, applicationId });
 		const [row] = await db
 			.select()
 			.from(tables.careerWorkspace)
 			.where(and(eq(tables.careerWorkspace.applicationId, applicationId), eq(tables.careerWorkspace.userId, userId)));
-		const data: CareerWorkspace = careerWorkspaceDataSchema.parse({ ...EMPTY_WORKSPACE, ...row?.data });
-		if (row?.submissionReview || (application && hasSubmitted(application)))
-			data.submissionReview = row?.submissionReview ?? null;
-		return data;
+		return careerWorkspaceSchema.parse({ ...EMPTY_WORKSPACE, ...row?.data });
 	},
 	/** Each widget saves its whole key; keys it doesn't send keep their stored values. */
 	saveWorkspace: async (
@@ -1609,8 +1281,6 @@ export const careerService = {
 		patch: { [K in keyof CareerWorkspace]?: CareerWorkspace[K] | undefined },
 		expected: { [K in keyof CareerWorkspace]?: CareerWorkspace[K] | undefined },
 	) => {
-		if (Object.hasOwn(patch, "submissionReview") || Object.hasOwn(expected, "submissionReview"))
-			throw new ORPCError("BAD_REQUEST", { message: "Submission review is read-only." });
 		await requireCareerApplication({ userId, applicationId });
 		// The application row is the lock, so two saves to different keys can't read the same old copy.
 		return db.transaction(async (tx) => {
@@ -1624,178 +1294,30 @@ export const careerService = {
 				.from(tables.careerWorkspace)
 				.where(and(eq(tables.careerWorkspace.applicationId, applicationId), eq(tables.careerWorkspace.userId, userId)));
 			if (!application) throw new ORPCError("NOT_FOUND");
-			const current: CareerWorkspace = careerWorkspaceDataSchema.parse({ ...EMPTY_WORKSPACE, ...row?.data });
-			if (hasSubmitted(application)) {
-				if (patch.checklist !== undefined && !isDeepStrictEqual(patch.checklist, current.checklist))
-					throw new ORPCError("CONFLICT", { message: "Review checks cannot change after submission." });
-			}
-			const proposed = patch.answers
-				? { ...patch, answers: inheritAnswerUsage(patch.answers, current.answers) }
-				: patch;
-			const reviewed = expected.answers
-				? { ...expected, answers: inheritAnswerUsage(expected.answers, current.answers) }
-				: expected;
-			for (const key of Object.keys(proposed) as (keyof CareerWorkspace)[]) {
-				if (proposed[key] === undefined) continue;
-				if (!Object.hasOwn(reviewed, key))
+			const current: CareerWorkspace = careerWorkspaceSchema.parse({ ...EMPTY_WORKSPACE, ...row?.data });
+			for (const key of Object.keys(patch) as (keyof CareerWorkspace)[]) {
+				if (patch[key] === undefined) continue;
+				if (!Object.hasOwn(expected, key))
 					throw new ORPCError("BAD_REQUEST", {
 						message: "Include the previous value for every changed workspace field.",
 					});
-				if (!isDeepStrictEqual(current[key], reviewed[key]) && !isDeepStrictEqual(current[key], proposed[key]))
+				if (!isDeepStrictEqual(current[key], expected[key]) && !isDeepStrictEqual(current[key], patch[key]))
 					throw new ORPCError("CONFLICT", {
 						message:
 							"This workspace changed elsewhere. Your draft has not been saved. Review the latest version before trying again.",
 					});
 			}
-			const data = careerWorkspaceDataSchema.parse({
+			const data: CareerWorkspace = {
 				...current,
-				...Object.fromEntries(Object.entries(proposed).filter(([, value]) => value !== undefined)),
-			});
-			await assertAiOperations(userId, answerOperations(data.answers), ["answer"], tx);
+				...Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined)),
+			};
 			await tx
 				.insert(tables.careerWorkspace)
 				.values({ applicationId, userId, data })
 				.onConflictDoUpdate({ target: tables.careerWorkspace.applicationId, set: { data, updatedAt: new Date() } });
-			return {
-				...data,
-				...(row?.submissionReview || hasSubmitted(application)
-					? { submissionReview: row?.submissionReview ?? null }
-					: {}),
-			};
+			return data;
 		});
 	},
-	/** The application lock serializes removal with workspace saves; only the unchanged target is removed. */
-	deleteWorkspaceAnswer: async (
-		userId: string,
-		applicationId: string,
-		id: string,
-		expected: CareerWorkspace["answers"][number],
-	) => {
-		await requireCareerApplication({ userId, applicationId });
-		return db.transaction(async (tx) => {
-			const [application] = await tx
-				.select()
-				.from(tables.application)
-				.where(and(eq(tables.application.id, applicationId), activeApplications(userId)))
-				.for("update");
-			if (!application) throw new ORPCError("NOT_FOUND");
-			const [row] = await tx
-				.select()
-				.from(tables.careerWorkspace)
-				.where(and(eq(tables.careerWorkspace.applicationId, applicationId), eq(tables.careerWorkspace.userId, userId)));
-			const current = careerWorkspaceDataSchema.parse({ ...EMPTY_WORKSPACE, ...row?.data });
-			const answer = current.answers.find((item) => item.id === id);
-			if (answer && !isDeepStrictEqual(answer, expected))
-				throw new ORPCError("CONFLICT", {
-					message: "This answer changed elsewhere. Review its latest version before removing it.",
-				});
-			const data = answer ? { ...current, answers: current.answers.filter((item) => item.id !== id) } : current;
-			if (answer)
-				await tx
-					.update(tables.careerWorkspace)
-					.set({ data, updatedAt: new Date() })
-					.where(
-						and(eq(tables.careerWorkspace.applicationId, applicationId), eq(tables.careerWorkspace.userId, userId)),
-					);
-			return {
-				...data,
-				...(row?.submissionReview || hasSubmitted(application)
-					? { submissionReview: row?.submissionReview ?? null }
-					: {}),
-			};
-		});
-	},
-	/** The submitted answers, document versions and stage are one committed action. */
-	submitApplication: (
-		userId: string,
-		applicationId: string,
-		answers: CareerWorkspace["answers"],
-		expectedAnswers: CareerWorkspace["answers"],
-		expectedDocuments?: { resumeId: string | null },
-	) => {
-		return db.transaction(async (tx) => {
-			const { stages } = await submitAnswerSnapshot(
-				tx,
-				userId,
-				applicationId,
-				answers,
-				expectedAnswers,
-				expectedDocuments,
-			);
-			return { stages };
-		});
-	},
-	/** Copies the workspace's answers into Saved when the application is marked as applied: what was sent. */
-	snapshotAnswers: (userId: string, applicationId: string) =>
-		db.transaction(async (tx) => {
-			await lockUser(tx, userId);
-			const [application] = await tx
-				.select()
-				.from(tables.application)
-				.where(and(eq(tables.application.id, applicationId), activeApplications(userId)))
-				.for("update");
-			if (!application) throw new ORPCError("NOT_FOUND");
-			if (application.status === "saved")
-				throw new ORPCError("BAD_REQUEST", {
-					message: "Mark the application as applied before recording sent answers.",
-				});
-			const [existing] = await tx
-				.select({ id: tables.careerArtifact.id })
-				.from(tables.careerArtifact)
-				.where(
-					and(
-						eq(tables.careerArtifact.applicationId, applicationId),
-						and(
-							eq(tables.careerArtifact.userId, userId),
-							availableApplicationContext(userId, tables.careerArtifact.applicationId),
-						),
-						sql`${tables.careerArtifact.data}->>'kind' = 'answers'`,
-					),
-				);
-			if (existing) return;
-			const [workspace] = await tx
-				.select()
-				.from(tables.careerWorkspace)
-				.where(and(eq(tables.careerWorkspace.applicationId, applicationId), eq(tables.careerWorkspace.userId, userId)));
-			const answers = careerWorkspaceSchema
-				.parse({ ...EMPTY_WORKSPACE, ...workspace?.data })
-				.answers.filter((answer) => answer.answer.trim());
-			if (!answers.length) return;
-			const applied = application.activity.findLast(
-				(entry) => entry.type === "stage" && entry.stage === "applied" && entry.canonicalTransition !== false,
-			);
-			if (!applied || !workspace || workspace.updatedAt.getTime() >= new Date(applied.at).getTime())
-				throw new ORPCError("CONFLICT", {
-					message: "These answers changed after submission and cannot be recorded as sent.",
-				});
-			const [snapshot] = await tx
-				.insert(tables.careerArtifact)
-				.values({
-					userId,
-					applicationId,
-					interviewId: null,
-					title: "Application answers",
-					data: { kind: "answers", answers },
-					evidence: { factIds: await ownedFactIds(tx, userId, answers), storyIds: [] },
-					inputVersion: hash(JSON.stringify(answers)),
-				})
-				.returning({ id: tables.careerArtifact.id });
-			if (
-				snapshot &&
-				workspace.submissionReview?.stageEntryId === applied.id &&
-				!workspace.submissionReview.answerVersionId
-			)
-				await tx
-					.update(tables.careerWorkspace)
-					.set({
-						submissionReview: { ...workspace.submissionReview, answerVersionId: snapshot.id },
-						updatedAt: sql`${tables.careerWorkspace.updatedAt}`,
-					})
-					.where(
-						and(eq(tables.careerWorkspace.applicationId, applicationId), eq(tables.careerWorkspace.userId, userId)),
-					);
-		}),
-	/** Saves a discovered role to Applications at Saved, with the posting link and why it matched. */
 	trackOpportunity: (userId: string, id: string) => {
 		// The opportunity row is the lock: a double click or a second tab returns the same application.
 		return db.transaction(async (tx) => {
@@ -1848,7 +1370,6 @@ export const careerService = {
 			jobs,
 			transcripts,
 			workspaces,
-			reviewedAnswers,
 		] = await Promise.all([
 			careerService.profile(userId),
 			db.select().from(tables.careerFact).where(eq(tables.careerFact.userId, userId)),
@@ -1881,7 +1402,6 @@ export const careerService = {
 			db.select().from(tables.careerJob).where(eq(tables.careerJob.userId, userId)),
 			db.select().from(tables.careerTranscript).where(eq(tables.careerTranscript.userId, userId)),
 			db.select().from(tables.careerWorkspace).where(eq(tables.careerWorkspace.userId, userId)),
-			db.select().from(tables.careerAnswer).where(eq(tables.careerAnswer.userId, userId)),
 		]);
 		return {
 			profile,
@@ -1897,7 +1417,6 @@ export const careerService = {
 			jobs,
 			transcripts,
 			workspaces,
-			reviewedAnswers,
 		};
 	},
 };

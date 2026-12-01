@@ -1,7 +1,6 @@
 import { aiRouter } from "./ai";
 import { crudRouter } from "./crud";
 import { applicationLanesRouter } from "./lane-router";
-import { packetRouter } from "./packet-router";
 
 export const applicationsRouter = {
 	listTrash: crudRouter.listTrash,
@@ -10,7 +9,6 @@ export const applicationsRouter = {
 	restore: crudRouter.restore,
 	purge: crudRouter.purge,
 	emptyTrash: crudRouter.emptyTrash,
-	packet: packetRouter,
 	lanes: applicationLanesRouter,
 	findPosting: crudRouter.findPosting,
 	priorNoResponse: crudRouter.priorNoResponse,

@@ -224,7 +224,8 @@ describe.skipIf(!process.env.INTEGRATIONS_TEST_DATABASE_URL)("database migration
 					// That migration predates the cover-letter and OAuth-provider removals. Replaying it against the current
 					// schema needs the columns and tables it indexed, so stand them up for the replay and take them down again.
 					await pool.query(
-						`CREATE TABLE cover_letter (id text PRIMARY KEY, source_resume_id text, source_application_id text);
+						`CREATE TABLE career_answer (id text PRIMARY KEY, application_id text, source_application_id text);
+						 CREATE TABLE cover_letter (id text PRIMARY KEY, source_resume_id text, source_application_id text);
 						 CREATE TABLE cover_letter_version (id text PRIMARY KEY, user_id text);
 						 CREATE TABLE oauth_access_token (id text PRIMARY KEY, session_id text, user_id text, refresh_id text, client_id text);
 						 CREATE TABLE oauth_client (id text PRIMARY KEY, user_id text);

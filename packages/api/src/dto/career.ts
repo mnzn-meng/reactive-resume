@@ -1,8 +1,7 @@
 import { createSelectSchema } from "drizzle-zod";
 import z from "zod";
 import * as tables from "@zhiye/db/schema";
-import { aiOperationIdsSchema, aiUsageSummarySchema } from "@zhiye/schema/ai-usage";
-import { answerEvidenceSchema, answerScopeSchema } from "@zhiye/schema/application-answers";
+import { aiUsageSummarySchema } from "@zhiye/schema/ai-usage";
 import {
 	careerNoticeSchema,
 	careerFactRevisionSchema,
@@ -57,17 +56,3 @@ export const careerOpportunitySchema = createSelectSchema(tables.careerOpportuni
 		/** What the posting doesn't say. */
 		unknowns: z.array(z.enum(["salary", "office"])),
 	});
-
-export const reviewedAnswerSchema = createSelectSchema(tables.careerAnswer, {
-	aiOperationIds: aiOperationIdsSchema.optional(),
-	scope: answerScopeSchema,
-	source: z.enum(["manual", "application", "ai-assisted"]),
-	factIds: z.array(z.string()),
-	storyIds: z.array(z.string()),
-	evidence: z.array(answerEvidenceSchema),
-});
-export const reviewedAnswerViewSchema = reviewedAnswerSchema.extend({
-	evidence: z.array(answerEvidenceSchema.extend({ status: z.enum(["current", "changed", "removed"]) })),
-	stale: z.boolean(),
-	canReuse: z.boolean(),
-});

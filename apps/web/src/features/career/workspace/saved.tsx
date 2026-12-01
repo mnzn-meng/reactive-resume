@@ -32,8 +32,6 @@ const KINDS: { kind: SavedItemKind; icon: IconName; tab: WorkspaceTab | null }[]
 	{ kind: "briefing", icon: "clipboard-text", tab: "prepare" },
 	{ kind: "practice", icon: "user-sound", tab: "practise" },
 	{ kind: "debrief", icon: "chat-centered-text", tab: "debrief" },
-	{ kind: "answers", icon: "pencil-line", tab: "apply" },
-	{ kind: "reply", icon: "envelope-simple", tab: "messages" },
 	{ kind: "offer", icon: "scales", tab: null },
 ];
 
@@ -190,13 +188,8 @@ function SavedRow({ item, applicationId, expanded, onToggle, onOpen, onDelete }:
 	const { when, day, time } = useCareerTime();
 	const now = useNow();
 	const { i18n } = useLingui();
-	const sent = item.data.kind === "answers" && item.submission;
-	// "today, 09:12" mid-line; answers sent with the application carry their day only.
-	const at = sent
-		? day(item.createdAt)
-		: day(item.createdAt) === day(now)
-			? t`today, ${time(item.createdAt)}`
-			: when(item.createdAt);
+	// "today, 09:12" mid-line.
+	const at = day(item.createdAt) === day(now) ? t`today, ${time(item.createdAt)}` : when(item.createdAt);
 	const { data: facts } = useQuery(orpc.career.facts.queryOptions({ input: { applicationId } }));
 	const meta = KINDS.find(({ kind }) => kind === item.data.kind) ?? KINDS[0];
 	const used = sourcesOf(item);
@@ -206,9 +199,8 @@ function SavedRow({ item, applicationId, expanded, onToggle, onOpen, onDelete }:
 	const line = [
 		kindLabel(item.data.kind),
 		at,
-		item.data.kind === "answers" ? plural(item.data.answers.length, { one: "# answer", other: "# answers" }) : null,
 		item.data.kind === "practice" ? (item.data.mode === "typed" ? t`typed` : t`spoken`) : null,
-		used && !sent ? t`used ${used}` : null,
+		used ? t`used ${used}` : null,
 	]
 		.filter(Boolean)
 		.join(" · ");
@@ -230,12 +222,12 @@ function SavedRow({ item, applicationId, expanded, onToggle, onOpen, onDelete }:
 					onClick={onToggle}
 					className="text-start hover:underline"
 				>
-					{sent ? t`Answers sent with the application` : item.title}
+					{item.title}
 				</button>
 			}
 			subtitle={
 				<>
-					{usedFacts.length > 0 && !sent ? (
+					{usedFacts.length > 0 ? (
 						<Tooltip>
 							<TooltipTrigger render={<span className="block cursor-help" />}>{line}</TooltipTrigger>
 							<TooltipContent className="grid max-w-sm gap-1">
@@ -291,7 +283,6 @@ function sourcesOf(item: SavedItem) {
 	const kind = item.data.kind;
 	if (kind === "fit" || kind === "briefing") parts.push(t`posting`);
 	if (kind === "debrief") parts.push(t`your notes`);
-	if (kind === "reply") parts.push(t`the message`);
 	return parts.join(", ");
 }
 
@@ -307,10 +298,6 @@ function summaryOf(item: SavedItem, locale: string): string {
 			return [data.works, data.strengthen].filter(Boolean).join(" ");
 		case "debrief":
 			return [data.nextRound, data.priority].filter(Boolean).join(" ");
-		case "answers":
-			return `${plural(data.answers.length, { one: "# answer", other: "# answers" })}: ${data.answers.map((answer) => answer.question).join(" · ")}`;
-		case "reply":
-			return [...data.asks, ...data.unconfirmed].join(" ");
 		case "offer": {
 			const base = data.base === null ? null : formatMoney(locale, data.currency, data.base);
 			return [base, data.location, data.leave].filter(Boolean).join(" · ");

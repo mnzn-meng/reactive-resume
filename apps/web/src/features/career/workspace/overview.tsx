@@ -9,7 +9,6 @@ import { WORKSPACE_TABS } from "@zhiye/schema/career";
 import { Button, buttonVariants } from "@zhiye/ui/components/button";
 import { Icon } from "@zhiye/ui/components/icon";
 import { downloadWithAnchor } from "@zhiye/utils/file";
-import { formatList } from "@zhiye/utils/locale";
 import { isolate } from "@zhiye/utils/string";
 import { latest } from "../hooks";
 import { CareerLoadError } from "../load-state";
@@ -31,11 +30,9 @@ import { useApplicationLanes } from "@/features/applications/use-application-lan
 
 export const workspaceIcons: Record<WorkspaceTab, IconName> = {
 	fit: "target",
-	apply: "paper-plane-tilt",
 	prepare: "chalkboard-teacher",
 	practise: "microphone",
 	debrief: "note-pencil",
-	messages: "envelope-simple",
 	saved: "books",
 };
 
@@ -76,13 +73,8 @@ export function ApplicationOverview({
 	const briefing = latest(saved, "briefing", interview?.id ?? null);
 	const practice = latest(saved, "practice");
 	const debrief = latest(saved, "debrief");
-	const reply = latest(saved, "reply");
 	const supported = fit?.data.requirements.filter((item) => item.status !== "missing").length ?? 0;
 	const count = fit?.data.requirements.length ?? 0;
-	const sent = formatList(
-		time.locale,
-		[application.sentResumeVersionId || application.resumeFileUrl ? t`Resume` : ""].filter(Boolean),
-	);
 	// The Notes field holds one note per line; dated notes from Debrief are counted when there are none.
 	const notes =
 		(application.notes ?? "").split("\n").filter((line) => line.trim()).length ||
@@ -92,10 +84,6 @@ export function ApplicationOverview({
 		: undefined;
 	const summaries: Record<WorkspaceTab, string> = {
 		fit: fit ? t`${supported} of ${count} requirements have evidence` : t`Check the posting against your experience`,
-		apply:
-			application.status !== "saved" && sent
-				? t`${sent} sent ${time.date(application.appliedAt)}`
-				: t`Choose documents and prepare your form answers`,
 		prepare: briefing ? t`Briefing ready` : t`Plan for your next interview`,
 		practise: practice
 			? time.date(practice.createdAt) === time.date(now)
@@ -109,7 +97,6 @@ export function ApplicationOverview({
 				: debriefed.kind === "screening"
 					? t`Screening call debriefed ${time.date(debrief.createdAt)}`
 					: t`${interviewKindOf(debriefed.kind)?.label ?? ""} interview debriefed ${time.date(debrief.createdAt)}`,
-		messages: reply ? t`Last message ${time.date(reply.createdAt)}` : t`Save a message and write your reply`,
 		saved: t`Saved briefings, fit results and drafts`,
 	};
 	const action =
@@ -121,7 +108,7 @@ export function ApplicationOverview({
 					? undefined
 					: heroInterview
 						? () => go("prepare")
-						: () => go("messages");
+						: () => go("saved");
 	const addToCalendar = () => {
 		if (!heroInterview) return;
 		const start = new Date(heroInterview.at);

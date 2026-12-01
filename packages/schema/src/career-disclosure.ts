@@ -39,8 +39,6 @@ const TASK_CONTEXT: Record<GenerateTask["task"], readonly DisclosureItem[]> = {
 	briefing: [...BASE, "interview"],
 	practice: [...BASE, "interview", "input"],
 	debrief: [...BASE, "interview", "input"],
-	reply: [...BASE, "input"],
-	answer: [...BASE, "input"],
 };
 
 /** The categories a tab's AI action sends before the reader filters out what this application doesn't have. */

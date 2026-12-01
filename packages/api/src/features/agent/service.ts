@@ -906,9 +906,8 @@ function createAgent(input: {
 		web: boolean;
 		tab: WorkspaceTab | undefined;
 		offers: Awaited<ReturnType<typeof careerService.savedItems>>;
-		/** This application's saved work and typed answers, when the user shares the application. */
+		/** This application's saved work, when the user shares the application. */
 		items: Awaited<ReturnType<typeof careerService.savedItems>>;
-		answers: { question: string; answer: string }[];
 		sourceMessageId: string | undefined;
 	};
 	/** Pages the model may read: links the user wrote or sources found earlier; search results join them. */
@@ -1752,13 +1751,10 @@ export const agentService = {
 					if (!careerContext) return undefined;
 					const shareApplication = input.context?.application !== false;
 					const applicationId = careerContext.application?.id;
-					const [items, answers] =
+					const items =
 						shareApplication && applicationId
-							? await Promise.all([
-									careerService.savedItems({ userId: input.userId, applicationId }, reader, careerContext),
-									careerService.workspaceAnswers(input.userId, applicationId, reader),
-								])
-							: [[], []];
+							? await careerService.savedItems({ userId: input.userId, applicationId }, reader, careerContext)
+							: [];
 					const offers = input.context?.offerIds?.length
 						? (await careerService.savedItems({ userId: input.userId, kind: "offer" }, reader)).filter((offer) =>
 								input.context?.offerIds?.includes(offer.id),
@@ -1770,7 +1766,6 @@ export const agentService = {
 						shareMemory: input.context?.memory !== false,
 						tab: input.context?.tab,
 						items,
-						answers,
 						offers,
 					});
 				};
@@ -1878,10 +1873,6 @@ export const agentService = {
 												applicationId: careerContext.application.id,
 											})
 										: [];
-								const answers =
-									shareApplication && careerContext.application
-										? await careerService.workspaceAnswers(input.userId, careerContext.application.id)
-										: [];
 								return {
 									career: {
 										context: careerContext,
@@ -1895,7 +1886,6 @@ export const agentService = {
 												)
 											: [],
 										items,
-										answers,
 										sourceMessageId,
 									},
 								};

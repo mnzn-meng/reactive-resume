@@ -1,11 +1,9 @@
 import z from "zod";
 import { searchRegionsSchema } from "@zhiye/utils/region";
 import { timezoneSchema } from "@zhiye/utils/timezone";
-import { aiOperationIdsSchema } from "./ai-usage";
-import { applicationClosedReasonSchema, applicationStatusSchema } from "./applications/data";
 
 /** The workspace tabs of one application, in the order a search happens. */
-export const WORKSPACE_TABS = ["fit", "apply", "prepare", "practise", "debrief", "messages", "saved"] as const;
+export const WORKSPACE_TABS = ["fit", "prepare", "practise", "debrief", "saved"] as const;
 export const workspaceTabSchema = z.enum(WORKSPACE_TABS);
 export type WorkspaceTab = z.infer<typeof workspaceTabSchema>;
 
@@ -182,16 +180,6 @@ export const careerOfferInputSchema = offerTermsSchema.safeExtend({ applicationI
 
 const text = (max = 2000) => z.string().trim().max(max);
 
-/** The application fields applying an employer's message can change. */
-const appliedFieldsSchema = z.object({
-	status: applicationStatusSchema,
-	laneId: z.string().nullable(),
-	closedReason: applicationClosedReasonSchema.nullable(),
-	followUpAt: z.iso.datetime({ offset: true }).nullable(),
-	followUpNote: z.string().nullable(),
-	followUpDateOnly: z.boolean().default(false),
-});
-
 /**
  * What the coach wrote for an application, by kind. Each one is produced by `career.generate` from a fixed shape,
  * so tabs render it without parsing prose, and it still opens when the provider is down.
@@ -278,51 +266,6 @@ export const savedItemDataSchema = z.discriminatedUnion("kind", [
 			)
 			.max(5),
 	}),
-	z.object({
-		kind: z.literal("answers"),
-		answers: z
-			.array(z.object({ question: text(), answer: text(6000), aiOperationIds: aiOperationIdsSchema.optional() }))
-			.max(30),
-	}),
-	z.object({
-		kind: z.literal("reply"),
-		message: text(20_000),
-		title: text(200),
-		asks: z.array(text(300)).max(5),
-		unconfirmed: z.array(text(300)).max(5),
-		reply: text(4000),
-		changes: z
-			.array(
-				z.discriminatedUnion("type", [
-					z.object({
-						type: z.literal("stage"),
-						// Never "applied": marking a submission is Apply's job, with the versions sent.
-						stage: z.enum(["screening", "interview", "offer", "closed"]),
-					}),
-					/** The application's next step, with a reminder when a reply is due. */
-					z.object({ type: z.literal("follow-up"), at: z.iso.datetime({ offset: true }).nullable(), note: text(300) }),
-					z.object({ type: z.literal("offer") }),
-				]),
-			)
-			.max(4),
-		offer: offerTermsSchema.nullable().default(null),
-		/** Set when the user applied the proposal: which changes, and when. */
-		applied: z
-			.object({
-				at: z.iso.datetime({ offset: true }),
-				changes: z.array(z.number().int()),
-				/** The application fields Apply set, before and after, and the offer it saved: what Undo reverses. */
-				undo: z
-					.object({
-						before: appliedFieldsSchema,
-						after: appliedFieldsSchema,
-						offerId: z.string().nullable(),
-					})
-					.optional(),
-			})
-			.nullable()
-			.default(null),
-	}),
 	z
 		.object({
 			kind: z.literal("offer"),
@@ -337,54 +280,23 @@ export const savedItemDataSchema = z.discriminatedUnion("kind", [
 export type SavedItemData = z.infer<typeof savedItemDataSchema>;
 export type SavedItemKind = SavedItemData["kind"];
 
-/** Immutable manual review, stored separately from mutable workspace data. */
-export const submissionReviewSchema = z.object({
-	at: z.iso.datetime({ offset: true }),
-	checklist: z.array(z.number().int().min(0).max(10)).max(10),
-	documents: z.boolean(),
-	answers: z.boolean(),
-	answerVersionId: z.string().nullable().optional(),
-	stageEntryId: z.string().nullable().optional(),
-});
-
 /**
  * Live, user-owned state of one application's workspace. Each widget owns one key and saves the whole value, so
  * the fields have no defaults: a partial save must not reset the keys it leaves out. Start from `EMPTY_WORKSPACE`.
  */
 export const careerWorkspaceSchema = z.object({
-	answers: z
-		.array(
-			z.object({
-				id: z.string().min(1).max(64),
-				question: text(),
-				answer: text(6000),
-				factIds: z.array(z.string()).max(10),
-				aiOperationIds: aiOperationIdsSchema.optional(),
-			}),
-		)
-		.max(30),
-	/** Indexes of the ticked "Before you submit" items. */
-	checklist: z.array(z.number().int().min(0).max(10)).max(10),
-	/** Server-owned first-submission review; null means historical checks were not recorded. */
-	submissionReview: submissionReviewSchema.nullable().optional(),
 	/** Questions to ask, added from Fit or the coach. */
 	questions: z.array(z.object({ text: text(400), origin: text(60) })).max(20),
 	/** Fit requirements closed with "Add evidence": requirement text → the new fact's id. */
 	evidence: z.record(z.string().max(300), z.string().max(64)),
 	/** Ticked rows per list: "plan:{savedItemId}", "now:{interviewId}", "week:{savedItemId}". */
 	ticks: z.record(z.string().max(100), z.array(z.string().max(20)).max(20)),
-	/** The employer message pasted into Messages, kept with the application. */
-	message: text(20_000),
 });
-export const careerWorkspaceDataSchema = careerWorkspaceSchema.omit({ submissionReview: true });
 export type CareerWorkspace = z.infer<typeof careerWorkspaceSchema>;
 export const EMPTY_WORKSPACE: CareerWorkspace = {
-	answers: [],
-	checklist: [],
 	questions: [],
 	evidence: {},
 	ticks: {},
-	message: "",
 };
 
 /** What a tab asks the coach to write. */
@@ -406,18 +318,6 @@ export const generateTaskSchema = z.discriminatedUnion("task", [
 		question: text(500).min(1),
 		answer: text(6000).min(1),
 		landed: z.enum(["well", "mixed", "not"]),
-	}),
-	z.object({
-		task: z.literal("reply"),
-		message: text(20_000).min(1),
-		/** The user's explicit choice to write the reply in their interface language instead of the employer's. */
-		replyLocale: z.string().min(2).max(20).optional(),
-	}),
-	/** Not saved: a shorter answer, or a first draft when `answer` is empty. */
-	z.object({
-		task: z.literal("answer"),
-		question: text().min(1),
-		answer: text(6000),
 	}),
 ]);
 export type GenerateTask = z.infer<typeof generateTaskSchema>;

@@ -270,27 +270,8 @@ export async function linkAnonymousAccount({
 			.set({ userId: toUserId, updatedAt: schema.careerTranscript.updatedAt })
 			.where(eq(schema.careerTranscript.userId, fromUserId));
 
-		const sourceAnswers = await tx.select().from(schema.careerAnswer).where(eq(schema.careerAnswer.userId, fromUserId));
-		const targetAnswers = await tx.select().from(schema.careerAnswer).where(eq(schema.careerAnswer.userId, toUserId));
-		if (sourceAnswers.some((answer) => targetAnswers.some((target) => target.duplicateKey === answer.duplicateKey)))
-			throw new APIError("CONFLICT", {
-				message:
-					"Both accounts have duplicate saved application answers. Export and delete one copy before linking, so neither is silently overwritten.",
-			});
-		// Preserve wording; the Knowledge facts the answers cite move with them below.
-		await tx
-			.update(schema.careerAnswer)
-			.set({
-				userId: toUserId,
-				factIds: citeAccountFacts(schema.careerAnswer.factIds),
-				evidence: citeAccountFacts(schema.careerAnswer.evidence),
-				updatedAt: schema.careerAnswer.updatedAt,
-			})
-			.where(eq(schema.careerAnswer.userId, fromUserId));
-
 		// The guest was invited to build Knowledge like any user: facts, stories and the career profile move too. A fact
 		// the account already holds from the same source stays the account's; the guest's copy goes with the guest.
-		// Saved answers' evidence revisions include fact and story timestamps, so the moves keep them.
 		await tx
 			.update(schema.careerFact)
 			.set({ userId: toUserId, updatedAt: schema.careerFact.updatedAt })

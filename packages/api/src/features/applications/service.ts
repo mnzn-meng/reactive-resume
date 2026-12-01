@@ -17,7 +17,6 @@ import { latestStageEntryId } from "@zhiye/schema/applications/data";
 import { SUBMITTED_DOCUMENT_LOCKED } from "@zhiye/schema/applications/errors";
 import { isDateOnlyFollowUp } from "@zhiye/schema/applications/follow-up";
 import { canonicalOpportunityUrl } from "@zhiye/schema/applications/posting-url";
-import { careerWorkspaceDataSchema, EMPTY_WORKSPACE } from "@zhiye/schema/career";
 import { generateId } from "@zhiye/utils/string";
 import { requestRunCancellation } from "../agent/cancellation";
 import { prepareRunAt } from "../career/scheduling";
@@ -225,43 +224,12 @@ export const hasSubmitted = (row: SubmissionHistory) =>
  * the company, with its Check score at the time. The application keeps pointing at it, so it can open exactly what
  * went out while the document moves on.
  */
-export async function recordSentResume(
-	row: ApplicationRow,
-	client: DbOrTx,
-	previouslySubmitted = false,
-): Promise<ApplicationRow> {
+export async function recordSentResume(row: ApplicationRow, client: DbOrTx): Promise<ApplicationRow> {
 	if (!SENT_STAGES.has(row.status)) return row;
 	const changes: Partial<ApplicationRow> = {};
 	const recordedAt = row.submittedAt ?? new Date();
 	// The first sent snapshot also fixes the durable lifetime submission marker. Later timeline edits cannot erase it.
 	if (!row.submittedAt) changes.submittedAt = recordedAt;
-	const [workspace] = await client
-		.select()
-		.from(schema.careerWorkspace)
-		.where(and(eq(schema.careerWorkspace.applicationId, row.id), eq(schema.careerWorkspace.userId, row.userId)));
-	if (!workspace?.submissionReview && !row.submittedAt && !previouslySubmitted) {
-		const data = careerWorkspaceDataSchema.parse({ ...EMPTY_WORKSPACE, ...workspace?.data });
-		const submissionReview = {
-			at: recordedAt.toISOString(),
-			checklist: [...data.checklist],
-			documents: Boolean(row.resumeId || row.resumeFileUrl),
-			answers: data.answers.length > 0,
-			answerVersionId: null,
-			stageEntryId:
-				row.activity.findLast(
-					(entry) => entry.type === "stage" && entry.stage === "applied" && entry.canonicalTransition !== false,
-				)?.id ?? null,
-		};
-		await client
-			.insert(schema.careerWorkspace)
-			.values({ applicationId: row.id, userId: row.userId, data, submissionReview })
-			// Recording review metadata must not make unchanged answers look edited after submission.
-			.onConflictDoUpdate({
-				target: schema.careerWorkspace.applicationId,
-				set: { submissionReview, updatedAt: sql`${schema.careerWorkspace.updatedAt}` },
-			});
-	}
-
 	if (row.resumeId && !row.sentResumeVersionId) {
 		const [resume] = await client
 			.select()
@@ -883,7 +851,7 @@ export const applicationService = {
 			}
 			const rows = await tx.insert(schema.application).values(values).returning();
 			for (const row of rows) {
-				await recordSentResume(row, tx, true);
+				await recordSentResume(row, tx);
 				if (row.followUpAt) await syncFollowUp(tx, row);
 			}
 			return { imported: rows.length };
@@ -990,23 +958,6 @@ export const applicationService = {
 					fields.followUpDateOnly !== undefined
 				)
 					await syncFollowUp(tx, updated);
-				if (current.status === "saved" && !hasSubmitted(current) && updated.resumeId !== current.resumeId) {
-					const [workspace] = await tx
-						.select()
-						.from(schema.careerWorkspace)
-						.where(and(eq(schema.careerWorkspace.applicationId, id), eq(schema.careerWorkspace.userId, userId)));
-					if (workspace)
-						await tx
-							.update(schema.careerWorkspace)
-							.set({
-								data: {
-									...workspace.data,
-									checklist: workspace.data.checklist.filter((index) => index !== 0 && index !== 1),
-								},
-								updatedAt: new Date(),
-							})
-							.where(eq(schema.careerWorkspace.applicationId, id));
-				}
 				// A sent snapshot belongs to the moment the application first enters a sent stage, or to an explicit
 				// submission. Later metadata saves and stage advances must not turn a late-linked draft into "sent".
 				const result =

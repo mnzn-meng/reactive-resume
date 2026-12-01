@@ -19,7 +19,6 @@ import {
 	offerTermsSchema,
 } from "@zhiye/schema/career";
 import { protectedProcedure } from "../../context";
-import { savedStagesSchema } from "../../dto/application";
 import {
 	careerFactSchema,
 	careerNotificationSchema,
@@ -31,7 +30,6 @@ import {
 } from "../../dto/career";
 import { aiRequestRateLimit } from "../../middleware/rate-limit";
 import { searchScope } from "../web-access/regions";
-import { answerRouter } from "./answer-router";
 import { generateCareer } from "./generate";
 import { careerJobs } from "./jobs";
 import { suggestTargetRoles } from "./role-suggestions";
@@ -50,10 +48,6 @@ const savedItemOutput = savedItemSchema.extend({
 		})
 		.nullable(),
 	outdated: z.boolean(),
-	submission: z
-		.boolean()
-		.optional()
-		.describe("Answers recorded at submission, separate from generated or current drafts."),
 });
 
 export const careerRouter = {
@@ -71,7 +65,6 @@ export const careerRouter = {
 		.input(roleSuggestionsInputSchema)
 		.output(roleSuggestionsOutputSchema)
 		.handler(({ context, input, signal }) => suggestTargetRoles(context.user.id, input, signal)),
-	answers: answerRouter,
 	voice: careerVoiceRouter,
 	schedules: protectedProcedure
 		.route({
@@ -366,7 +359,7 @@ export const careerRouter = {
 				.object({
 					applicationId: z.string().min(1).optional(),
 					scope: z.enum(["all", "shared"]).optional(),
-					kind: z.enum(["fit", "briefing", "practice", "debrief", "answers", "reply", "offer"]).optional(),
+					kind: z.enum(["fit", "briefing", "practice", "debrief", "offer"]).optional(),
 				})
 				.refine((input) => input.scope !== "shared" || !input.applicationId, {
 					message: "Shared work has no application.",
@@ -466,37 +459,6 @@ export const careerRouter = {
 		.handler(({ context, input, signal }) =>
 			generateCareer({ userId: context.user.id, ...input, ...(signal ? { signal } : {}) }),
 		),
-	applyReply: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/career/saved/{id}/apply",
-			tags: ["Career"],
-			operationId: "applyCareerReply",
-			summary: "Apply suggested changes from a message",
-		})
-		.input(
-			id.extend({
-				changes: z.array(z.number().int().min(0)).max(4),
-				/** Present when the user confirmed "Mark as applied" inline, so the receipt and stage move commit together. */
-				submission: z
-					.object({
-						answers: careerWorkspaceSchema.shape.answers,
-						expectedAnswers: careerWorkspaceSchema.shape.answers,
-						expectedDocuments: z.object({ resumeId: z.string().nullable() }),
-					})
-					.optional(),
-			}),
-		)
-		.output(
-			z.object({
-				stages: savedStagesSchema.describe(
-					"The stage this call saved, with its stage-write ID. Empty on repeats or when no stage changed.",
-				),
-			}),
-		)
-		.handler(({ context, input }) =>
-			careerService.applyReply(context.user.id, input.id, input.changes, input.submission),
-		),
 	fitEvidence: protectedProcedure
 		.route({
 			method: "GET",
@@ -511,19 +473,6 @@ export const careerRouter = {
 			usable: hasFitEvidence(await careerService.context({ userId: context.user.id, ...input })),
 		})),
 
-	undoReply: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/career/saved/{id}/undo",
-			tags: ["Career"],
-			operationId: "undoCareerReply",
-			summary: "Undo changes applied from a message",
-			description:
-				"Restores the application fields the changes set and removes the offer they saved, while nothing has changed them since. Sent document versions stay recorded.",
-		})
-		.input(id)
-		.output(z.object({ stages: savedStagesSchema }))
-		.handler(({ context, input }) => careerService.undoReply(context.user.id, input.id)),
 	workspace: protectedProcedure
 		.route({
 			method: "GET",
@@ -545,72 +494,11 @@ export const careerRouter = {
 		})
 		.input(
 			applicationInput
-				.extend(careerWorkspaceSchema.omit({ submissionReview: true }).partial().shape)
-				.extend({ expected: careerWorkspaceSchema.omit({ submissionReview: true }).partial() }),
+				.extend(careerWorkspaceSchema.partial().shape)
+				.extend({ expected: careerWorkspaceSchema.partial() }),
 		)
 		.output(careerWorkspaceSchema)
 		.handler(({ context, input: { applicationId, expected, ...patch } }) =>
 			careerService.saveWorkspace(context.user.id, applicationId, patch, expected),
 		),
-	deleteWorkspaceAnswer: protectedProcedure
-		.route({
-			method: "DELETE",
-			path: "/career/workspace/{applicationId}/answers/{id}",
-			tags: ["Career"],
-			operationId: "deleteCareerWorkspaceAnswer",
-			summary: "Remove one unchanged workspace answer",
-			description:
-				"Removes only the answer matching the supplied previous value. Other answers, workspace fields and submitted history remain unchanged. Repeating an already completed removal is safe.",
-		})
-		.input(
-			applicationInput.extend({ id: z.string().min(1).max(64), expected: careerWorkspaceSchema.shape.answers.element }),
-		)
-		.output(careerWorkspaceSchema)
-		.handler(({ context, input }) =>
-			careerService.deleteWorkspaceAnswer(context.user.id, input.applicationId, input.id, input.expected),
-		),
-	submitApplication: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/career/workspace/{applicationId}/submit",
-			tags: ["Career"],
-			operationId: "submitCareerApplication",
-			summary: "Mark an application as submitted",
-		})
-		.input(
-			applicationInput.extend({
-				answers: careerWorkspaceSchema.shape.answers,
-				expectedAnswers: careerWorkspaceSchema.shape.answers,
-				expectedDocuments: z.object({ resumeId: z.string().nullable() }).optional(),
-			}),
-		)
-		.output(
-			z.object({
-				stages: savedStagesSchema.describe(
-					"The stage this call saved on submission, with its stage-write ID. Empty on accepted retries.",
-				),
-			}),
-		)
-		.handler(({ context, input }) =>
-			careerService.submitApplication(
-				context.user.id,
-				input.applicationId,
-				input.answers,
-				input.expectedAnswers,
-				input.expectedDocuments,
-			),
-		),
-	snapshotAnswers: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/career/workspace/{applicationId}/answers",
-			tags: ["Career"],
-			operationId: "snapshotCareerAnswers",
-			summary: "Save the answers sent with an application",
-			description:
-				"Saves unchanged pre-submission answers as sent. Rejects later workspace edits; use submitCareerApplication to record answers and submission atomically.",
-		})
-		.input(applicationInput)
-		.output(z.void())
-		.handler(({ context, input }) => careerService.snapshotAnswers(context.user.id, input.applicationId)),
 };

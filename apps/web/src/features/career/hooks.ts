@@ -154,19 +154,6 @@ export function useWorkspace(applicationId: string) {
 		void write
 			.then(() => {
 				if (generation.current !== getAccountGeneration()) return;
-				const clear = (name: string, sent: string) => {
-					const key = `career-draft:${session?.user.id ?? "anonymous"}:${name}`;
-					try {
-						if (localStorage.getItem(key) === JSON.stringify(sent)) localStorage.removeItem(key);
-					} catch {
-						/* Storage can be unavailable. */
-					}
-				};
-				if (patch.message !== undefined) clear(`message:${applicationId}`, patch.message);
-				for (const answer of patch.answers ?? []) {
-					clear(`answer:${applicationId}:${answer.id}`, answer.answer);
-					clear(`question:${applicationId}:${answer.id}`, answer.question);
-				}
 			})
 			.catch(() => {
 				// Preserve newer optimistic edits; recover the authoritative state once queued writes finish.

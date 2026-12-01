@@ -21,7 +21,7 @@ const pdfOutput = z.object({
 });
 
 /** Builds the download response (headers + body) for a resume in the requested format. */
-export async function fileResponse(
+async function fileResponse(
 	data: ResumeData,
 	name: string,
 	format: z.infer<typeof exportInput>["format"],

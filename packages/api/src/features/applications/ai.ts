@@ -32,7 +32,6 @@ import {
 	postingSearchResult,
 	searchJobPostings,
 } from "./posting";
-import { prepareApplication, prepareInput, prepareOutput } from "./prepare";
 import { reviewApplicationResume } from "./resume-review";
 import { applicationService, assertApplicationVersion } from "./service";
 
@@ -485,24 +484,6 @@ export const aiRouter = {
 			const text = await generatePlainText(model, prompt, signal);
 			return { text };
 		}),
-
-	prepare: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/applications/{id}/ai/prepare",
-			operationId: "prepareApplicationReview",
-			summary: "Prepare an application for review",
-			description:
-				"Generates pending assistant tailoring proposals and drafts for up to five pasted form questions. Existing document and answer update endpoints save explicit approvals. Nothing is submitted to an employer.",
-			...reserved,
-		})
-		.input(prepareInput)
-		.output(prepareOutput)
-		.use(aiRequestRateLimit)
-		.errors(aiErrors)
-		.handler(({ context, input, signal }) =>
-			prepareApplication({ ...input, userId: context.user.id, locale: context.locale, signal }),
-		),
 
 	proposeEvidence: protectedProcedure
 		.route({

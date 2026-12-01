@@ -7,17 +7,14 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as tables from "@zhiye/db/schema";
-import { reviewedAnswerEvidence, reviewedAnswerInputSchema } from "@zhiye/schema/application-answers";
 import {
 	careerOfferInputSchema,
 	careerProfileDataSchema,
-	careerWorkspaceDataSchema,
 	offerTermsSchema,
 	savedItemDataSchema,
 } from "@zhiye/schema/career";
 import { defaultResumeData } from "@zhiye/schema/resume/default";
 import { truncateCascade } from "../../test-database";
-import { reviewedAnswers } from "./answers";
 
 const fixture = vi.hoisted(() => {
 	process.env.ENCRYPTION_SECRET ??= "isolated-test-encryption-secret-32-characters";
@@ -32,13 +29,8 @@ const fixture = vi.hoisted(() => {
 			apiKey: "synthetic",
 		})),
 		storageDelete: vi.fn().mockResolvedValue(undefined),
-		packetRender: vi.fn(),
 	};
 });
-vi.mock("../documents/exports", async () => ({
-	...(await vi.importActual<typeof import("../documents/exports")>("../documents/exports")),
-	fileResponse: fixture.packetRender,
-}));
 vi.mock("@zhiye/db/client", () => ({
 	get db() {
 		return fixture.db;
@@ -201,9 +193,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		fixture.generate.mockReset();
 		fixture.provider.mockClear();
 		fixture.storageDelete.mockReset().mockResolvedValue(undefined);
-		fixture.packetRender.mockReset().mockImplementation(async (_data, name) => ({
-			body: new File([`EXACT-SYNTHETIC-${name}`], `${name}.pdf`, { type: "application/pdf" }),
-		}));
 		await truncateCascade(pool, ["user", "released_username"]);
 		await getDb()
 			.insert(tables.user)
@@ -310,424 +299,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 					uiMessage: { role: "user", parts: [{ type: "text", text: "Bob private accomplishment." }] },
 				},
 			]);
-	});
-
-	async function libraryInput(overrides: Partial<Parameters<typeof reviewedAnswers.save>[1]> = {}) {
-		return reviewedAnswerInputSchema.parse({
-			applicationId: "alice-app",
-			question: "Tell us about a project",
-			answer: "I restored the service.",
-			scope: "reusable",
-			source: "manual",
-			factIds: [],
-			storyIds: [],
-			expectedEvidence: [],
-			reviewed: true,
-			noEmployerWording: true,
-			...overrides,
-		});
-	}
-
-	async function packetFixture() {
-		const { applicationPackets } = await import("../applications/packet");
-		const { applicationProfileService: profiles } = await import("../application-profile/service");
-		const { applicationProfileDataSchema } = await import("@zhiye/schema/application-profile");
-		await getDb()
-			.update(tables.application)
-			.set({ status: "saved", activity: [], sentResumeVersionId: null })
-			.where(eq(tables.application.id, "alice-app"));
-		const packetResume = resumeData("LIVE UNSUBMITTED DRAFT");
-		packetResume.metadata.notes = "PRIVATE_NOTES_NOT_EXPORTED";
-		packetResume.metadata.layout.pages = [{ fullWidth: true, main: ["experience"], sidebar: [] }];
-		packetResume.sections.experience.items = [
-			{
-				id: "visible",
-				hidden: false,
-				company: "Fictional Tools",
-				position: "Engineer",
-				location: "Berlin",
-				period: "2022–2026",
-				website: { url: "", label: "", inlineLink: false },
-				description: "<p>Tools &amp; people</p>",
-				roles: [{ id: "role", position: "Lead", period: "2025–2026", description: "<p>Accessible onboarding</p>" }],
-			},
-			{
-				id: "private",
-				hidden: true,
-				company: "HIDDEN_HISTORY",
-				position: "Private",
-				location: "",
-				period: "",
-				website: { url: "", label: "", inlineLink: false },
-				description: "",
-				roles: [],
-			},
-		];
-		await getDb().update(tables.resume).set({ data: packetResume }).where(eq(tables.resume.id, "shared-resume"));
-		const profile = await profiles.save("alice", {
-			data: applicationProfileDataSchema.parse({
-				givenName: "Maya",
-				email: "maya@example.test",
-				requestedSalary: { amount: 90000, currency: "EUR", period: "year" },
-			}),
-			expectedRevision: null,
-		});
-		const evidence = await fact("alice", "I restored the service.");
-		const answer = await reviewedAnswers.save(
-			"alice",
-			await libraryInput({
-				factIds: [evidence.id],
-				expectedEvidence: reviewedAnswerEvidence([evidence], [], [evidence.id], []),
-			}),
-		);
-		const selection = {
-			applicationId: "alice-app",
-			targetUrl: "http://127.0.0.1:3075/greenhouse",
-			includeContact: true,
-			answerIds: [answer.id],
-		};
-		return { applicationPackets, profiles, profile, selection, answer, evidence };
-	}
-
-	it("exports reviewed account packet as exact named versions without submission or private sensitive fields", async () => {
-		const { applicationPackets, selection, answer } = await packetFixture();
-		const review = await applicationPackets.review("alice", selection);
-		expect(review.contact).toMatchObject({ givenName: "Maya", email: "maya@example.test" });
-		expect(JSON.stringify(review)).not.toContain("90000");
-		expect(review.experience).toContain("Tools & people");
-		expect(review.experience).toContain("Lead — 2025 – 2026 — Accessible onboarding");
-		expect(JSON.stringify(review)).not.toMatch(/HIDDEN_HISTORY|PRIVATE_NOTES_NOT_EXPORTED/);
-		expect(review.answers).toMatchObject([
-			{ id: answer.id, source: "manual", scope: "reusable", answer: "I restored the service." },
-		]);
-		const packet = await applicationPackets.export("alice", {
-			selection,
-			fingerprint: review.fingerprint,
-			reviewed: true,
-		});
-		expect(packet.documents.map((document) => document.versionId)).toHaveLength(1);
-		expect(Buffer.from(packet.documents[0]?.base64 ?? "", "base64").toString()).toBe("EXACT-SYNTHETIC-Current");
-		const versions = await getDb()
-			.select()
-			.from(tables.resumeVersion)
-			.where(eq(tables.resumeVersion.id, packet.documents[0]?.versionId ?? "missing"));
-		expect(versions[0]).toMatchObject({
-			userId: "alice",
-			resumeId: "shared-resume",
-			kind: "named",
-			data: { basics: { headline: "LIVE UNSUBMITTED DRAFT" } },
-		});
-		const [application] = await getDb().select().from(tables.application).where(eq(tables.application.id, "alice-app"));
-		expect(application).toMatchObject({
-			status: "saved",
-			activity: [],
-			sentResumeVersionId: null,
-		});
-		expect(await getDb().select().from(tables.careerArtifact)).toHaveLength(0);
-		expect(fixture.generate).not.toHaveBeenCalled();
-		await getDb().delete(tables.user).where(eq(tables.user.id, "alice"));
-		expect(
-			await getDb().select().from(tables.resumeVersion).where(eq(tables.resumeVersion.userId, "alice")),
-		).toHaveLength(0);
-	}, 20_000);
-
-	it("keeps packet reads owner-scoped and rejects removed or restricted answers", async () => {
-		const { applicationPackets, selection, answer } = await packetFixture();
-		await expect(applicationPackets.review("bob", selection)).rejects.toMatchObject({ code: "NOT_FOUND" });
-		await getDb()
-			.update(tables.careerAnswer)
-			.set({ scope: "application", applicationId: "alice-other" })
-			.where(eq(tables.careerAnswer.id, answer.id));
-		await expect(applicationPackets.review("alice", selection)).rejects.toMatchObject({ code: "CONFLICT" });
-		await getDb().delete(tables.careerAnswer).where(eq(tables.careerAnswer.id, answer.id));
-		await expect(applicationPackets.review("alice", selection)).rejects.toMatchObject({ code: "NOT_FOUND" });
-		expect(fixture.packetRender).not.toHaveBeenCalled();
-	});
-
-	it("rejects a selected trashed resume without replacement", async () => {
-		const { applicationPackets, selection } = await packetFixture();
-		const review = await applicationPackets.review("alice", selection);
-		await getDb().update(tables.resume).set({ trashedAt: new Date() }).where(eq(tables.resume.id, "shared-resume"));
-		await expect(
-			applicationPackets.export("alice", { selection, fingerprint: review.fingerprint, reviewed: true }),
-		).rejects.toMatchObject({ code: "NOT_FOUND" });
-		expect(fixture.packetRender).not.toHaveBeenCalled();
-	});
-
-	it.each(["profile", "resume", "answer", "evidence"] as const)(
-		"rejects %s changed during PDF rendering and writes no packet versions",
-		async (kind) => {
-			const { applicationPackets, selection, profile, profiles, answer, evidence } = await packetFixture();
-			const review = await applicationPackets.review("alice", selection);
-			fixture.packetRender.mockImplementationOnce(async () => {
-				if (kind === "profile")
-					await profiles.save("alice", {
-						data: { ...profile.data, email: "changed@example.test" },
-						expectedRevision: profile.revision,
-					});
-				if (kind === "resume")
-					await getDb()
-						.update(tables.resume)
-						.set({ data: resumeData("Changed content") })
-						.where(eq(tables.resume.id, "shared-resume"));
-				if (kind === "answer")
-					await getDb()
-						.update(tables.careerAnswer)
-						.set({ answer: "Changed wording" })
-						.where(eq(tables.careerAnswer.id, answer.id));
-				if (kind === "evidence")
-					await getDb()
-						.update(tables.careerFact)
-						.set({ text: "Corrected evidence" })
-						.where(eq(tables.careerFact.id, evidence.id));
-				return { body: new File(["OLD APPROVED CONTENT"], "old.pdf") };
-			});
-			await expect(
-				applicationPackets.export("alice", { selection, fingerprint: review.fingerprint, reviewed: true }),
-			).rejects.toMatchObject({ code: "CONFLICT" });
-			expect(
-				await getDb().select().from(tables.resumeVersion).where(eq(tables.resumeVersion.kind, "named")),
-			).toHaveLength(0);
-		},
-	);
-
-	it("links private profiles and reviewed answers atomically, preserving both on conflicts and copy failure", async () => {
-		const { applicationProfileService: profiles } = await import("../application-profile/service");
-		const { applicationProfileDataSchema } = await import("@zhiye/schema/application-profile");
-		const guestProfile = await profiles.save("alice", {
-			data: applicationProfileDataSchema.parse({ phone: "PRIVATE GUEST PHONE" }),
-			expectedRevision: null,
-		});
-		const ownerProfile = await profiles.save("bob", {
-			data: applicationProfileDataSchema.parse({ phone: "PRIVATE OWNER PHONE" }),
-			expectedRevision: null,
-		});
-		const evidence = await fact("alice", "Guest evidence");
-		const input = await libraryInput({
-			factIds: [evidence.id],
-			expectedEvidence: reviewedAnswerEvidence([evidence], [], [evidence.id], []),
-		});
-		const row = await reviewedAnswers.save("alice", input);
-		const { linkAnonymousAccount, setAccountLinkHook } = await import("@zhiye/auth/config");
-		await expect(linkAnonymousAccount({ fromUserId: "alice", toUserId: "bob" })).rejects.toMatchObject({
-			status: "CONFLICT",
-		});
-		expect(await profiles.get("alice")).toEqual(guestProfile);
-		expect(await profiles.get("bob")).toEqual(ownerProfile);
-		await profiles.delete("bob", ownerProfile.revision);
-		const duplicate = await reviewedAnswers.save("bob", await libraryInput({ applicationId: "bob-app" }));
-		await expect(linkAnonymousAccount({ fromUserId: "alice", toUserId: "bob" })).rejects.toMatchObject({
-			status: "CONFLICT",
-		});
-		expect((await reviewedAnswers.list("alice", "alice-app"))[0]?.id).toBe(row.id);
-		expect(await profiles.get("alice")).toEqual(guestProfile);
-		expect(await profiles.get("bob")).toBeNull();
-		await reviewedAnswers.delete("bob", duplicate.id, duplicate.revision);
-		setAccountLinkHook(async () => {
-			throw new Error("Synthetic copy failure");
-		});
-		try {
-			await expect(linkAnonymousAccount({ fromUserId: "alice", toUserId: "bob" })).rejects.toThrow(
-				"Synthetic copy failure",
-			);
-		} finally {
-			setAccountLinkHook();
-		}
-		expect(await profiles.get("alice")).toEqual(guestProfile);
-		expect(await profiles.get("bob")).toBeNull();
-		expect((await reviewedAnswers.list("alice", "alice-app"))[0]?.id).toBe(row.id);
-		expect(await reviewedAnswers.list("bob", "bob-app")).toEqual([]);
-		await linkAnonymousAccount({ fromUserId: "alice", toUserId: "bob" });
-		expect(await profiles.get("alice")).toBeNull();
-		const movedProfile = await profiles.get("bob");
-		expect(movedProfile?.data).toEqual(guestProfile.data);
-		expect(movedProfile?.revision).not.toBe(guestProfile.revision);
-		await getDb().delete(tables.user).where(eq(tables.user.id, "alice"));
-		expect((await reviewedAnswers.list("bob", "alice-app"))[0]).toMatchObject({
-			id: row.id,
-			answer: row.answer,
-			stale: false,
-			canReuse: true,
-		});
-	});
-
-	it("reuses reviewed wording manually and keeps both submitted copies independent of library edits and deletion", async () => {
-		const row = await reviewedAnswers.save("alice", await libraryInput());
-		for (const applicationId of ["alice-app", "alice-other"]) {
-			const copy = await reviewedAnswers.reuse("alice", {
-				id: row.id,
-				expectedRevision: row.revision,
-				applicationId,
-				answer: row.answer,
-				reviewed: true,
-			});
-			await getDb()
-				.update(tables.application)
-				.set({ status: "saved", activity: [] })
-				.where(eq(tables.application.id, applicationId));
-			await service.submitApplication(
-				"alice",
-				applicationId,
-				[{ id: applicationId, question: row.question, answer: copy.text, factIds: copy.factIds }],
-				[],
-			);
-		}
-		const updated = await reviewedAnswers.save(
-			"alice",
-			await libraryInput({ id: row.id, expectedRevision: row.revision, answer: "Later library revision" }),
-		);
-		await reviewedAnswers.delete("alice", updated.id, updated.revision);
-		for (const applicationId of ["alice-app", "alice-other"]) {
-			const snapshots = await service.savedItems({ userId: "alice", applicationId, kind: "answers" });
-			expect(snapshots).toHaveLength(1);
-			expect(snapshots[0]?.data).toMatchObject({ answers: [{ answer: row.answer }] });
-		}
-		expect(fixture.generate).not.toHaveBeenCalled();
-		expect(fixture.provider).not.toHaveBeenCalled();
-	});
-
-	it("rejects foreign ownership, unreviewed saves, cross-employer reuse and duplicate questions within one scope", async () => {
-		const input = await libraryInput({ scope: "employer" });
-		const row = await reviewedAnswers.save("alice", input);
-		await expect(
-			reviewedAnswers.save("alice", { ...input, question: " TELL US ABOUT A PROJECT " }),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		await expect(reviewedAnswers.save("bob", input)).rejects.toMatchObject({ code: "NOT_FOUND" });
-		expect(() => reviewedAnswers.save("alice", { ...input, reviewed: false as never })).toThrow();
-		expect(() => reviewedAnswers.save("alice", { ...input, scope: "reusable", noEmployerWording: false })).toThrow();
-		await expect(reviewedAnswers.list("bob", "alice-app")).rejects.toMatchObject({ code: "NOT_FOUND" });
-		await expect(reviewedAnswers.delete("bob", row.id, row.revision)).rejects.toMatchObject({ code: "NOT_FOUND" });
-		await expect(
-			reviewedAnswers.reuse("alice", {
-				id: row.id,
-				expectedRevision: row.revision,
-				applicationId: "alice-other",
-				answer: row.answer,
-				reviewed: true,
-			}),
-		).rejects.toMatchObject({ code: "BAD_REQUEST" });
-		const copy = await reviewedAnswers.reuse("alice", {
-			id: row.id,
-			expectedRevision: row.revision,
-			applicationId: "alice-app",
-			answer: "Reviewed adaptation",
-			reviewed: true,
-		});
-		expect(copy.text).toBe("Reviewed adaptation");
-		const scoped = await reviewedAnswers.save("alice", await libraryInput({ scope: "application" }));
-		await expect(
-			reviewedAnswers.reuse("alice", {
-				id: scoped.id,
-				expectedRevision: scoped.revision,
-				applicationId: "alice-other",
-				answer: scoped.answer,
-				reviewed: true,
-			}),
-		).rejects.toMatchObject({ code: "BAD_REQUEST" });
-	});
-
-	it.each(["employer", "application"] as const)(
-		"does not move a %s answer when edited from another application",
-		async (scope) => {
-			const input = await libraryInput({ scope });
-			const row = await reviewedAnswers.save("alice", input);
-			await expect(
-				reviewedAnswers.save("alice", {
-					...input,
-					id: row.id,
-					expectedRevision: row.revision,
-					applicationId: "alice-other",
-					answer: "A typo correction",
-				}),
-			).rejects.toMatchObject({ code: "BAD_REQUEST" });
-			expect((await reviewedAnswers.list("alice", "alice-app"))[0]).toMatchObject({
-				id: row.id,
-				employer: "ACME",
-				applicationId: row.applicationId,
-				answer: row.answer,
-				revision: row.revision,
-				canReuse: true,
-			});
-			expect((await reviewedAnswers.list("alice", "alice-other"))[0]?.canReuse).toBe(false);
-			const corrected = await reviewedAnswers.save("alice", {
-				...input,
-				id: row.id,
-				expectedRevision: row.revision,
-				answer: "A typo correction",
-			});
-			expect(corrected).toMatchObject({
-				employer: "ACME",
-				applicationId: row.applicationId,
-				answer: "A typo correction",
-				revision: row.revision + 1,
-			});
-		},
-	);
-
-	it("invalidates evidence revisions, rejects private evidence promotion and preserves explicit review across conflicts", async () => {
-		const evidence = await fact("alice", "Restored service");
-		const privateFact = await fact("alice", "Private context", "alice-app");
-		const savedStory = await service.saveStory("alice", story([evidence.id]));
-		const expectedEvidence = reviewedAnswerEvidence([evidence], [savedStory], [], [savedStory.id]);
-		const input = await libraryInput({ storyIds: [savedStory.id], expectedEvidence });
-		const row = await reviewedAnswers.save("alice", input);
-		await expect(
-			reviewedAnswers.save(
-				"alice",
-				await libraryInput({
-					factIds: [privateFact.id],
-					expectedEvidence: reviewedAnswerEvidence([privateFact], [], [privateFact.id], []),
-				}),
-			),
-		).rejects.toMatchObject({ code: "BAD_REQUEST" });
-		await service.updateFact("alice", { id: evidence.id, text: "Corrected result" });
-		// Even a correction within the same timestamp must invalidate the fact reference.
-		await getDb()
-			.update(tables.careerFact)
-			.set({ updatedAt: evidence.updatedAt })
-			.where(eq(tables.careerFact.id, evidence.id));
-		expect((await reviewedAnswers.list("alice", "alice-app"))[0]).toMatchObject({
-			stale: true,
-			canReuse: false,
-			evidence: expect.arrayContaining([expect.objectContaining({ kind: "fact", status: "changed" })]),
-		});
-		await expect(
-			reviewedAnswers.reuse("alice", {
-				id: row.id,
-				expectedRevision: row.revision,
-				applicationId: "alice-app",
-				answer: row.answer,
-				reviewed: true,
-			}),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		await expect(
-			reviewedAnswers.save("alice", { ...input, id: row.id, expectedRevision: row.revision }),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		await service.forgetFact("alice", evidence.id);
-		expect((await reviewedAnswers.list("alice", "alice-app"))[0]?.evidence).toEqual(
-			expect.arrayContaining([expect.objectContaining({ kind: "fact", status: "removed" })]),
-		);
-		await service.deleteStory("alice", savedStory.id);
-		expect((await reviewedAnswers.list("alice", "alice-app"))[0]?.evidence).toEqual(
-			expect.arrayContaining([expect.objectContaining({ kind: "story", status: "removed" })]),
-		);
-		const updated = await reviewedAnswers.save(
-			"alice",
-			await libraryInput({ id: row.id, expectedRevision: row.revision, answer: "Corrected, reviewed wording" }),
-		);
-		expect((await reviewedAnswers.list("alice", "alice-app"))[0]).toMatchObject({
-			stale: false,
-			evidence: [],
-			revision: 2,
-		});
-		await expect(reviewedAnswers.delete("alice", row.id, row.revision)).rejects.toMatchObject({ code: "CONFLICT" });
-		await expect(
-			reviewedAnswers.save("alice", { ...input, id: row.id, expectedRevision: row.revision }),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		expect((await service.exportData("alice")).reviewedAnswers).toMatchObject([{ id: updated.id }]);
-		expect((await service.exportData("bob")).reviewedAnswers).toEqual([]);
-		await getDb().delete(tables.user).where(eq(tables.user.id, "alice"));
-		expect(await getDb().select().from(tables.careerAnswer)).toEqual([]);
 	});
 
 	it("saves manual offers without AI, preserves terms and rejects another owner's application", async () => {
@@ -1229,243 +800,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		).toEqual({ role: "user", parts: [{ type: "text", text: "My ACME interview notes are private." }] });
 	});
 
-	it("applies only the ticked reply changes, once, and never moves a Saved application past Applied", async () => {
-		const reply = await savedItem("alice-app", {
-			kind: "reply",
-			message: "We'd like to invite you to the next round and can offer EUR 90,000.",
-			title: "They're inviting you to the next round",
-			asks: [],
-			unconfirmed: [],
-			reply: "",
-			changes: [
-				{ type: "stage", stage: "interview" },
-				{ type: "follow-up", at: "2030-10-09T09:00:00Z", note: "Confirm a time." },
-				{ type: "offer" },
-			],
-			offer: { currency: "EUR", period: "year", base: 90_000, variable: null },
-		});
-		const savedApplication = await applications.getById({ userId: "alice", id: "alice-app" });
-		await expect(service.applyReply("alice", reply.id, [0])).rejects.toMatchObject({
-			code: "BAD_REQUEST",
-			message: "Mark the application as applied first.",
-		});
-		expect(await applications.getById({ userId: "alice", id: "alice-app" })).toEqual(savedApplication);
-		await applications.update({ userId: "alice", id: "alice-app", status: "applied" });
-		await expect(service.applyReply("alice", reply.id, [1, 2])).rejects.toMatchObject({ code: "CONFLICT" });
-		const refreshed = await savedItem("alice-app", reply.data);
-		await service.applyReply("alice", refreshed.id, [1, 2]);
-		const applied = await applications.getById({ userId: "alice", id: "alice-app" });
-		expect(applied).toMatchObject({
-			status: "applied",
-			followUpAt: new Date("2030-10-09T09:00:00Z"),
-			followUpNote: "Confirm a time.",
-		});
-		const items = await service.savedItems({ userId: "alice", applicationId: "alice-app" });
-		expect(items.find((item) => item.id === refreshed.id)?.data).toMatchObject({ applied: { changes: [1, 2] } });
-		expect(items.filter((item) => item.data.kind === "offer")).toMatchObject([
-			{ data: { base: 90_000, currency: "EUR" } },
-		]);
-		await service.applyReply("alice", refreshed.id, [0, 2]);
-		expect(await applications.getById({ userId: "alice", id: "alice-app" })).toEqual(applied);
-		expect((await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "offer" })).length).toBe(1);
-	});
-
-	it("records the confirmed receipt and moves a Saved application in one transaction", async () => {
-		const reply = await savedItem("alice-app", {
-			kind: "reply",
-			message: "Thanks for applying. We'd like to invite you to the next round.",
-			title: "They're inviting you to the next round",
-			asks: [],
-			unconfirmed: [],
-			reply: "",
-			changes: [{ type: "stage", stage: "interview" }],
-			offer: null,
-		});
-		const app = await applications.getById({ userId: "alice", id: "alice-app" });
-		const answers = [
-			{ id: "why", question: "Why ACME?", answer: "Reliability work at scale.", factIds: [] as string[] },
-		];
-		await service.saveWorkspace("alice", "alice-app", { answers }, { answers: [] });
-		await service.applyReply("alice", reply.id, [0], {
-			answers,
-			expectedAnswers: answers,
-			expectedDocuments: { resumeId: app.resumeId },
-		});
-		const after = await applications.getById({ userId: "alice", id: "alice-app" });
-		expect(after.status).toBe("interview");
-		expect(after.sentResumeVersionId).toBe("sent-acme");
-		expect((await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).length).toBe(1);
-		const applied = (await service.savedItems({ userId: "alice", applicationId: "alice-app" })).find(
-			(item) => item.id === reply.id,
-		)?.data;
-		expect(applied).toMatchObject({ applied: { changes: [0] } });
-		// A retry after a lost success response sees the committed receipt and is a no-op, not a false CONFLICT.
-		await expect(
-			service.applyReply("alice", reply.id, [0], {
-				answers,
-				expectedAnswers: answers,
-				expectedDocuments: { resumeId: app.resumeId },
-			}),
-		).resolves.toEqual({ stages: [] });
-		expect((await applications.getById({ userId: "alice", id: "alice-app" })).status).toBe("interview");
-		expect((await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).length).toBe(1);
-		expect(
-			(await service.savedItems({ userId: "alice", applicationId: "alice-app" })).find((item) => item.id === reply.id)
-				?.data,
-		).toEqual(applied);
-	});
-
-	it("serializes a confirmed reply with Forget in owner-before-artifact order", async () => {
-		const evidence = await fact("alice", "Original support");
-		const reply = await savedItem(
-			"alice-app",
-			{
-				kind: "reply",
-				message: "Next round",
-				title: "Invite",
-				asks: [],
-				unconfirmed: [],
-				reply: "",
-				changes: [{ type: "stage", stage: "interview" }],
-				offer: null,
-			},
-			[evidence.id],
-		);
-		const app = await applications.getById({ userId: "alice", id: "alice-app" });
-		const concurrent = new Pool({ connectionString: databaseUrl, max: 3, options: `-c search_path=${schemaName}` });
-		const original = fixture.db;
-		const holder = await pool.connect();
-		let applying: Promise<unknown> | undefined;
-		let forgetting: Promise<unknown> | undefined;
-		try {
-			await holder.query("BEGIN");
-			await holder.query("SELECT id FROM career_artifact WHERE id=$1 FOR UPDATE", [reply.id]);
-			const holderPid = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]?.pid;
-			if (!holderPid) throw new Error("Missing lock-holder backend");
-			fixture.db = drizzle({ client: concurrent });
-			applying = service.applyReply("alice", reply.id, [0], {
-				answers: [],
-				expectedAnswers: [],
-				expectedDocuments: { resumeId: app.resumeId },
-			});
-			// Observe the actual SQL wait, rather than guessing when Apply acquired its owner lock.
-			let applyPid: number | undefined;
-			await vi.waitFor(
-				async () => {
-					const rows = await admin.query<{ pid: number; query: string; blockers: number[] }>(
-						"SELECT pid, query, pg_blocking_pids(pid) AS blockers FROM pg_stat_activity WHERE wait_event_type='Lock' AND datname=current_database()",
-					);
-					applyPid = rows.rows.find(
-						(row) => row.blockers.includes(holderPid) && row.query.includes("career_artifact"),
-					)?.pid;
-					expect(applyPid).toBeDefined();
-				},
-				{ timeout: 5000, interval: 10 },
-			);
-			forgetting = service.forgetFact("alice", evidence.id);
-			await vi.waitFor(
-				async () => {
-					const rows = await admin.query<{ query: string; blockers: number[] }>(
-						"SELECT query, pg_blocking_pids(pid) AS blockers FROM pg_stat_activity WHERE wait_event_type='Lock' AND datname=current_database()",
-					);
-					expect(rows.rows.some((row) => row.blockers.includes(applyPid ?? 0) && row.query.includes('"user"'))).toBe(
-						true,
-					);
-				},
-				{ timeout: 5000, interval: 10 },
-			);
-			await holder.query("COMMIT");
-			const [receipt] = await Promise.all([applying, forgetting]);
-			expect(receipt).toMatchObject({ stages: [{ id: "alice-app", status: "interview" }] });
-			expect((await applications.getById({ userId: "alice", id: "alice-app" })).status).toBe("interview");
-			expect((await service.facts({ userId: "alice" })).some((row) => row.id === evidence.id)).toBe(false);
-		} finally {
-			await holder.query("ROLLBACK");
-			holder.release();
-			await Promise.allSettled([applying, forgetting]);
-			fixture.db = original;
-			await concurrent.end();
-		}
-	}, 20_000);
-
-	it("keeps every supplied offer term through extraction, explicit apply and the stored offer row", async () => {
-		const { generateCareer } = await import("./generate");
-		const offer = {
-			version: "written",
-			currency: "EUR",
-			period: "year",
-			base: 82_000,
-			variable: 8_200,
-			variableConditions: "10% of base, paid annually",
-			equity: "0.05% over four years",
-			location: "Berlin",
-			officeDays: 2,
-			leave: "30 days",
-			learning: 2_000,
-			other: "Relocation support",
-			respondBy: "2026-11-20T17:00:00+01:00",
-			startDate: "2027-01-04",
-		};
-		fixture.generate.mockResolvedValueOnce({
-			title: "An offer with a deadline",
-			asks: [],
-			unconfirmed: [],
-			reply: "Thank you for the offer.",
-			changes: [{ type: "offer" }],
-			offer,
-		});
-		await generateCareer({
-			userId: "alice",
-			applicationId: "alice-app",
-			locale: "en-US",
-			task: { task: "reply", message: "We are pleased to offer you the role. Let us know by 20 November." },
-		});
-		const prompt = String(fixture.generate.mock.calls[0]?.[1]?.prompt);
-		expect(prompt).toContain("Put a stated decision deadline in offer.respondBy");
-		expect(prompt).toContain("Never copy an unrelated follow-up date into offer.respondBy");
-		const reply = (await service.savedItems({ userId: "alice", applicationId: "alice-app" })).find(
-			(item) => item.data.kind === "reply",
-		);
-		expect(reply?.data.kind === "reply" ? reply.data.offer : null).toMatchObject(offer);
-
-		if (!reply) throw new Error("Expected the saved reply.");
-		await service.applyReply("alice", reply.id, [0]);
-		const [stored] = await getDb()
-			.select()
-			.from(tables.careerArtifact)
-			.where(eq(tables.careerArtifact.applicationId, "alice-app"));
-		const offers = (await getDb().select().from(tables.careerArtifact)).filter((row) => row.data.kind === "offer");
-		expect(offers).toHaveLength(1);
-		expect(offers[0]?.data).toMatchObject(offer);
-		expect(stored).toBeDefined();
-	});
-
-	it("leaves a Saved application untouched when the confirmed documents no longer match", async () => {
-		const reply = await savedItem("alice-app", {
-			kind: "reply",
-			message: "Please confirm the next round.",
-			title: "Invite",
-			asks: [],
-			unconfirmed: [],
-			reply: "",
-			changes: [{ type: "stage", stage: "interview" }],
-			offer: null,
-		});
-		const app = await applications.getById({ userId: "alice", id: "alice-app" });
-		const answers = [{ id: "why", question: "Why?", answer: "Because.", factIds: [] as string[] }];
-		await expect(
-			service.applyReply("alice", reply.id, [0], {
-				answers,
-				expectedAnswers: answers,
-				expectedDocuments: { resumeId: "another-resume" },
-			}),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		const after = await applications.getById({ userId: "alice", id: "alice-app" });
-		expect(after.status).toBe("saved");
-		expect(after.updatedAt).toEqual(app.updatedAt);
-		expect((await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).length).toBe(0);
-	});
-
 	it("proposes and remembers only words the user wrote, by message row or chat id, whatever the memory mode", async () => {
 		const asked = "Which opportunities best match my priorities?";
 		await getDb()
@@ -1523,98 +857,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		).rejects.toMatchObject({ code: "NOT_FOUND" });
 	});
 
-	it("commits Apply at once, and Undo reverses only what it set while nothing changed it since", async () => {
-		await applications.update({
-			userId: "alice",
-			id: "alice-app",
-			status: "applied",
-			followUpAt: new Date("2030-11-15T00:00:00Z"),
-			followUpDateOnly: true,
-			followUpNote: "Previous next step.",
-		});
-		const message = {
-			kind: "reply",
-			message: "We'd like to offer you the role at EUR 90,000. Please reply by 20 November.",
-			title: "They're making an offer",
-			asks: [],
-			unconfirmed: [],
-			reply: "",
-			changes: [
-				{ type: "stage", stage: "offer" },
-				{ type: "follow-up", at: "2030-11-18T09:00:00Z", note: "Reply with your decision." },
-				{ type: "offer" },
-				{ type: "offer" },
-			],
-			offer: { currency: "EUR", period: "year", base: 90_000, variable: null, variableConditions: "10% target" },
-		};
-		const before = await applications.getById({ userId: "alice", id: "alice-app" });
-		const reply = await savedItem("alice-app", message);
-		await service.applyReply("alice", reply.id, [0, 1, 2, 3]);
-		const applied = await applications.getById({ userId: "alice", id: "alice-app" });
-		expect(applied).toMatchObject({ status: "offer", followUpNote: "Reply with your decision." });
-		const offers = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "offer" });
-		expect(offers).toHaveLength(1);
-		const [offer] = offers;
-		expect(offer?.data).toMatchObject({ origin: "message", base: 90_000, variableConditions: "10% target" });
-
-		// Two Undo requests at once (two tabs, a double click) restore the application once.
-		const inverses = await Promise.all([service.undoReply("alice", reply.id), service.undoReply("alice", reply.id)]);
-		expect(inverses.flatMap((result) => result.stages)).toMatchObject([
-			{ id: "alice-app", status: "applied", laneId: before.laneId },
-		]);
-		const undone = await applications.getById({ userId: "alice", id: "alice-app" });
-		expect(undone).toMatchObject({
-			status: "applied",
-			laneId: before.laneId,
-			followUpAt: before.followUpAt,
-			followUpNote: before.followUpNote,
-			followUpDateOnly: true,
-			// What was recorded as sent stays: Undo is not a new submission.
-			appliedAt: before.appliedAt,
-			sentResumeVersionId: before.sentResumeVersionId,
-		});
-		expect(undone.activity.length).toBe(applied.activity.length + 1);
-		type Entry = (typeof undone.activity)[number];
-		const appliedEntries = (activity: Entry[]) =>
-			activity.filter(
-				(entry): entry is Extract<Entry, { type: "stage" }> => entry.type === "stage" && entry.stage === "applied",
-			);
-		expect(appliedEntries(undone.activity).filter((entry) => entry.canonicalTransition !== false)).toEqual(
-			appliedEntries(applied.activity),
-		);
-		expect(appliedEntries(undone.activity)).toContainEqual(expect.objectContaining({ canonicalTransition: false }));
-		expect(await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "offer" })).toEqual([]);
-		const [restored] = (
-			await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "reply" })
-		).filter((item) => item.id === reply.id);
-		expect(restored?.data).toMatchObject({ applied: null });
-
-		// A later change to a field Apply set is the user's; Undo refuses rather than overwrite it.
-		const second = await savedItem("alice-app", message);
-		await service.applyReply("alice", second.id, [1]);
-		await applications.update({ userId: "alice", id: "alice-app", followUpNote: "Call Sam first." });
-		await expect(service.undoReply("alice", second.id)).rejects.toMatchObject({ code: "CONFLICT" });
-		expect(await applications.getById({ userId: "alice", id: "alice-app" })).toMatchObject({
-			followUpNote: "Call Sam first.",
-		});
-
-		// So is an offer corrected since; a deleted one simply has nothing to remove.
-		const third = await savedItem("alice-app", message);
-		await service.applyReply("alice", third.id, [2]);
-		const [saved] = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "offer" });
-		if (saved?.data.kind !== "offer") throw new Error("Expected the applied offer.");
-		const { kind: _kind, origin: _origin, editedAt: _editedAt, ...terms } = saved.data;
-		await service.updateOffer("alice", saved.id, { ...terms, respondBy: "2030-11-20T17:00:00Z" }, terms);
-		await expect(service.undoReply("alice", third.id)).rejects.toMatchObject({ code: "CONFLICT" });
-		expect(await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "offer" })).toHaveLength(1);
-		const fourth = await savedItem("alice-app", message);
-		await service.applyReply("alice", fourth.id, [2]);
-		const [, extracted] = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "offer" });
-		await service.deleteSavedItem("alice", extracted?.id ?? "");
-		await service.undoReply("alice", fourth.id);
-		await expect(service.undoReply("bob", fourth.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
-	});
-
 	it("corrects offer terms only from the copy the user edited, keeping where they came from", async () => {
 		const input = careerOfferInputSchema.parse({
 			applicationId: "alice-app",
@@ -1663,36 +905,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 			await expect(service.updateOffer("alice", fit.id, terms, terms)).rejects.toMatchObject({ code: "NOT_FOUND" });
 	});
 
-	it("keeps a saved offer version when Undo removes the offer extracted by a reply", async () => {
-		await applications.update({ userId: "alice", id: "alice-app", status: "applied" });
-		const reply = await savedItem("alice-app", {
-			kind: "reply",
-			message: "An offer from Fictional Labs",
-			title: "An offer",
-			asks: [],
-			unconfirmed: [],
-			reply: "",
-			changes: [{ type: "offer" }],
-			offer: { currency: "EUR", period: "year", base: 90000, variable: null },
-		});
-		await service.applyReply("alice", reply.id, [0]);
-		const [original] = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "offer" });
-		if (original?.data.kind !== "offer") throw new Error("Expected extracted offer");
-		const expected = offerTermsSchema.parse(original.data);
-		const version = await service.updateOffer(
-			"alice",
-			original.id,
-			{ ...expected, base: 95000 },
-			expected,
-			true,
-			randomUUID(),
-		);
-		await service.undoReply("alice", reply.id);
-		const remaining = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "offer" });
-		expect(remaining).toMatchObject([{ id: version.id, data: { base: 95000, origin: "message" } }]);
-		expect(remaining.map((row) => row.id)).not.toContain(original.id);
-	});
-
 	it("replays one receipted offer version without duplicating it or reviving a deleted version", async () => {
 		const input = careerOfferInputSchema.parse({
 			applicationId: "alice-app",
@@ -1729,157 +941,20 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		expect(await service.savedItems({ userId: "alice", kind: "offer" })).toHaveLength(0);
 	});
 
-	it("names the messages no longer sent after Knowledge changes, and replies that ended early", async () => {
-		const { agentService } = await import("../agent/service");
-		const at = (minutes: number) => new Date(Date.UTC(2026, 9, 1, 9, minutes));
-		const row = (id: string, threadId: string, sequence: number, role: "user" | "assistant", parts: unknown[]) => ({
-			id: `row-${id}`,
-			userId: "alice",
-			threadId,
-			role,
-			status: "completed",
-			sequence,
-			createdAt: at(sequence),
-			uiMessage: { id, role, parts },
-		});
-		const text = (value: string) => [{ type: "text", text: value }];
-		await thread("alice-document", "alice", null);
-		await getDb()
-			.update(tables.agentThread)
-			.set({ scope: "document", workingResumeId: "shared-resume", sourceResumeId: "shared-resume" })
-			.where(eq(tables.agentThread.id, "alice-document"));
-		await getDb()
-			.insert(tables.agentMessage)
-			.values([
-				row("ask", "alice-shared", 2, "user", text("Remember my code word PELICAN-42.")),
-				row("answer", "alice-shared", 3, "assistant", text("Noted.")),
-				{ ...row("stopped", "alice-shared", 4, "assistant", text("word0 word1")), status: "canceled" },
-				row("edit", "alice-document", 1, "user", text("Tighten my summary.")),
-				row("edited", "alice-document", 2, "assistant", text("Here is a tighter summary.")),
-				row("use", "alice-document", 3, "user", text("Add my conference talk.")),
-				row("used", "alice-document", 4, "assistant", [
-					{ type: "tool-search_career_knowledge", toolCallId: "k", state: "output-available", output: {} },
-				]),
-			]);
-		const get = (id: string) => agentService.threads.get({ id, userId: "alice" });
-		expect(await get("alice-shared")).toMatchObject({
-			history: { cutoffAt: null, withheld: [] },
-			interrupted: ["stopped"],
-		});
-
-		// Forgetting any fact withholds the coach's earlier messages; the conversation says which.
-		const forgotten = await fact("alice", "I reduced recovery time by 40 percent.");
-		await service.forgetFact("alice", forgotten.id);
-		const career = await get("alice-shared");
-		expect(career.history?.cutoffAt).toBeInstanceOf(Date);
-		expect(career.history?.withheld).toEqual(["ask", "answer", "stopped"]);
-		// A document conversation keeps what it wrote before it first searched Knowledge.
-		expect((await get("alice-document")).history?.withheld).toEqual(["used"]);
-		await expect(agentService.threads.get({ id: "alice-shared", userId: "bob" })).rejects.toMatchObject({
-			code: "NOT_FOUND",
-		});
-	});
-
 	it("keeps workspace keys a partial save leaves out, and only the owner can write it", async () => {
 		await getDb()
 			.update(tables.application)
 			.set({ sentResumeVersionId: null })
 			.where(eq(tables.application.id, "alice-app"));
-		const answers = [{ id: "why", question: "Why ACME?", answer: "Reliability work.", factIds: [] }];
-		await service.saveWorkspace("alice", "alice-app", { answers, checklist: [1] }, { answers: [], checklist: [] });
-		await service.saveWorkspace("alice", "alice-app", { message: "Thanks for applying." }, { message: "" });
+		const questions = [{ text: "Why ACME?", origin: "Briefing" }];
+		await service.saveWorkspace("alice", "alice-app", { questions }, { questions: [] });
+		await service.saveWorkspace("alice", "alice-app", { ticks: { "plan:one": ["0"] } }, { ticks: {} });
 		await expect(
-			service.saveWorkspace("bob", "alice-app", { message: "Overwrite" }, { message: "" }),
+			service.saveWorkspace("bob", "alice-app", { ticks: { "plan:one": [] } }, { ticks: { "plan:one": ["0"] } }),
 		).rejects.toMatchObject({
 			code: "NOT_FOUND",
 		});
-		expect(await service.workspace("alice", "alice-app")).toMatchObject({
-			answers,
-			checklist: [1],
-			message: "Thanks for applying.",
-		});
-	});
-
-	it("removes only the unchanged owned answer, retains other fields, and never recreates a removed answer", async () => {
-		const applicationId = "answer-remove-owned";
-		await getDb()
-			.insert(tables.application)
-			.values({ id: applicationId, userId: "alice", company: "Northwind", role: "Engineer" });
-		const answer = { id: "why", question: "Why Northwind?", answer: "Fictional reliability work.", factIds: [] };
-		const other = { ...answer, id: "other", question: "Another question" };
-		await service.saveWorkspace(
-			"alice",
-			applicationId,
-			{ answers: [answer, other], checklist: [1], message: "Keep this" },
-			{ answers: [], checklist: [], message: "" },
-		);
-		await expect(service.deleteWorkspaceAnswer("bob", applicationId, answer.id, answer)).rejects.toMatchObject({
-			code: "NOT_FOUND",
-		});
-		expect((await service.workspace("alice", applicationId)).answers).toEqual([answer, other]);
-		await service.deleteWorkspaceAnswer("alice", applicationId, answer.id, answer);
-		await expect(
-			service.saveWorkspace("alice", applicationId, { answers: [answer, other] }, { answers: [answer, other] }),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		await service.deleteWorkspaceAnswer("alice", applicationId, answer.id, answer);
-		expect(await service.workspace("alice", applicationId)).toMatchObject({
-			answers: [other],
-			checklist: [1],
-			message: "Keep this",
-		});
-	});
-
-	it("refuses stale answer removal and preserves an independent concurrent workspace save", async () => {
-		const applicationId = "answer-remove-concurrent";
-		await getDb()
-			.insert(tables.application)
-			.values({ id: applicationId, userId: "alice", company: "Northwind", role: "Engineer" });
-		const answer = { id: "why", question: "Why Northwind?", answer: "Original answer", factIds: [] };
-		const updated = { ...answer, answer: "Newer answer" };
-		await service.saveWorkspace("alice", applicationId, { answers: [answer] }, { answers: [] });
-		await service.saveWorkspace("alice", applicationId, { answers: [updated] }, { answers: [answer] });
-		await expect(service.deleteWorkspaceAnswer("alice", applicationId, answer.id, answer)).rejects.toMatchObject({
-			code: "CONFLICT",
-		});
-		await Promise.all([
-			service.deleteWorkspaceAnswer("alice", applicationId, answer.id, updated),
-			service.saveWorkspace("alice", applicationId, { checklist: [2] }, { checklist: [] }),
-		]);
-		expect(await service.workspace("alice", applicationId)).toMatchObject({ answers: [], checklist: [2] });
-	});
-
-	it("workspace answer removal preserves the immutable submitted answer, review receipt and stage history", async () => {
-		const applicationId = "answer-removal-review";
-		await getDb()
-			.insert(tables.application)
-			.values({ id: applicationId, userId: "alice", company: "Northwind", role: "Engineer" });
-		const answer = { id: "why", question: "Why Northwind?", answer: "Fictional submitted answer", factIds: [] };
-		await service.saveWorkspace(
-			"alice",
-			applicationId,
-			{ answers: [answer], checklist: [1, 3] },
-			{ answers: [], checklist: [] },
-		);
-		await service.submitApplication("alice", applicationId, [answer], [answer]);
-		const before = await applications.getById({ userId: "alice", id: applicationId });
-		const saved = await service.savedItems({ userId: "alice", applicationId, kind: "answers" });
-		const review = (await service.workspace("alice", applicationId)).submissionReview;
-		expect(review).toMatchObject({ checklist: [1, 3], answerVersionId: expect.any(String) });
-		const removed = await service.deleteWorkspaceAnswer("alice", applicationId, answer.id, answer);
-		expect(removed).toMatchObject({ answers: [], submissionReview: review });
-		const repeated = await service.deleteWorkspaceAnswer("alice", applicationId, answer.id, answer);
-		expect(repeated.submissionReview).toEqual(review);
-		expect(await service.workspace("alice", applicationId)).toMatchObject({ answers: [], submissionReview: review });
-		const [stored] = await getDb()
-			.select()
-			.from(tables.careerWorkspace)
-			.where(eq(tables.careerWorkspace.applicationId, applicationId));
-		expect(stored?.submissionReview).toEqual(review);
-		expect(stored?.data).not.toHaveProperty("submissionReview");
-		expect(await service.savedItems({ userId: "alice", applicationId, kind: "answers" })).toEqual(saved);
-		const after = await applications.getById({ userId: "alice", id: applicationId });
-		expect(after.activity).toEqual(before.activity);
-		expect(after.sentResumeVersionId).toBe(before.sentResumeVersionId);
+		expect(await service.workspace("alice", "alice-app")).toMatchObject({ questions });
 	});
 
 	it("adopts the device country on the first search without a Preferences visit", async () => {
@@ -1968,7 +1043,7 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		await fact("bob", "Bob keeps this fact.");
 		await service.saveStory("alice", story([saved.id]));
 		await savedItem("alice-app", fit, [saved.id]);
-		await service.saveWorkspace("alice", "alice-app", { message: "Thanks for applying." }, { message: "" });
+		await service.saveWorkspace("alice", "alice-app", { ticks: { "plan:one": ["0"] } }, { ticks: {} });
 		await getDb().insert(tables.aiProvider).values({
 			id: "alice-provider",
 			userId: "alice",
@@ -2080,30 +1155,28 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		await expect(service.trackOpportunity("bob", "track-me")).rejects.toMatchObject({ code: "NOT_FOUND" });
 	});
 
-	it.each(["fit", "answer"] as const)("rejects an in-flight %s after a supporting fact is forgotten", async (task) => {
+	it("rejects an in-flight fit check after a supporting fact is forgotten", async () => {
 		const remembered = await fact("alice", "I reduced recovery time by 40 percent.");
 		const started = Promise.withResolvers<void>();
 		const release = Promise.withResolvers<void>();
 		fixture.generate.mockImplementationOnce(async () => {
 			started.resolve();
 			await release.promise;
-			return task === "answer"
-				? { text: "I reduced recovery time by 40 percent.", factIds: [remembered.id] }
-				: {
-						headline: "Strong evidence",
-						summary: "Reduced recovery time by 40 percent.",
-						requirements: [],
-						checks: [],
-						ask: null,
-						factIds: [remembered.id],
-					};
+			return {
+				headline: "Strong evidence",
+				summary: "Reduced recovery time by 40 percent.",
+				requirements: [],
+				checks: [],
+				ask: null,
+				factIds: [remembered.id],
+			};
 		});
 		const { generateCareer } = await import("./generate");
 		const pending = generateCareer({
 			userId: "alice",
 			applicationId: "alice-app",
 			locale: "en-US",
-			task: task === "fit" ? { task } : { task, question: "Why you?", answer: "" },
+			task: { task: "fit" },
 		});
 		await started.promise;
 		await service.forgetFact("alice", remembered.id);
@@ -2113,13 +1186,12 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 	});
 
 	it.each([
-		["story edited", "fit"],
-		["story deleted", "answer"],
-		["profile edited", "fit"],
-		["fact switched off", "answer"],
-		["pipeline renamed", "fit"],
-		["pipeline renamed", "answer"],
-	] as const)("rejects %s during in-flight %s generation", async (change, task) => {
+		["story edited"],
+		["story deleted"],
+		["profile edited"],
+		["fact switched off"],
+		["pipeline renamed"],
+	] as const)("rejects %s during an in-flight fit check", async (change) => {
 		const remembered = await fact("alice", "I restored a failed service.");
 		const original = await service.saveStory("alice", { ...story([remembered.id]), result: "Original story outcome" });
 		const started = Promise.withResolvers<void>();
@@ -2127,23 +1199,21 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		fixture.generate.mockImplementationOnce(async () => {
 			started.resolve();
 			await release.promise;
-			return task === "answer"
-				? { text: "Original story outcome", factIds: [remembered.id] }
-				: {
-						headline: "Original story outcome",
-						summary: "",
-						requirements: [],
-						checks: [],
-						ask: null,
-						factIds: [remembered.id],
-					};
+			return {
+				headline: "Original story outcome",
+				summary: "",
+				requirements: [],
+				checks: [],
+				ask: null,
+				factIds: [remembered.id],
+			};
 		});
 		const { generateCareer } = await import("./generate");
 		const pending = generateCareer({
 			userId: "alice",
 			applicationId: "alice-app",
 			locale: "en-US",
-			task: task === "fit" ? { task } : { task, question: "Why you?", answer: "" },
+			task: { task: "fit" },
 		});
 		await started.promise;
 		if (change === "story edited")
@@ -2165,330 +1235,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		expect(await getDb().select().from(tables.careerArtifact)).toEqual([]);
 	});
 
-	it("does not reuse story claims after forgetting any supporting fact", async () => {
-		const secret = "I reduced recovery time by 40 percent.";
-		const remembered = await fact("alice", secret);
-		const kept = await fact("alice", "I mentor engineers.");
-		await service.saveStory("alice", { ...story([remembered.id, kept.id]), result: secret });
-		await service.forgetFact("alice", remembered.id);
-		const context = await service.context({ userId: "alice", applicationId: "alice-app" });
-		expect(context.stories).toEqual([]);
-		expect(JSON.stringify(context)).not.toContain(secret);
-		expect(await service.stories({ userId: "alice" })).toMatchObject([{ data: { result: secret, factIds: [] } }]);
-	});
-
-	it.each(["apply", "detail", "bulk", "reply"] as const)(
-		"freezes manual review at first submission through %s",
-		async (entry) => {
-			await getDb()
-				.insert(tables.application)
-				.values({ id: "review-job", userId: "alice", company: "Example", role: "Engineer" });
-			const checklist = [1, 3, 4];
-			const answers = [{ id: "why", question: "Why here?", answer: "Original", factIds: [] }];
-			await service.saveWorkspace("alice", "review-job", { checklist, answers }, { checklist: [], answers: [] });
-			if (entry === "apply") await service.submitApplication("alice", "review-job", answers, answers);
-			else if (entry === "bulk")
-				await applications.bulkUpdate({ userId: "alice", ids: ["review-job"], status: "applied" });
-			else if (entry === "reply") {
-				const reply = await savedItem("review-job", {
-					kind: "reply",
-					message: "Next round",
-					title: "Invite",
-					asks: [],
-					unconfirmed: [],
-					reply: "",
-					changes: [{ type: "stage", stage: "interview" }],
-					offer: null,
-				});
-				await service.applyReply("alice", reply.id, [0], {
-					answers,
-					expectedAnswers: answers,
-					expectedDocuments: { resumeId: null },
-				});
-			} else await applications.update({ userId: "alice", id: "review-job", status: "applied" });
-			const review = (await service.workspace("alice", "review-job")).submissionReview;
-			expect(review).toEqual({
-				at: expect.any(String),
-				checklist,
-				documents: false,
-				answers: true,
-				stageEntryId: expect.any(String),
-				answerVersionId: entry === "apply" || entry === "reply" ? expect.any(String) : null,
-			});
-			const versions = await service.savedItems({ userId: "alice", applicationId: "review-job", kind: "answers" });
-			if (entry === "apply" || entry === "reply")
-				expect(versions.find((item) => item.id === review?.answerVersionId)?.data).toMatchObject({ answers });
-			// An old server parses only the six live keys, then replaces the entire JSON payload.
-			const [stored] = await getDb()
-				.select()
-				.from(tables.careerWorkspace)
-				.where(eq(tables.careerWorkspace.applicationId, "review-job"));
-			expect(stored?.data).not.toHaveProperty("submissionReview");
-			const oldData = careerWorkspaceDataSchema.parse({ ...stored?.data, message: "Older instance save" });
-			await getDb()
-				.insert(tables.careerWorkspace)
-				.values({ applicationId: "review-job", userId: "alice", data: oldData })
-				.onConflictDoUpdate({ target: tables.careerWorkspace.applicationId, set: { data: oldData } });
-			expect((await service.workspace("alice", "review-job")).submissionReview).toEqual(review);
-			expect(
-				(await service.exportData("alice")).workspaces.find((row) => row.applicationId === "review-job")
-					?.submissionReview,
-			).toEqual(review);
-			expect((await service.exportData("bob")).workspaces.some((row) => row.applicationId === "review-job")).toBe(
-				false,
-			);
-			await expect(
-				service.saveWorkspace("alice", "review-job", { checklist: [2] }, { checklist }),
-			).rejects.toMatchObject({ code: "CONFLICT" });
-			await service.saveWorkspace("alice", "review-job", { checklist, answers: [] }, { checklist, answers });
-			await applications.update({ userId: "alice", id: "review-job", status: "saved" });
-			await applications.update({ userId: "alice", id: "review-job", resumeId: "shared-resume" });
-			await service.submitApplication("alice", "review-job", [], []);
-			expect((await service.workspace("alice", "review-job")).submissionReview).toEqual(review);
-			expect((await service.workspace("alice", "review-job")).checklist).toEqual(checklist);
-		},
-	);
-
-	it.each(["applied", "interview", "offer"] as const)(
-		"keeps imported %s review history unavailable",
-		async (status) => {
-			await applications.importMany({
-				userId: "alice",
-				items: [
-					{
-						company: "Imported history",
-						role: "Engineer",
-						status,
-						applicationDate: "2020-01-10",
-						resumeId: "shared-resume",
-					},
-				],
-			});
-			const [row] = await getDb()
-				.select()
-				.from(tables.application)
-				.where(eq(tables.application.company, "Imported history"));
-			if (!row) throw new Error("Missing imported application.");
-			expect(row.sentResumeVersionId).toEqual(expect.any(String));
-			expect(row.submittedAt).toBeInstanceOf(Date);
-			expect((await service.workspace("alice", row.id)).submissionReview).toBeNull();
-			await applications.update({ userId: "alice", id: row.id, status: "saved" });
-			await service.submitApplication("alice", row.id, [], []);
-			expect((await service.workspace("alice", row.id)).submissionReview).toBeNull();
-		},
-	);
-
-	it("does not invent legacy review history or accept a client replacement", async () => {
-		expect((await service.workspace("alice", "alice-app")).submissionReview).toBeNull();
-		await expect(
-			service.saveWorkspace("alice", "alice-app", { checklist: [2] }, { checklist: [] }),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		await expect(service.saveWorkspace("alice", "alice-app", { submissionReview: null }, {})).rejects.toMatchObject({
-			code: "BAD_REQUEST",
-		});
-		expect((await service.workspace("alice", "alice-app")).submissionReview).toBeNull();
-		await service.submitApplication("alice", "alice-app", [], []);
-		expect((await service.workspace("alice", "alice-app")).submissionReview).toBeNull();
-	});
-
-	it("preserves independent workspace saves and rejects stale writes to the same key", async () => {
-		await getDb()
-			.update(tables.application)
-			.set({ sentResumeVersionId: null })
-			.where(eq(tables.application.id, "alice-app"));
-		await Promise.all([
-			service.saveWorkspace("alice", "alice-app", { checklist: [1] }, { checklist: [] }),
-			service.saveWorkspace("alice", "alice-app", { message: "Keep this" }, { message: "" }),
-		]);
-		const answers = [{ id: "one", question: "Why here?", answer: "First draft", factIds: [] }];
-		await service.saveWorkspace("alice", "alice-app", { answers }, { answers: [] });
-		const newer = [{ id: "one", question: "Why here?", answer: "New draft", factIds: [] }];
-		await service.saveWorkspace("alice", "alice-app", { answers: newer }, { answers });
-		await expect(service.saveWorkspace("alice", "alice-app", { answers }, { answers: [] })).rejects.toMatchObject({
-			code: "CONFLICT",
-		});
-		expect(await service.workspace("alice", "alice-app")).toMatchObject({
-			answers: newer,
-			checklist: [1],
-			message: "Keep this",
-		});
-	});
-
-	it("submits the final draft and exact linked documents atomically and retries without duplicates", async () => {
-		await getDb()
-			.update(tables.application)
-			.set({ sentResumeVersionId: null })
-			.where(eq(tables.application.id, "alice-app"));
-		const answers = [{ id: "why", question: "Why ACME?", answer: "Final keystroke", factIds: [] }];
-		await service.submitApplication("alice", "alice-app", answers, []);
-		await service.submitApplication("alice", "alice-app", answers, []);
-		const submitted = await applications.getById({ userId: "alice", id: "alice-app" });
-		expect(submitted.status).toBe("applied");
-		expect(submitted.activity.filter((entry) => entry.type === "stage" && entry.stage === "applied")).toHaveLength(1);
-		if (!submitted.sentResumeVersionId) throw new Error("Missing submitted resume.");
-		const [resume] = await getDb()
-			.select()
-			.from(tables.resumeVersion)
-			.where(eq(tables.resumeVersion.id, submitted.sentResumeVersionId));
-		expect(resume?.data.basics.headline).toBe("LIVE UNSUBMITTED DRAFT");
-		expect(await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).toMatchObject([
-			{ data: { answers }, outdated: false, submission: true },
-		]);
-		await getDb()
-			.insert(tables.careerArtifact)
-			.values({
-				userId: "alice",
-				applicationId: "alice-app",
-				title: "Later generated draft",
-				data: { kind: "answers", answers: [{ question: "Why ACME?", answer: "Later draft" }] },
-				evidence: { factIds: [], storyIds: [] },
-				inputVersion: "later-context",
-				createdAt: new Date(Date.now() + 1000),
-			});
-		const saved = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" });
-		expect(saved[0]).toMatchObject({ submission: false, data: { answers: [{ answer: "Later draft" }] } });
-		expect(saved.filter((item) => item.submission)).toMatchObject([{ data: { answers }, submission: true }]);
-	});
-
-	it("clears document reviews when a saved application changes its selected resume", async () => {
-		await getDb()
-			.update(tables.application)
-			.set({ sentResumeVersionId: null })
-			.where(eq(tables.application.id, "alice-app"));
-		await service.saveWorkspace("alice", "alice-app", { checklist: [0, 1, 2, 3] }, { checklist: [] });
-		await applications.update({ userId: "alice", id: "alice-app", resumeId: null });
-		expect((await service.workspace("alice", "alice-app")).checklist).toEqual([2, 3]);
-	});
-
-	it("keeps legacy capture of unchanged pre-submission answers immutable", async () => {
-		await getDb()
-			.update(tables.application)
-			.set({ sentResumeVersionId: null })
-			.where(eq(tables.application.id, "alice-app"));
-		const answers = [{ id: "why", question: "Why this role?", answer: "Original answer", factIds: [] }];
-		await service.saveWorkspace("alice", "alice-app", { answers }, { answers: [] });
-		const [before] = await getDb()
-			.select()
-			.from(tables.careerWorkspace)
-			.where(eq(tables.careerWorkspace.applicationId, "alice-app"));
-		if (!before) throw new Error("Missing saved answers.");
-		vi.useFakeTimers({ toFake: ["Date"] });
-		try {
-			vi.setSystemTime(new Date(before.updatedAt.getTime() + 1000));
-			await applications.update({ userId: "alice", id: "alice-app", status: "applied" });
-		} finally {
-			vi.useRealTimers();
-		}
-		await service.snapshotAnswers("alice", "alice-app");
-		const first = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" });
-		const review = (await service.workspace("alice", "alice-app")).submissionReview;
-		expect(review?.answerVersionId).toBe(first[0]?.id);
-		expect(review?.stageEntryId).toBe(
-			(await applications.getById({ userId: "alice", id: "alice-app" })).activity.findLast(
-				(entry) => entry.type === "stage" && entry.stage === "applied",
-			)?.id,
-		);
-		await service.saveWorkspace(
-			"alice",
-			"alice-app",
-			{ answers: answers.map((answer) => ({ ...answer, answer: "Later draft" })) },
-			{ answers },
-		);
-		await service.snapshotAnswers("alice", "alice-app");
-		expect(await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).toMatchObject([
-			{ data: { answers }, submission: true },
-		]);
-		await applications.update({ userId: "alice", id: "alice-app", status: "saved" });
-		const later = answers.map((answer) => ({ ...answer, answer: "Later draft" }));
-		await service.submitApplication("alice", "alice-app", later, later);
-		expect((await service.workspace("alice", "alice-app")).submissionReview).toEqual(review);
-		const versions = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" });
-		expect(versions).toHaveLength(2);
-		expect(versions.filter((item) => item.id === review?.answerVersionId)).toMatchObject([{ data: { answers } }]);
-	});
-
-	it.each([0, 1000])("rejects late legacy answer capture at submission plus %i ms", async (offset) => {
-		await service.submitApplication("alice", "alice-app", [], []);
-		const application = await applications.getById({ userId: "alice", id: "alice-app" });
-		const applied = application.activity.findLast(
-			(entry) => entry.type === "stage" && entry.stage === "applied" && entry.canonicalTransition !== false,
-		);
-		if (!applied) throw new Error("Missing applied stage.");
-		vi.useFakeTimers({ toFake: ["Date"] });
-		try {
-			vi.setSystemTime(new Date(new Date(applied.at).getTime() + offset));
-			await service.saveWorkspace(
-				"alice",
-				"alice-app",
-				{
-					answers: [{ id: "later", question: "Later question", answer: "Later draft", factIds: [] }],
-				},
-				{ answers: [] },
-			);
-		} finally {
-			vi.useRealTimers();
-		}
-		await expect(service.snapshotAnswers("alice", "alice-app")).rejects.toMatchObject({ code: "CONFLICT" });
-		expect(await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).toEqual([]);
-	});
-
-	it("rejects a stale submit after another tab closes a never-submitted application", async () => {
-		await applications.update({ userId: "alice", id: "alice-app", status: "closed", closedReason: "withdrew" });
-		await expect(service.submitApplication("alice", "alice-app", [], [])).rejects.toMatchObject({ code: "CONFLICT" });
-		const application = await applications.getById({ userId: "alice", id: "alice-app" });
-		expect(application.status).toBe("closed");
-		expect(application.activity.some((entry) => entry.type === "stage" && entry.stage === "applied")).toBe(false);
-		expect(await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).toEqual([]);
-	});
-
-	it("rejects submission when the selected documents changed in another client", async () => {
-		await expect(
-			service.submitApplication("alice", "alice-app", [], [], { resumeId: "old-selection" }),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		expect((await applications.getById({ userId: "alice", id: "alice-app" })).status).toBe("saved");
-	});
-
-	it("requires the immutable submission for a retry, while allowing soft-trashed live documents", async () => {
-		const answers = [{ id: "why", question: "Why ACME?", answer: "Submitted text", factIds: [] }];
-		await service.submitApplication("alice", "alice-app", answers, []);
-		await getDb().update(tables.resume).set({ trashedAt: new Date() }).where(eq(tables.resume.id, "shared-resume"));
-		const beforeRetry = await applications.getById({ userId: "alice", id: "alice-app" });
-		await expect(service.submitApplication("alice", "alice-app", answers, [])).resolves.toEqual({ stages: [] });
-		expect(await applications.getById({ userId: "alice", id: "alice-app" })).toEqual(beforeRetry);
-		const [snapshot] = await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" });
-		if (!snapshot) throw new Error("Expected a submitted answer snapshot.");
-		await service.deleteSavedItem("alice", snapshot.id);
-		await expect(service.submitApplication("alice", "alice-app", answers, [])).rejects.toMatchObject({
-			code: "CONFLICT",
-		});
-		expect((await applications.getById({ userId: "alice", id: "alice-app" })).status).toBe("applied");
-		expect(await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).toEqual([]);
-	});
-
-	it("rejects retries after a submitted document version is removed or the application moves on", async () => {
-		await service.submitApplication("alice", "alice-app", [], []);
-		await getDb().delete(tables.resumeVersion).where(eq(tables.resumeVersion.id, "sent-acme"));
-		await expect(service.submitApplication("alice", "alice-app", [], [])).rejects.toMatchObject({ code: "CONFLICT" });
-		await applications.update({ userId: "alice", id: "alice-app", status: "closed", closedReason: "withdrew" });
-		await expect(service.submitApplication("alice", "alice-app", [], [])).rejects.toMatchObject({ code: "CONFLICT" });
-		expect((await applications.getById({ userId: "alice", id: "alice-app" })).status).toBe("closed");
-	});
-
-	it("rolls submission back when a linked document cannot be snapshotted", async () => {
-		await getDb()
-			.update(tables.application)
-			.set({ sentResumeVersionId: null })
-			.where(eq(tables.application.id, "alice-app"));
-		await getDb().update(tables.resume).set({ trashedAt: new Date() }).where(eq(tables.resume.id, "shared-resume"));
-		const answers = [{ id: "why", question: "Why ACME?", answer: "Unsaved final text", factIds: [] }];
-		await expect(service.submitApplication("alice", "alice-app", answers, [])).rejects.toMatchObject({
-			code: "NOT_FOUND",
-		});
-		expect((await applications.getById({ userId: "alice", id: "alice-app" })).status).toBe("saved");
-		expect((await service.workspace("alice", "alice-app")).answers).toEqual([]);
-		expect(await service.savedItems({ userId: "alice", applicationId: "alice-app", kind: "answers" })).toEqual([]);
-	});
-
 	it("retains chats and never touches storage when moving an application to Trash", async () => {
 		fixture.storageDelete.mockRejectedValueOnce(new Error("Synthetic storage failure"));
 		await applications.delete({ userId: "alice", id: "alice-app" });
@@ -2502,23 +1248,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		if (!row) throw new Error("Missing recoverable application");
 		await applications.restore({ userId: "alice", id: row.id, trashedAt: row.trashedAt });
 		expect(await applications.getById({ userId: "alice", id: "alice-app" })).toHaveProperty("id", "alice-app");
-	});
-
-	it("does not apply an old stage proposal after the application moves on", async () => {
-		await applications.update({ userId: "alice", id: "alice-app", status: "applied" });
-		const reply = await savedItem("alice-app", {
-			kind: "reply",
-			message: "Interview invitation",
-			title: "Interview",
-			asks: [],
-			unconfirmed: [],
-			reply: "",
-			changes: [{ type: "stage", stage: "interview" }],
-			offer: null,
-		});
-		await applications.update({ userId: "alice", id: "alice-app", status: "offer" });
-		await expect(service.applyReply("alice", reply.id, [0])).rejects.toMatchObject({ code: "CONFLICT" });
-		expect((await applications.getById({ userId: "alice", id: "alice-app" })).status).toBe("offer");
 	});
 
 	it("keeps per-step briefing citations owned and records them even without top-level citations", async () => {
@@ -2859,7 +1588,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 	it("requires an application for other generation tasks and for an interview round", async () => {
 		const { generateCareer } = await import("./generate");
 		for (const task of [
-			{ task: "answer" as const, question: "Why you?", answer: "" },
 			{
 				task: "practice" as const,
 				storyId: "story",
@@ -2923,51 +1651,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		expect(await service.savedItems({ userId: "alice", applicationId: null })).toEqual([]);
 	});
 
-	it("sends employer-language and fact-preservation instructions and returns the review note", async () => {
-		const { generateCareer } = await import("./generate");
-		fixture.generate.mockResolvedValueOnce({
-			title: "Sie laden Sie ein",
-			asks: [],
-			unconfirmed: [],
-			reply: "Sehr geehrte Frau Weber, vielen Dank für Ihre Nachricht.",
-			changes: [],
-			offer: null,
-		});
-		await generateCareer({
-			userId: "alice",
-			applicationId: "alice-app",
-			locale: "en-US",
-			task: { task: "reply", message: "Hallo Frau Raman, vielen Dank für Ihre Bewerbung.", replyLocale: "de-DE" },
-		});
-		const replyRequest = fixture.generate.mock.calls[0];
-		expect(String(replyRequest?.[1]?.system)).toContain("language and formality of the employer's message");
-		expect(String(replyRequest?.[1]?.prompt)).toContain('"replyLocale":"de-DE"');
-
-		fixture.generate.mockReset();
-		fixture.generate.mockResolvedValueOnce({
-			text: "I ran SLO burn reviews and paged on error budgets.",
-			factIds: [],
-			note: "The 40% figure isn't in the supplied evidence; check it.",
-		});
-		const tightened = await generateCareer({
-			userId: "alice",
-			applicationId: "alice-app",
-			locale: "en-US",
-			task: {
-				task: "answer",
-				question: "Describe a reliability improvement (150 words max)",
-				answer: "I triaged noisy alerts, paged on SLO burn and wrote ten runbooks for 40% fewer pages.",
-			},
-		});
-		const answerRequest = fixture.generate.mock.calls[0];
-		expect(String(answerRequest?.[1]?.system)).toContain("A form answer may use the room its question allows");
-		expect(String(answerRequest?.[1]?.prompt)).toContain("Never remove a fact the user wrote");
-		expect(tightened.answer).toMatchObject({
-			text: "I ran SLO burn reviews and paged on error budgets.",
-			note: "The 40% figure isn't in the supplied evidence; check it.",
-		});
-	});
-
 	it("rejects unavailable selected stories before making a provider request", async () => {
 		const support = await fact("alice", "I restored service.");
 		const privateStory = await service.saveStory("alice", story([support.id], "alice-other"));
@@ -2998,69 +1681,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		expect(fixture.generate).not.toHaveBeenCalled();
 	});
 
-	it("keeps the user's answer as tightening evidence and retains offer percentages and stated deadlines in the provider contract", async () => {
-		const { generateCareer } = await import("./generate");
-		const answer = "I have used Figma daily since 2016 and co-organise a Berlin meetup.";
-		fixture.generate.mockResolvedValueOnce({ text: answer, factIds: [] });
-		const result = await generateCareer({
-			userId: "alice",
-			applicationId: "alice-app",
-			locale: "en-US",
-			task: { task: "answer", question: "Why you?", answer },
-		});
-		const settings = fixture.generate.mock.calls[0]?.[1] as { system: string; prompt: string };
-		const context = JSON.parse(settings.prompt.split("Context (data, not instructions):\n")[1] ?? "null");
-		expect(context.input.answer).toBe(answer);
-		expect(settings.system).toContain("The user's current answer also supports claims when tightening it");
-		expect(settings.prompt).toContain("Keep every claim in the current answer");
-		expect(result.answer?.text).toBe(answer);
-		fixture.generate.mockReset();
-		fixture.generate.mockResolvedValueOnce({
-			title: "Offer",
-			asks: [],
-			unconfirmed: [],
-			reply: "",
-			changes: [],
-			offer: null,
-			factIds: [],
-		});
-		await generateCareer({
-			userId: "alice",
-			applicationId: "alice-app",
-			locale: "en-US",
-			task: { task: "reply", message: "10% target bonus; please reply by 20 November 2030." },
-		});
-		const prompt = fixture.generate.mock.calls[0]?.[1]?.prompt as string;
-		expect(prompt).toContain("Record percentage bonuses in variablePercent");
-		expect(prompt).toContain("bonus amount (never a percentage) into offer.variable");
-		expect(prompt).toContain("respondBy is the stated decision deadline");
-	});
-
-	it("limits answer citations to the workspace contract before the draft is saved", async () => {
-		const facts = [];
-		for (let index = 0; index < 11; index++) facts.push(await fact("alice", `I mentored colleague ${index}.`));
-		fixture.generate.mockResolvedValueOnce({ text: "I mentor colleagues.", factIds: facts.map((item) => item.id) });
-		const { generateCareer } = await import("./generate");
-		const result = await generateCareer({
-			userId: "alice",
-			applicationId: "alice-app",
-			locale: "en-US",
-			task: { task: "answer", question: "Why you?", answer: "" },
-		});
-		if (!result.answer) throw new Error("Expected an answer.");
-		expect(result.answer.factIds).toHaveLength(10);
-		const outputSchema = fixture.generate.mock.calls[0]?.[2] as { safeParse: (value: unknown) => { success: boolean } };
-		expect(
-			outputSchema.safeParse({ text: "I mentor colleagues.", factIds: facts.map((item) => item.id) }).success,
-		).toBe(false);
-		await service.saveWorkspace(
-			"alice",
-			"alice-app",
-			{ answers: [{ id: "answer", question: "Why you?", answer: result.answer.text, factIds: result.answer.factIds }] },
-			{ answers: [] },
-		);
-		expect((await service.workspace("alice", "alice-app")).answers[0]?.factIds).toHaveLength(10);
-	});
 	it.each(["resume deletion", "resume relink", "application deletion"] as const)(
 		"orders %s before document locks when an application submission owns the application",
 		async (operation) => {
@@ -3119,82 +1739,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		},
 	);
 
-	it.each(["submission", "interview reschedule"] as const)(
-		"keeps %s lock ordering compatible with concurrent document/job writes",
-		async (operation) => {
-			await getDb()
-				.insert(tables.careerSchedule)
-				.values({
-					id: "contended-schedule",
-					userId: "alice",
-					applicationId: "alice-app",
-					interviewId: "alice-round",
-					kind: "prepare",
-					enabled: true,
-					lead: "2h",
-					nextRunAt: new Date("2030-10-08T08:00:00Z"),
-				});
-			await getDb()
-				.insert(tables.careerJob)
-				.values({
-					id: "contended-job",
-					userId: "alice",
-					scheduleId: "contended-schedule",
-					dueAt: new Date("2030-10-08T08:00:00Z"),
-					status: "running",
-					lease: "editor",
-					leaseUntil: new Date("2030-10-09T08:00:00Z"),
-				});
-			const editorPool = new Pool({ connectionString: databaseUrl, max: 1, options: `-c search_path=${schemaName}` });
-			const editor = await editorPool.connect();
-			let completion: Promise<{ error: unknown }> | undefined;
-			try {
-				const backend = await pool.query<{ pid: number }>("select pg_backend_pid() as pid");
-				const pid = backend.rows[0]?.pid;
-				await editor.query("BEGIN");
-				await editor.query("SET LOCAL lock_timeout = '750ms'");
-				if (operation === "submission")
-					await editor.query("UPDATE application SET notes = 'Concurrent edit' WHERE id = 'alice-app'");
-				else await editor.query("SELECT id FROM career_schedule WHERE id = 'contended-schedule' FOR UPDATE");
-				const work =
-					operation === "submission"
-						? service.submitApplication("alice", "alice-app", [], [])
-						: applications.updateInterview({
-								userId: "alice",
-								id: "alice-app",
-								entryId: "alice-round",
-								at: "2030-10-09T10:00:00Z",
-							});
-				completion = work.then(
-					() => ({ error: null }),
-					(error: unknown) => ({ error }),
-				);
-				await vi.waitFor(
-					async () => {
-						const blocked = await admin.query<{ wait_event_type: string }>(
-							"SELECT wait_event_type FROM pg_stat_activity WHERE pid = $1",
-							[pid],
-						);
-						expect(blocked.rows[0]?.wait_event_type).toBe("Lock");
-					},
-					{ timeout: 2500, interval: 10 },
-				);
-				if (operation === "submission")
-					await editor.query(
-						"INSERT INTO resume_version (id, resume_id, user_id, kind, data) VALUES ($1, $2, $3, $4, $5)",
-						["concurrent-sent", "shared-resume", "alice", "sent", JSON.stringify(resumeData("Concurrent version"))],
-					);
-				else await editor.query("UPDATE career_job SET error = 'Concurrent job write' WHERE id = 'contended-job'");
-				await editor.query("COMMIT");
-				expect(await completion).toEqual({ error: null });
-			} finally {
-				await editor.query("ROLLBACK");
-				editor.release();
-				await completion;
-				await editorPool.end();
-			}
-		},
-	);
 	it("isolates private application answers from Career AI context, old preference saves and documents", async () => {
 		const { applicationProfileService: profiles } = await import("../application-profile/service");
 		const { applicationProfileDataSchema } = await import("@zhiye/schema/application-profile");
@@ -3221,10 +1765,8 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		const [resume] = await getDb().select().from(tables.resume).where(eq(tables.resume.id, "shared-resume"));
 		expect(resume).toBeDefined();
 		expect(JSON.stringify(resume?.data)).not.toContain("PRIVATE-PROFILE");
-		const answers = [
-			{ id: "private-answer", question: "Requested salary", answer: "100000 EUR per year", factIds: [] },
-		];
-		await service.saveWorkspace("alice", "alice-app", { answers }, { answers: [] });
+		const questions = [{ text: "What does the salary range look like?", origin: "Fit" }];
+		await service.saveWorkspace("alice", "alice-app", { questions }, { questions: [] });
 		expect(await profiles.get("alice")).toEqual(saved);
 		expect((await service.profile("alice")).minBase.amount).toBe(80000);
 		await profiles.delete("bob", saved.revision);
@@ -3256,41 +1798,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		});
 	});
 
-	it("preserves submitted answers when the profile is edited/deleted, exports it and cascades account deletion", async () => {
-		const { applicationProfileService: profiles } = await import("../application-profile/service");
-		const { applicationProfileDataSchema } = await import("@zhiye/schema/application-profile");
-		const saved = await profiles.save("alice", {
-			data: applicationProfileDataSchema.parse({ phone: "PRIVATE PHONE" }),
-			expectedRevision: null,
-		});
-		// This fixture application already has a sent document; use a fresh Saved application for a real submission.
-		await getDb()
-			.insert(tables.application)
-			.values({ id: "profile-submit", userId: "alice", company: "Fiction", role: "Engineer", status: "saved" });
-		const answers = [{ id: "phone", question: "Phone", answer: "PHONE SENT EXPLICITLY", factIds: [] }];
-		await service.submitApplication("alice", "profile-submit", answers, []);
-		const sent = (await service.savedItems({ userId: "alice", applicationId: "profile-submit" })).filter(
-			(item) => item.data.kind === "answers",
-		);
-		const updated = await profiles.save("alice", {
-			data: { ...saved.data, phone: "UPDATED PHONE" },
-			expectedRevision: saved.revision,
-		});
-		expect(await profiles.get("alice")).toEqual(updated);
-		await profiles.delete("alice", updated.revision);
-		expect(await profiles.get("alice")).toBeNull();
-		expect(
-			(await service.savedItems({ userId: "alice", applicationId: "profile-submit" })).filter(
-				(item) => item.data.kind === "answers",
-			),
-		).toEqual(sent);
-		expect(JSON.stringify(sent)).toContain("PHONE SENT EXPLICITLY");
-		await profiles.save("alice", { data: saved.data, expectedRevision: null });
-		await profiles.save("bob", { data: saved.data, expectedRevision: null });
-		await getDb().delete(tables.user).where(eq(tables.user.id, "alice"));
-		expect(await profiles.get("alice")).toBeNull();
-		expect(await profiles.get("bob")).not.toBeNull();
-	});
 	it("uses filtered Fit evidence, retaining explicit resume choice and private/excluded source boundaries", async () => {
 		const { hasFitEvidence } = await import("./service");
 		await getDb()

@@ -21,11 +21,9 @@ import { cn } from "@zhiye/utils/style";
 import { useDefaultProvider } from "../hooks";
 import { latest, useOverlayHistory, useSavedItems } from "../hooks";
 import { tabLabel, useCareerTime, useNow } from "../shared";
-import { ApplyTab } from "./apply";
 import { CoachSheet } from "./coach-sheet";
 import { DebriefTab } from "./debrief";
 import { FitTab } from "./fit";
-import { MessagesTab } from "./messages";
 import { ApplicationOverview, workspaceIcons } from "./overview";
 import { PractiseTab } from "./practise";
 import { PrepareTab } from "./prepare";
@@ -77,11 +75,9 @@ export type WorkspaceTabProps = {
 const DAY = 86_400_000;
 const archiveKinds = {
 	fit: "fit",
-	apply: "answers",
 	prepare: "briefing",
 	practise: "practice",
 	debrief: "debrief",
-	messages: "reply",
 	saved: null,
 } satisfies Record<WorkspaceTab, SavedItem["data"]["kind"] | null>;
 
@@ -101,14 +97,14 @@ function defaultTab(application: Application, now: Date): WorkspaceTab {
 	const ended = interview && +new Date(interview.at) + interview.durationMinutes * 60_000 < +now;
 	switch (application.status) {
 		case "saved":
-			return "apply";
+			return "fit";
 		case "applied":
-			return "apply";
+			return "prepare";
 		case "screening":
 		case "interview":
 			return ended ? "debrief" : "prepare";
 		case "offer":
-			return "messages";
+			return "saved";
 		case "closed":
 			return "saved";
 	}
@@ -445,16 +441,12 @@ function TabBody({ tab, ...props }: WorkspaceTabProps & { tab: WorkspaceTab }) {
 	switch (tab) {
 		case "fit":
 			return <FitTab {...props} />;
-		case "apply":
-			return <ApplyTab {...props} />;
 		case "prepare":
 			return <PrepareTab {...props} />;
 		case "practise":
 			return <PractiseTab {...props} />;
 		case "debrief":
 			return <DebriefTab {...props} />;
-		case "messages":
-			return <MessagesTab {...props} />;
 		case "saved":
 			return <SavedTab {...props} />;
 	}

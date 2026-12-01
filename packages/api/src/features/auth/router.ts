@@ -7,12 +7,7 @@ import * as schema from "@zhiye/db/schema";
 import { env } from "@zhiye/env/server";
 import { applicationProfileRecordSchema } from "@zhiye/schema/application-profile";
 import { applicationPipelineSchema } from "@zhiye/schema/applications/lanes";
-import {
-	careerProfileDataSchema,
-	careerWorkspaceDataSchema,
-	submissionReviewSchema,
-	discoverySourceSchema,
-} from "@zhiye/schema/career";
+import { careerProfileDataSchema, careerWorkspaceSchema, discoverySourceSchema } from "@zhiye/schema/career";
 import { accountBackupLimits, accountUploadSkipReasons } from "@zhiye/utils/account-zip";
 import { localeSchema } from "@zhiye/utils/locale";
 import { timezoneSchema } from "@zhiye/utils/timezone";
@@ -20,7 +15,6 @@ import { protectedProcedure, publicProcedure } from "../../context";
 import { applicationDto } from "../../dto/application";
 import {
 	savedItemSchema,
-	reviewedAnswerSchema,
 	careerFactSchema,
 	careerNotificationSchema,
 	careerScheduleSchema,
@@ -239,7 +233,6 @@ export const authRouter = {
 						)
 						.optional(),
 					profile: careerProfileDataSchema,
-					reviewedAnswers: z.array(reviewedAnswerSchema),
 					facts: z.array(careerFactSchema.omit({ usedBy: true, company: true })),
 					stories: z.array(careerStorySchema),
 					artifacts: z.array(savedItemSchema),
@@ -258,12 +251,7 @@ export const authRouter = {
 					),
 					jobs: z.array(createSelectSchema(schema.careerJob)),
 					transcripts: z.array(createSelectSchema(schema.careerTranscript)),
-					workspaces: z.array(
-						createSelectSchema(schema.careerWorkspace, {
-							data: careerWorkspaceDataSchema,
-							submissionReview: submissionReviewSchema.nullable(),
-						}),
-					),
+					workspaces: z.array(createSelectSchema(schema.careerWorkspace, { data: careerWorkspaceSchema })),
 				}),
 				feedback: z
 					.object({

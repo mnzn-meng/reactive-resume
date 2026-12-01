@@ -1,4 +1,3 @@
-import type { AnswerEvidence } from "@zhiye/schema/application-answers";
 import type {
 	CareerNotice,
 	CareerFactRevision,
@@ -209,9 +208,7 @@ export const careerWorkspace = pg.pgTable(
 			.text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		data: pg.jsonb("data").notNull().$type<Omit<CareerWorkspace, "submissionReview">>(),
-		/** Old whole-workspace writers must not erase the first-submission receipt. */
-		submissionReview: pg.jsonb("submission_review").$type<NonNullable<CareerWorkspace["submissionReview"]>>(),
+		data: pg.jsonb("data").notNull().$type<CareerWorkspace>(),
 		updatedAt: pg
 			.timestamp("updated_at", { withTimezone: true })
 			.notNull()
@@ -236,34 +233,5 @@ export const careerTranscript = pg.pgTable(
 		pg.index().on(t.userId, t.applicationId),
 		// Looked up when the row it points to is deleted.
 		pg.index().on(t.applicationId),
-	],
-);
-
-/** Explicitly reviewed reusable wording, independent of editable workspaces and submitted artifacts. */
-export const careerAnswer = pg.pgTable(
-	"career_answer",
-	{
-		...owned(),
-		question: pg.text("question").notNull(),
-		answer: pg.text("answer").notNull(),
-		aiOperationIds: pg.text("ai_operation_ids").array().notNull().default([]),
-		source: pg.text("source").$type<"manual" | "application" | "ai-assisted">().notNull(),
-		scope: pg.text("scope").$type<"reusable" | "employer" | "application">().notNull(),
-		employer: pg.text("employer").notNull(),
-		applicationId: pg.text("application_id").references(() => application.id, { onDelete: "cascade" }),
-		sourceApplicationId: pg.text("source_application_id").references(() => application.id, { onDelete: "set null" }),
-		factIds: pg.jsonb("fact_ids").notNull().$type<string[]>(),
-		storyIds: pg.jsonb("story_ids").notNull().$type<string[]>(),
-		evidence: pg.jsonb("evidence").notNull().$type<AnswerEvidence[]>(),
-		reviewedAt: pg.timestamp("reviewed_at", { withTimezone: true }).notNull(),
-		revision: pg.integer("revision").notNull().default(1),
-		/** Normalized question plus scope target, hashed by the owning service. */
-		duplicateKey: pg.text("duplicate_key").notNull(),
-	},
-	(t) => [
-		pg.uniqueIndex().on(t.userId, t.duplicateKey),
-		// Looked up when the row it points to is deleted.
-		pg.index().on(t.applicationId),
-		pg.index().on(t.sourceApplicationId),
 	],
 );
