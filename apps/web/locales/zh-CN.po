@@ -1402,11 +1402,6 @@ msgstr "{moreCountries, plural, other {等另外 # 个}}"
 msgid "{moreLinks, plural, one {and # more} other {and # more}}"
 msgstr "{moreLinks, plural, other {等另外 # 个}}"
 
-#. placeholder {0}: day(row.nextRunAt)
-#: src/features/career/schedules.tsx
-msgid "{name} · done {0}"
-msgstr "{name} · 于 {0} 完成"
-
 #: src/features/resume/editor/check/issues.ts
 msgid "{name} added to page 1"
 msgstr "{name} 添加到第 1 页"
@@ -2297,7 +2292,6 @@ msgid "Add an @ and the domain, like name@example.com"
 msgstr "添加 @ 和域名，例如 name@example.com"
 
 #: src/features/career/offer-entry.tsx
-#: src/features/career/schedule-sheet.tsx
 msgid "Add an application first"
 msgstr "请先添加一个申请"
 
@@ -2927,7 +2921,6 @@ msgstr "Apple"
 #: src/features/applications/components/list-view.tsx
 #: src/features/career/knowledge/facts.tsx
 #: src/features/career/offer-entry.tsx
-#: src/features/career/schedule-sheet.tsx
 #: src/features/command-palette/pages/resumes.tsx
 #: src/features/documents/document-actions.tsx
 #: src/features/documents/documents-page.tsx
@@ -3299,14 +3292,9 @@ msgstr "ATS-安全"
 msgid "Attach a file"
 msgstr "附上文件"
 
-#: src/features/applications/components/detail/sent-documents.tsx
 #: src/features/assistant/conversation.tsx
 msgid "Attach a file instead"
 msgstr "改为附加文件"
-
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Attach a resume file (PDF, up to 10 MB)"
-msgstr "附加简历文件（PDF，最大 10 MB）"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Attach the posting PDF (up to 10 MB)"
@@ -5413,10 +5401,6 @@ msgstr "无法保存连接。请重试。"
 msgid "Couldn't save the debrief. Your draft is kept."
 msgstr "无法保存复盘。您的草稿已保留。"
 
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Couldn't save the documents. Try again."
-msgstr "无法保存文档。请重试。"
-
 #: src/features/applications/components/detail/next-step-card.tsx
 msgid "Couldn't save the follow-up. Try again."
 msgstr "无法保存后续跟进。请重试。"
@@ -6285,10 +6269,6 @@ msgstr "文档和申请会在此保留 30 天，然后永久删除。"
 msgid "Documents and applications you move here stay for 30 days, then are deleted for good."
 msgstr "您移到这里的文档和申请会保留 30 天，然后永久删除。"
 
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Documents for this job"
-msgstr "这份工作的文件"
-
 #: src/features/settings/account/data.tsx
 msgid "Documents, applications and Knowledge in one zip file"
 msgstr "文档、申请和知识库，打包为一个 zip 文件"
@@ -6363,10 +6343,6 @@ msgstr "下载取消文件"
 #: src/features/applications/components/export-applications-sheet.tsx
 msgid "Download CSV"
 msgstr "下载 CSV"
-
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Download current PDF"
-msgstr "下载当前 PDF"
 
 #: src/features/resume/share/download-menu.tsx
 #: src/features/resume/share/download-tab.tsx
@@ -6597,7 +6573,6 @@ msgstr "编辑颜色 {0}"
 msgid "Edit connection"
 msgstr "编辑连接"
 
-#: src/features/applications/components/detail/sent-documents.tsx
 #: src/features/resume/share/history-tab.tsx
 msgid "Edit current draft"
 msgstr "编辑当前草稿"
@@ -7457,7 +7432,6 @@ msgid "Follow-up due"
 msgstr "待跟进"
 
 #: src/features/applications/components/application-form-sheet.tsx
-#: src/features/career/schedule-sheet.tsx
 msgid "Follow-up note"
 msgstr "跟进备注"
 
@@ -7782,7 +7756,6 @@ msgstr "一般问题"
 msgid "Generate questions"
 msgstr "生成问题"
 
-#: src/features/applications/components/detail/sent-documents.tsx
 #: src/features/resume/export/use-resume-export.ts
 msgid "Generating PDF…"
 msgstr "正在生成 PDF…"
@@ -9459,14 +9432,6 @@ msgstr "职位申请链接..."
 #: src/features/resume/editor/check/issues.ts
 msgid "Link updated"
 msgstr "链接已更新"
-
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Linked · not sent yet"
-msgstr "已链接 · 尚未发送"
-
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Linked resume"
-msgstr "链接简历"
 
 #. Authentication provider display name in account settings
 #. Brand name label for LinkedIn social sign-in button
@@ -11213,10 +11178,6 @@ msgstr "没有内容移至垃圾箱。已跳过锁定的文档。"
 msgid "Nothing on the page yet"
 msgstr "页面上尚无内容"
 
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Nothing recorded as sent."
-msgstr "没有记录为已发送的内容。"
-
 #: src/features/applications/components/calendar-view.tsx
 #: src/features/career/today.tsx
 msgid "Nothing scheduled yet."
@@ -11586,7 +11547,6 @@ msgid "open"
 msgstr "打开"
 
 #: src/features/applications/components/application-actions-menu.tsx
-#: src/features/applications/components/detail/sent-documents.tsx
 #: src/features/applications/components/list-view.tsx
 #: src/features/career/today.tsx
 #: src/features/documents/document-actions.tsx
@@ -11661,14 +11621,6 @@ msgstr "打开偏好"
 msgid "Open questions"
 msgstr "待解决的问题"
 
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Open resume"
-msgstr "打开简历"
-
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Open sent version"
-msgstr "打开已发送版本"
-
 #: src/features/career/workspace/prepare.tsx
 msgid "Open stories"
 msgstr "打开故事"
@@ -11692,10 +11644,6 @@ msgstr "打开导出的文件，确认您可以选取并复制其中的每一部
 #: src/features/career/workspace/prepare.tsx
 msgid "Open the full plan"
 msgstr "打开完整计划"
-
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Open the resume version sent"
-msgstr "打开已发送的简历版本"
 
 #: src/features/documents/documents-page.tsx
 msgid "Open Trash"
@@ -12539,10 +12487,6 @@ msgstr "期望城市"
 msgid "Prepare"
 msgstr "准备"
 
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Prepare a resume"
-msgstr "准备一份简历"
-
 #. placeholder {0}: starter.company
 #: src/features/career/career-page.tsx
 msgid "Prepare for {day}'s interview at {0}"
@@ -13292,21 +13236,9 @@ msgstr "已记住：“{text}”"
 msgid "Remembering"
 msgstr "记忆"
 
-#: src/features/career/schedule-sheet.tsx
-msgid "Remind me"
-msgstr "提醒我"
-
-#: src/features/career/schedule-sheet.tsx
-msgid "Remind me on"
-msgstr "提醒日期"
-
 #: src/features/career/career-page.tsx
 msgid "Reminders need no AI. A briefing refresh does."
 msgstr "提醒无需 AI，刷新简报则需要。"
-
-#: src/features/career/schedules.tsx
-msgid "Reminds you to follow up on an application"
-msgstr "提醒您跟进申请"
 
 #: src/features/career/knowledge/preferences.tsx
 #: src/features/career/offers.tsx
@@ -13771,18 +13703,10 @@ msgstr "简历详情"
 msgid "Resume fact proposals"
 msgstr "简历事实建议"
 
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Resume file"
-msgstr "简历文件"
-
 #: src/features/documents/import/import-page.tsx
 #: src/features/documents/new-document-dialog.tsx
 msgid "Resume language"
 msgstr "简历语言"
-
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Resume options"
-msgstr "简历选项"
 
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
 msgid "Resume page"
@@ -15939,10 +15863,6 @@ msgstr "样式表编辑器"
 msgid "Subject"
 msgstr "主题"
 
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Submission recorded {date}. The sent versions never change; current drafts stay editable. This record does not confirm employer receipt."
-msgstr "提交记录于 {date}。已发送的版本永不更改；当前草稿仍可编辑。此记录并不代表雇主已收到。"
-
 #. placeholder {0}: application.resumeFileName ?? "PDF"
 #: src/features/applications/components/application-detail-sheet.tsx
 msgid "Submitted attached resume: {0}"
@@ -17981,9 +17901,7 @@ msgstr "大写标题"
 msgid "Usage"
 msgstr "用量"
 
-#. placeholder {0}: document.name
 #. placeholder {0}: fallback.label
-#: src/features/applications/components/detail/sent-documents.tsx
 #: src/features/assistant/connection-notice.tsx
 msgid "Use {0}"
 msgstr "使用 {0}"
@@ -18305,15 +18223,6 @@ msgstr "版本历史"
 #: src/features/resume/share/history-tab.tsx
 msgid "Version preview"
 msgstr "版本预览"
-
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Version sent {date}"
-msgstr "版本已发送 {date}"
-
-#. placeholder {0}: i18n.number(application.sentCheckScore)
-#: src/features/applications/components/detail/sent-documents.tsx
-msgid "Version sent {date} · Check {0}"
-msgstr "版本已发送 {date} · 检查 {0}"
 
 #: src/features/career/offers.tsx
 msgid "Versions"
@@ -18756,7 +18665,6 @@ msgstr "您可能想问的"
 msgid "What you saved while working on {company}. Each opens read-only in the place that made it."
 msgstr "您在处理 {company} 时保存的内容。每项都会在生成它的位置以只读方式打开。"
 
-#: src/features/applications/components/detail/sent-documents.tsx
 #: src/features/career/workspace/prepare.tsx
 msgid "What you sent"
 msgstr "您发送的内容"

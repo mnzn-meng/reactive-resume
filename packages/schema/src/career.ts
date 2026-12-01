@@ -337,7 +337,7 @@ export const careerNoticeSchema = z.discriminatedUnion("type", [
 export type CareerNotice = z.infer<typeof careerNoticeSchema>;
 
 export const careerScheduleInputSchema = careerScopeSchema.extend({
-	kind: z.enum(["discovery", "prepare", "follow-up"]),
+	kind: z.enum(["discovery", "prepare"]),
 	query: z
 		.string()
 		.trim()

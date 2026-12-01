@@ -23,7 +23,7 @@ import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { toastError } from "@/libs/error-message";
 import { client, orpc, prepareRpc } from "@/libs/orpc/client";
 
-const KIND_ORDER = ["discovery", "prepare", "follow-up"];
+const KIND_ORDER = ["discovery", "prepare"];
 
 type ScheduleUrl = { schedule: string | undefined; onScheduleChange: (schedule: string | undefined) => void };
 
@@ -91,7 +91,6 @@ export function useSchedules() {
 	const subject = (row: Schedule) => {
 		const application = applications?.find((item) => item.id === row.applicationId);
 		if (row.kind === "discovery") return row.query;
-		if (row.kind === "follow-up") return application ? `${application.company} · ${application.role}` : row.query;
 		const interview = application?.activity.find((entry) => entry.type === "interview" && entry.id === row.interviewId);
 		const kind = interview?.type === "interview" ? (interviewKindOf(interview.kind)?.label ?? interview.kind) : null;
 		return [application?.company, kind ? t`${kind} interview` : null].filter(Boolean).join(" · ");
@@ -130,8 +129,6 @@ export function useSchedules() {
 	const summary = (row: Schedule) => {
 		const name = company(row);
 		if (row.kind === "discovery" || !name) return status(row);
-		if (row.kind === "follow-up" && done(row) && row.lastRun?.status !== "failed" && row.lastRun?.status !== "running")
-			return t`${name} · done ${day(row.nextRunAt)}`;
 		return `${name} · ${status(row)}`;
 	};
 
@@ -200,7 +197,6 @@ type Schedules = ReturnType<typeof useSchedules>;
 const kinds = (): { kind: Kind; note: string }[] => [
 	{ kind: "discovery", note: t`Looks for new roles from your preferences` },
 	{ kind: "prepare", note: t`Writes a briefing before an interview` },
-	{ kind: "follow-up", note: t`Reminds you to follow up on an application` },
 ];
 
 type ScheduleRowsProps = {

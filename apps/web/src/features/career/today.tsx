@@ -1142,7 +1142,7 @@ function ComingUp({ now }: { now: Date }) {
 
 type SchedulesPanelProps = { deleted: string[]; onOpenSchedule: (schedule: string) => void };
 
-const KIND_ORDER = ["discovery", "prepare", "follow-up"];
+const KIND_ORDER = ["discovery", "prepare"];
 
 function SchedulesPanel({ deleted, onOpenSchedule }: SchedulesPanelProps) {
 	const queryClient = useQueryClient();

@@ -9,7 +9,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { aiModelForTask } from "@zhiye/ai/task-models";
-import { defaultFollowUpNote } from "@zhiye/schema/applications/follow-up";
 import { Button } from "@zhiye/ui/components/button";
 import { Icon } from "@zhiye/ui/components/icon";
 import { Input } from "@zhiye/ui/components/input";
@@ -21,11 +20,10 @@ import { Switch } from "@zhiye/ui/components/switch";
 import { toast } from "@zhiye/ui/components/toast";
 import { useBreakpoint } from "@zhiye/ui/hooks/use-breakpoint";
 import { fromZonedDateTime } from "@zhiye/utils/timezone";
-import { CareerLoadError } from "./load-state";
 import { Swap, useCareerTime, useNow } from "./shared";
 import { List, ListRow } from "@/components/calm/list-row";
 import { collectInterviews, interviewKindOf } from "@/features/applications/interviews";
-import { applicationDetailQueryOptions, applicationsListQueryOptions } from "@/features/applications/queries";
+import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { SetUpAi } from "@/features/assistant/provider-setup";
 import { SetUpWebAccess } from "@/features/settings/ai/web-access";
 import { AiProviderLoadState } from "@/features/settings/integrations/ai-provider-load-state";
@@ -101,7 +99,6 @@ const prepareRunAt = (start: Date, lead: Lead, timeZone: string) =>
 type Draft = {
 	kind: Kind;
 	query: string;
-	followUpNote: string | null;
 	every: string;
 	date: string;
 	time: string;
@@ -175,7 +172,6 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 			kind: existing ? (existing.kind as Kind) : (KINDS.find((item) => item === kind) ?? "discovery"),
 			query:
 				existing?.kind === "discovery" ? existing.query : [...profile.targetRoles, ...profile.locations].join(" · "),
-			followUpNote: existing?.kind === "follow-up" ? existing.query : null,
 			every: String(existing?.intervalDays ?? 1),
 			...toZoned(at, timeZone),
 			interviewId: existing?.interviewId ?? upcoming[0]?.interview.id ?? "",
@@ -190,11 +186,6 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 	}
 
 	const draft = form?.draft;
-	const prefill = Boolean(shown && draft?.kind === "follow-up" && draft.followUpNote === null && draft.applicationId);
-	const detail = useQuery({ ...applicationDetailQueryOptions(draft?.applicationId ?? ""), enabled: prefill });
-	const selectedDetail = detail.data?.id === draft?.applicationId ? detail.data : undefined;
-	const prefillBlocked = prefill && (detail.isPending || detail.isFetching || !selectedDetail);
-	const followUpNote = draft?.followUpNote ?? (selectedDetail ? defaultFollowUpNote(selectedDetail) : "");
 	const set = (patch: Partial<Draft>) =>
 		setForm((current) => current && { ...current, draft: { ...current.draft, ...patch } });
 	const touch = (field: keyof Form["touched"]) =>
@@ -206,21 +197,11 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 	const choices = interviews.filter((item) => item.end >= now || item === interview);
 	const runAt =
 		draft?.kind === "prepare" ? (interview ? prepareRunAt(interview.start, draft.lead, timeZone) : null) : null;
-	const unchangedFollowUp =
-		form?.existing?.kind === "follow-up" &&
-		draft?.kind === "follow-up" &&
-		draft.date === form.initial.date &&
-		draft.time === form.initial.time;
-	const enteredAt =
-		unchangedFollowUp && form?.existing
-			? new Date(form.existing.nextRunAt)
-			: draft
-				? fromZoned(draft.date, draft.time, timeZone)
-				: null;
+	const enteredAt = draft ? fromZoned(draft.date, draft.time, timeZone) : null;
 	const errors = {
 		query: draft?.kind === "discovery" && draft.query.trim().length < 3 ? t`Add a role or company to look for.` : null,
 		when:
-			draft && draft.kind !== "prepare" && !unchangedFollowUp && enteredAt && !(enteredAt > now)
+			draft && draft.kind !== "prepare" && enteredAt && !(enteredAt > now)
 				? Number.isNaN(enteredAt.getTime())
 					? t`This time does not exist in your timezone. Choose another time.`
 					: t`Pick a time after now.`
@@ -232,26 +213,19 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 	const verified = Boolean(user?.emailVerified);
 	const runnerAvailable = context.flags?.careerSchedulingEnabled ?? false;
 	const blocked =
-		(draft?.enabled && !runnerAvailable) ||
-		(draft?.kind === "prepare" && (!interview || providers.length === 0)) ||
-		(draft?.kind === "follow-up" && open.length === 0);
+		(draft?.enabled && !runnerAvailable) || (draft?.kind === "prepare" && (!interview || providers.length === 0));
 	const needsWebSearch = draft?.kind === "discovery" && draft.enabled && webAccess?.search === false;
 
 	const onSave = () => {
 		if (!form || !draft || !enteredAt) return;
 		setForm({ ...form, submitted: true });
-		if (errors.query || errors.when || blocked || needsWebSearch || prefillBlocked) return;
+		if (errors.query || errors.when || blocked || needsWebSearch) return;
 		save.mutate(
 			{
 				...(form.existing ? { id: form.existing.id } : {}),
 				kind: draft.kind,
-				applicationId:
-					draft.kind === "prepare"
-						? (interview?.application.id ?? null)
-						: draft.kind === "follow-up"
-							? draft.applicationId || null
-							: null,
-				query: draft.kind === "follow-up" ? followUpNote.trim() : draft.kind === "discovery" ? draft.query.trim() : "",
+				applicationId: draft.kind === "prepare" ? (interview?.application.id ?? null) : null,
+				query: draft.kind === "discovery" ? draft.query.trim() : "",
 				interviewId: draft.kind === "prepare" ? draft.interviewId || null : null,
 				lead: draft.kind === "prepare" ? draft.lead : null,
 				enabled: draft.enabled,
@@ -272,7 +246,7 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 		);
 	};
 
-	const dateLabel = draft?.kind === "follow-up" ? t`Remind me on` : t`First run`;
+	const dateLabel = t`First run`;
 	// "Lisbon (GMT+1)": the city of the timezone the times are entered in, then its offset in the reader's language,
 	// so a Latin city name still says which zone the schedule runs in.
 	const zoneName = timeZone.split("/").at(-1)?.replaceAll("_", " ") ?? timeZone;
@@ -321,7 +295,6 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 							options={[
 								{ value: "discovery", label: t`Find roles` },
 								{ value: "prepare", label: t`Interview prep` },
-								{ value: "follow-up", label: t`Remind me` },
 							]}
 							hint={
 								draft.kind === "prepare"
@@ -514,44 +487,6 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 								</>
 							)}
 
-							{draft.kind === "follow-up" && (
-								<>
-									<Field label={t`Application`} hint={open.length === 0 ? t`Add an application first` : undefined}>
-										{(props) => (
-											<NativeSelect
-												{...props}
-												disabled={!!form?.existing || open.length === 0}
-												value={draft.applicationId}
-												onChange={(event) => set({ applicationId: event.target.value })}
-												className="pointer-coarse:text-base"
-											>
-												{open.map((application) => (
-													<option key={application.id} value={application.id}>
-														{`${application.company} · ${application.role}`}
-													</option>
-												))}
-											</NativeSelect>
-										)}
-									</Field>
-									<Field label={t`Follow-up note`}>
-										{(props) => (
-											<Input
-												{...props}
-												value={followUpNote}
-												onChange={(event) => set({ followUpNote: event.target.value })}
-											/>
-										)}
-									</Field>
-									{prefill && detail.isError && (
-										<CareerLoadError
-											onRetry={() => {
-												void detail.refetch();
-											}}
-										/>
-									)}
-								</>
-							)}
-
 							{draft.kind !== "prepare" && (
 								<div className="grid gap-1.5">
 									<div className="grid grid-cols-[minmax(0,1fr)_120px] gap-3">
@@ -681,7 +616,7 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 								{needsWebSearch ? (
 									<SetUpWebAccess />
 								) : (
-									<Button disabled={!form || blocked || prefillBlocked} loading={save.isPending} onClick={onSave}>
+									<Button disabled={!form || blocked} loading={save.isPending} onClick={onSave}>
 										<Trans>Save schedule</Trans>
 									</Button>
 								)}

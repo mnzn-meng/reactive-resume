@@ -6,7 +6,6 @@ import { db } from "@zhiye/db/client";
 import * as tables from "@zhiye/db/schema";
 import { sendCareerNotification } from "@zhiye/email/transport";
 import { env } from "@zhiye/env/server";
-import { followUpInstant } from "@zhiye/schema/applications/follow-up";
 import { generateId } from "@zhiye/utils/string";
 import { STALE_AGENT_RUN_TTL_MS } from "../agent/runs";
 import { aiProvidersService } from "../ai-providers/service";
@@ -158,56 +157,6 @@ export const careerJobs = {
 					.where(and(eq(tables.application.id, input.applicationId), activeApplications(userId)))
 					.for("update");
 				if (!ownedApplication) throw new ORPCError("NOT_FOUND");
-				if (input.kind === "follow-up") {
-					// Match the sheet's original clock; the projection below still uses the current account clock.
-					const keepLogicalDay =
-						ownedApplication.followUpDateOnly &&
-						followUpInstant(ownedApplication, input.timezone)?.getTime() === input.nextRunAt.getTime();
-					if (id) {
-						const [owned] = await tx
-							.select()
-							.from(tables.careerSchedule)
-							.where(
-								and(
-									eq(tables.careerSchedule.id, id),
-									and(
-										eq(tables.careerSchedule.userId, userId),
-										availableApplicationContext(userId, tables.careerSchedule.applicationId),
-									),
-								),
-							)
-							.for("update");
-						if (!owned || owned.kind !== "follow-up" || owned.applicationId !== input.applicationId)
-							throw new ORPCError("NOT_FOUND");
-						if (
-							input.enabled &&
-							owned.lastQueuedAt &&
-							input.nextRunAt <= owned.lastQueuedAt &&
-							(!owned.enabled || (!keepLogicalDay && input.nextRunAt.getTime() !== owned.nextRunAt.getTime()))
-						)
-							throw new ORPCError("BAD_REQUEST", {
-								message: "Choose a new run time when rescheduling completed or canceled work.",
-							});
-					}
-					const [updated] = await tx
-						.update(tables.application)
-						.set({
-							followUpAt: keepLogicalDay ? ownedApplication.followUpAt : input.nextRunAt,
-							followUpNote: input.query || null,
-							followUpDateOnly: keepLogicalDay,
-						})
-						.where(eq(tables.application.id, input.applicationId))
-						.returning();
-					if (!updated) throw new ORPCError("NOT_FOUND");
-					const row = await syncFollowUp(tx, updated, {
-						timezone: input.timezone,
-						enabled: input.enabled,
-						email: input.email,
-						...(input.locale ? { locale: input.locale } : {}),
-					});
-					if (!row) throw new ORPCError("NOT_FOUND");
-					return row;
-				}
 			}
 			let aiProviderVersion: string | null = null;
 			if (input.kind === "prepare" && input.enabled && input.aiProviderId)
