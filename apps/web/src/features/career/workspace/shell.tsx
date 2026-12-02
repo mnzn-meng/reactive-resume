@@ -19,7 +19,7 @@ import { Spinner } from "@zhiye/ui/components/spinner";
 import { Tabs, TabsContent } from "@zhiye/ui/components/tabs";
 import { cn } from "@zhiye/utils/style";
 import { useDefaultProvider } from "../hooks";
-import { latest, useOverlayHistory, useSavedItems } from "../hooks";
+import { useOverlayHistory, useSavedItems } from "../hooks";
 import { tabLabel, useCareerTime, useNow } from "../shared";
 import { CoachSheet } from "./coach-sheet";
 import { DebriefTab } from "./debrief";
@@ -49,8 +49,6 @@ export type WorkspaceSearch = {
 	speak?: boolean | undefined;
 	story?: string | undefined;
 	warmup?: boolean | undefined;
-	/** Messages opens with the offer form ("Add the offer's terms"). */
-	offer?: "new" | undefined;
 	/** The interview round to work on, when a link names one (a later round of the same application). */
 	round?: string | undefined;
 };
@@ -68,8 +66,6 @@ export type WorkspaceTabProps = {
 	warmup?: boolean | undefined;
 	now: Date;
 	go: (tab: WorkspaceTab, search?: WorkspaceSearch) => void;
-	/** Messages: open the offer form at once, then forget the request once it closes. */
-	offerForm?: { open: boolean; onDone: () => void } | undefined;
 };
 
 const DAY = 86_400_000;
@@ -91,7 +87,7 @@ function currentInterview(application: Application, now: Date) {
 	);
 }
 
-/** Rule 7: the tab a stage opens on. Offers are compared in Career, so an offer opens on its messages. */
+/** Rule 7: the tab a stage opens on. Offer and closed stages open the saved work. */
 function defaultTab(application: Application, now: Date): WorkspaceTab {
 	const interview = currentInterview(application, now);
 	const ended = interview && +new Date(interview.at) + interview.durationMinutes * 60_000 < +now;
@@ -131,7 +127,6 @@ export function Workspace({ applicationId, tab: requested, search }: WorkspacePr
 	const workspace = useQuery(orpc.career.workspace.queryOptions({ input: { applicationId } }));
 	const overlay = useOverlayHistory();
 	const application = query.data;
-	const offer = latest(saved.data, "offer");
 	// Motion's reduced-motion setting keeps opacity fades; the tab swap ends at once instead.
 	const reduceMotion = useReducedMotion();
 
@@ -216,7 +211,6 @@ export function Workspace({ applicationId, tab: requested, search }: WorkspacePr
 		speak: search.speak === true,
 		story: search.story,
 		warmup: search.warmup === true,
-		offerForm: { open: search.offer === "new", onDone: () => setSearch({ offer: undefined }) },
 	};
 	const editOpen = search.edit === "interview";
 	if (editOpen && !editing) setEditing({ id: interview?.id ?? null });
@@ -298,13 +292,11 @@ export function Workspace({ applicationId, tab: requested, search }: WorkspacePr
 									<StageDot status={application.status}>{null}</StageDot>
 									{application.status === "saved"
 										? t`Saved · not applied yet`
-										: application.status === "offer" && offer?.data.respondBy
-											? t`Offer · reply by ${time.format(offer.data.respondBy, { weekday: "short", day: "numeric", month: "short" })}`
-											: interview
-												? t`${getStageLabel(application.status)} · ${new Intl.DateTimeFormat(i18n.locale, { weekday: "short", day: "numeric", month: "short" }).format(new Date(interview.at))}`
-												: application.status === "applied"
-													? t`Applied · ${new Intl.DateTimeFormat(i18n.locale, { day: "numeric", month: "short" }).format(new Date(application.appliedAt))}`
-													: getStageLabel(application.status)}
+										: interview
+											? t`${getStageLabel(application.status)} · ${new Intl.DateTimeFormat(i18n.locale, { weekday: "short", day: "numeric", month: "short" }).format(new Date(interview.at))}`
+											: application.status === "applied"
+												? t`Applied · ${new Intl.DateTimeFormat(i18n.locale, { day: "numeric", month: "short" }).format(new Date(application.appliedAt))}`
+												: getStageLabel(application.status)}
 								</span>
 							</Link>
 							<SectionRail aria-label={t`Application workspace`}>

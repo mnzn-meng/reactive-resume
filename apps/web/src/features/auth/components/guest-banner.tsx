@@ -81,9 +81,8 @@ export function GuestBanner() {
 
 /**
  * On sign-up and sign-in from a guest session: what moves to the account and what doesn't. It matches the account
- * link in `@zhiye/auth` (documents, their history, applications, the application profile, saved answers and
- * Career knowledge move, except facts the account already holds; conflicting profiles stop the move, and assistant
- * conversations are deleted with the guest after a successful move).
+ * link in `@zhiye/auth` (documents, their history, applications, saved answers and Career knowledge move, except
+ * facts the account already holds; assistant conversations are deleted with the guest after a successful move).
  */
 export function GuestTransferNote({ signUp = false }: { signUp?: boolean }) {
 	useEffect(() => writeTransfer(Date.now()), []);

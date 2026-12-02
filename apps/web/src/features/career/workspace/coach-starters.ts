@@ -12,7 +12,7 @@ export function coachStarters(status: ApplicationStatus): string[] {
 		case "interview":
 			return [t`Quiz me on likely questions for this round`, t`What should I ask them?`];
 		case "offer":
-			return [t`Plan my counter-offer`, t`What should I check before accepting?`];
+			return [t`What should I ask before accepting?`, t`What should I check before accepting?`];
 		case "closed":
 			return [t`What can I learn from this application?`];
 	}

@@ -699,9 +699,6 @@ function KitPage() {
 									<SectionRailItem to="/builder/kit" icon="user">
 										Account
 									</SectionRailItem>
-									<SectionRailItem to="/dashboard/settings/profile" icon="identification-card">
-										Application profile
-									</SectionRailItem>
 									<SectionRailItem to="/dashboard/settings/preferences" icon="sliders-horizontal">
 										Preferences
 									</SectionRailItem>

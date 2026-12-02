@@ -4,7 +4,6 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { ApplicationClosedReason, ApplicationStatus } from "@zhiye/schema/applications/data";
 import { plural, t } from "@lingui/core/macro";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
 import { stageBaselinesFor } from "@zhiye/schema/applications/stage-baselines";
 import { toast } from "@zhiye/ui/components/toast";
 import { getCategoryLane, getLaneLabel, laneMoveInput } from "./lanes";
@@ -232,7 +231,6 @@ export function useApplicationActions() {
 	const invalidate = useInvalidateApplications();
 	const listKey = applicationsListQueryKey();
 	const { lanes, mode } = useApplicationLanes();
-	const router = useRouter();
 	const moveWithUndo = useMoveWithUndo();
 
 	const update = useMutation({
@@ -281,22 +279,6 @@ export function useApplicationActions() {
 			if (!lane) return;
 			const label = getLaneLabel(lane);
 			const reason = input.closedReason ?? lane.closedReason;
-
-			if (lane.category === "offer") {
-				toast.add({
-					description: t`Moved to ${label}`,
-					actionProps: {
-						children: t`Add the offer's terms`,
-						onClick: () =>
-							void router.navigate({
-								to: "/dashboard/applications/$applicationId/{-$tab}",
-								params: { applicationId: input.id, tab: "messages" },
-								search: { offer: "new" },
-							}),
-					},
-				});
-				return;
-			}
 
 			if (lane.category === "closed" && reason === "accepted") {
 				const others = (queryClient.getQueryData<ApplicationSummary[]>(listKey) ?? []).filter(

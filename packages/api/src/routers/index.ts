@@ -1,7 +1,6 @@
 import { agentRouter } from "../features/agent/router";
 import { aiProvidersRouter } from "../features/ai-providers/router";
 import { aiRouter } from "../features/ai/router";
-import { applicationProfileRouter } from "../features/application-profile/router";
 import { applicationsRouter } from "../features/applications/router";
 import { authRouter } from "../features/auth/router";
 import { careerRouter } from "../features/career/router";
@@ -13,7 +12,6 @@ import { storageRouter } from "../features/storage/router";
 import { webAccessRouter } from "../features/web-access/router";
 
 export default {
-	applicationProfile: applicationProfileRouter,
 	ai: aiRouter,
 	aiProviders: aiProvidersRouter,
 	agent: agentRouter,

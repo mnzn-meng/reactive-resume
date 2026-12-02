@@ -38,7 +38,6 @@ import { Route as DashboardApplicationsIndexRouteImport } from "./routes/dashboa
 import { Route as DashboardApplicationsTrashRouteImport } from "./routes/dashboard/applications/trash";
 import { Route as DashboardCareerIndexRouteImport } from "./routes/dashboard/career/index";
 import { Route as DashboardCareerKnowledgeRouteRouteImport } from "./routes/dashboard/career/knowledge/route";
-import { Route as DashboardCareerOffersRouteImport } from "./routes/dashboard/career/offers";
 import { Route as DashboardCareerSchedulesRouteImport } from "./routes/dashboard/career/schedules";
 import { Route as DashboardDocumentsImportRouteImport } from "./routes/dashboard/documents_.import";
 import { Route as DashboardResumesIndexRouteImport } from "./routes/dashboard/resumes/index";
@@ -48,7 +47,6 @@ import { Route as DashboardSettingsAiRouteImport } from "./routes/dashboard/sett
 import { Route as DashboardSettingsIntegrationsRouteRouteImport } from "./routes/dashboard/settings/integrations/route";
 import { Route as DashboardSettingsJobSearchRouteImport } from "./routes/dashboard/settings/job-search";
 import { Route as DashboardSettingsPreferencesRouteImport } from "./routes/dashboard/settings/preferences";
-import { Route as DashboardSettingsProfileRouteImport } from "./routes/dashboard/settings/profile";
 import { Route as DashboardApplicationsApplicationIdChar123TabChar125RouteImport } from "./routes/dashboard/applications/$applicationId.{-$tab}";
 import { Route as DashboardCareerCoachChar123ConversationIdChar125RouteImport } from "./routes/dashboard/career/coach.{-$conversationId}";
 import { Route as DashboardCareerKnowledgeFactsRouteImport } from "./routes/dashboard/career/knowledge/facts";
@@ -203,11 +201,6 @@ const DashboardCareerKnowledgeRouteRoute =
     path: "/knowledge",
     getParentRoute: () => DashboardCareerRouteRoute,
   } as any);
-const DashboardCareerOffersRoute = DashboardCareerOffersRouteImport.update({
-  id: "/offers",
-  path: "/offers",
-  getParentRoute: () => DashboardCareerRouteRoute,
-} as any);
 const DashboardCareerSchedulesRoute =
   DashboardCareerSchedulesRouteImport.update({
     id: "/schedules",
@@ -257,12 +250,6 @@ const DashboardSettingsPreferencesRoute =
   DashboardSettingsPreferencesRouteImport.update({
     id: "/preferences",
     path: "/preferences",
-    getParentRoute: () => DashboardSettingsRouteRoute,
-  } as any);
-const DashboardSettingsProfileRoute =
-  DashboardSettingsProfileRouteImport.update({
-    id: "/profile",
-    path: "/profile",
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any);
 const DashboardApplicationsApplicationIdChar123TabChar125Route =
@@ -329,14 +316,12 @@ export interface FileRoutesByFullPath {
   "/dashboard/career/knowledge": typeof DashboardCareerKnowledgeRouteRouteWithChildren;
   "/dashboard/settings/integrations": typeof DashboardSettingsIntegrationsRouteRoute;
   "/dashboard/applications/trash": typeof DashboardApplicationsTrashRoute;
-  "/dashboard/career/offers": typeof DashboardCareerOffersRoute;
   "/dashboard/career/schedules": typeof DashboardCareerSchedulesRoute;
   "/dashboard/documents/import": typeof DashboardDocumentsImportRoute;
   "/dashboard/settings/account": typeof DashboardSettingsAccountRoute;
   "/dashboard/settings/ai": typeof DashboardSettingsAiRoute;
   "/dashboard/settings/job-search": typeof DashboardSettingsJobSearchRoute;
   "/dashboard/settings/preferences": typeof DashboardSettingsPreferencesRoute;
-  "/dashboard/settings/profile": typeof DashboardSettingsProfileRoute;
   "/builder/$resumeId/": typeof BuilderResumeIdIndexRoute;
   "/dashboard/applications/": typeof DashboardApplicationsIndexRoute;
   "/dashboard/career/": typeof DashboardCareerIndexRoute;
@@ -370,14 +355,12 @@ export interface FileRoutesByTo {
   "/dashboard/career/knowledge": typeof DashboardCareerKnowledgeRouteRouteWithChildren;
   "/dashboard/settings/integrations": typeof DashboardSettingsIntegrationsRouteRoute;
   "/dashboard/applications/trash": typeof DashboardApplicationsTrashRoute;
-  "/dashboard/career/offers": typeof DashboardCareerOffersRoute;
   "/dashboard/career/schedules": typeof DashboardCareerSchedulesRoute;
   "/dashboard/documents/import": typeof DashboardDocumentsImportRoute;
   "/dashboard/settings/account": typeof DashboardSettingsAccountRoute;
   "/dashboard/settings/ai": typeof DashboardSettingsAiRoute;
   "/dashboard/settings/job-search": typeof DashboardSettingsJobSearchRoute;
   "/dashboard/settings/preferences": typeof DashboardSettingsPreferencesRoute;
-  "/dashboard/settings/profile": typeof DashboardSettingsProfileRoute;
   "/builder/$resumeId": typeof BuilderResumeIdIndexRoute;
   "/dashboard/applications": typeof DashboardApplicationsIndexRoute;
   "/dashboard/career": typeof DashboardCareerIndexRoute;
@@ -419,14 +402,12 @@ export interface FileRoutesById {
   "/dashboard/career/knowledge": typeof DashboardCareerKnowledgeRouteRouteWithChildren;
   "/dashboard/settings/integrations": typeof DashboardSettingsIntegrationsRouteRoute;
   "/dashboard/applications/trash": typeof DashboardApplicationsTrashRoute;
-  "/dashboard/career/offers": typeof DashboardCareerOffersRoute;
   "/dashboard/career/schedules": typeof DashboardCareerSchedulesRoute;
   "/dashboard/documents_/import": typeof DashboardDocumentsImportRoute;
   "/dashboard/settings/account": typeof DashboardSettingsAccountRoute;
   "/dashboard/settings/ai": typeof DashboardSettingsAiRoute;
   "/dashboard/settings/job-search": typeof DashboardSettingsJobSearchRoute;
   "/dashboard/settings/preferences": typeof DashboardSettingsPreferencesRoute;
-  "/dashboard/settings/profile": typeof DashboardSettingsProfileRoute;
   "/builder/$resumeId/": typeof BuilderResumeIdIndexRoute;
   "/dashboard/applications/": typeof DashboardApplicationsIndexRoute;
   "/dashboard/career/": typeof DashboardCareerIndexRoute;
@@ -468,14 +449,12 @@ export interface FileRouteTypes {
     | "/dashboard/career/knowledge"
     | "/dashboard/settings/integrations"
     | "/dashboard/applications/trash"
-    | "/dashboard/career/offers"
     | "/dashboard/career/schedules"
     | "/dashboard/documents/import"
     | "/dashboard/settings/account"
     | "/dashboard/settings/ai"
     | "/dashboard/settings/job-search"
     | "/dashboard/settings/preferences"
-    | "/dashboard/settings/profile"
     | "/builder/$resumeId/"
     | "/dashboard/applications/"
     | "/dashboard/career/"
@@ -509,14 +488,12 @@ export interface FileRouteTypes {
     | "/dashboard/career/knowledge"
     | "/dashboard/settings/integrations"
     | "/dashboard/applications/trash"
-    | "/dashboard/career/offers"
     | "/dashboard/career/schedules"
     | "/dashboard/documents/import"
     | "/dashboard/settings/account"
     | "/dashboard/settings/ai"
     | "/dashboard/settings/job-search"
     | "/dashboard/settings/preferences"
-    | "/dashboard/settings/profile"
     | "/builder/$resumeId"
     | "/dashboard/applications"
     | "/dashboard/career"
@@ -557,14 +534,12 @@ export interface FileRouteTypes {
     | "/dashboard/career/knowledge"
     | "/dashboard/settings/integrations"
     | "/dashboard/applications/trash"
-    | "/dashboard/career/offers"
     | "/dashboard/career/schedules"
     | "/dashboard/documents_/import"
     | "/dashboard/settings/account"
     | "/dashboard/settings/ai"
     | "/dashboard/settings/job-search"
     | "/dashboard/settings/preferences"
-    | "/dashboard/settings/profile"
     | "/builder/$resumeId/"
     | "/dashboard/applications/"
     | "/dashboard/career/"
@@ -793,13 +768,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DashboardCareerKnowledgeRouteRouteImport;
       parentRoute: typeof DashboardCareerRouteRoute;
     };
-    "/dashboard/career/offers": {
-      id: "/dashboard/career/offers";
-      path: "/offers";
-      fullPath: "/dashboard/career/offers";
-      preLoaderRoute: typeof DashboardCareerOffersRouteImport;
-      parentRoute: typeof DashboardCareerRouteRoute;
-    };
     "/dashboard/career/schedules": {
       id: "/dashboard/career/schedules";
       path: "/schedules";
@@ -861,13 +829,6 @@ declare module "@tanstack/react-router" {
       path: "/preferences";
       fullPath: "/dashboard/settings/preferences";
       preLoaderRoute: typeof DashboardSettingsPreferencesRouteImport;
-      parentRoute: typeof DashboardSettingsRouteRoute;
-    };
-    "/dashboard/settings/profile": {
-      id: "/dashboard/settings/profile";
-      path: "/profile";
-      fullPath: "/dashboard/settings/profile";
-      preLoaderRoute: typeof DashboardSettingsProfileRouteImport;
       parentRoute: typeof DashboardSettingsRouteRoute;
     };
     "/dashboard/applications/$applicationId/{-$tab}": {
@@ -991,7 +952,6 @@ const DashboardCareerKnowledgeRouteRouteWithChildren =
 
 interface DashboardCareerRouteRouteChildren {
   DashboardCareerKnowledgeRouteRoute: typeof DashboardCareerKnowledgeRouteRouteWithChildren;
-  DashboardCareerOffersRoute: typeof DashboardCareerOffersRoute;
   DashboardCareerSchedulesRoute: typeof DashboardCareerSchedulesRoute;
   DashboardCareerIndexRoute: typeof DashboardCareerIndexRoute;
   DashboardCareerCoachChar123ConversationIdChar125Route: typeof DashboardCareerCoachChar123ConversationIdChar125Route;
@@ -1000,7 +960,6 @@ interface DashboardCareerRouteRouteChildren {
 const DashboardCareerRouteRouteChildren: DashboardCareerRouteRouteChildren = {
   DashboardCareerKnowledgeRouteRoute:
     DashboardCareerKnowledgeRouteRouteWithChildren,
-  DashboardCareerOffersRoute: DashboardCareerOffersRoute,
   DashboardCareerSchedulesRoute: DashboardCareerSchedulesRoute,
   DashboardCareerIndexRoute: DashboardCareerIndexRoute,
   DashboardCareerCoachChar123ConversationIdChar125Route:
@@ -1016,7 +975,6 @@ interface DashboardSettingsRouteRouteChildren {
   DashboardSettingsAiRoute: typeof DashboardSettingsAiRoute;
   DashboardSettingsJobSearchRoute: typeof DashboardSettingsJobSearchRoute;
   DashboardSettingsPreferencesRoute: typeof DashboardSettingsPreferencesRoute;
-  DashboardSettingsProfileRoute: typeof DashboardSettingsProfileRoute;
   DashboardSettingsIndexRoute: typeof DashboardSettingsIndexRoute;
   DashboardSettingsAuthenticationIndexRoute: typeof DashboardSettingsAuthenticationIndexRoute;
 }
@@ -1029,7 +987,6 @@ const DashboardSettingsRouteRouteChildren: DashboardSettingsRouteRouteChildren =
     DashboardSettingsAiRoute: DashboardSettingsAiRoute,
     DashboardSettingsJobSearchRoute: DashboardSettingsJobSearchRoute,
     DashboardSettingsPreferencesRoute: DashboardSettingsPreferencesRoute,
-    DashboardSettingsProfileRoute: DashboardSettingsProfileRoute,
     DashboardSettingsIndexRoute: DashboardSettingsIndexRoute,
     DashboardSettingsAuthenticationIndexRoute:
       DashboardSettingsAuthenticationIndexRoute,

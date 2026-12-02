@@ -1,4 +1,3 @@
-import type { OfferHint } from "./next-step";
 import type { ApplicationSummary } from "./types";
 import type { InterviewTimelineEntry } from "@zhiye/schema/applications/data";
 import { t } from "@lingui/core/macro";
@@ -47,23 +46,22 @@ export function showInterviewCancellation(
 	});
 }
 
-/** Something with a date on the Applications calendar: an interview, a follow-up or an offer's reply deadline. */
+/** Something with a date on the Applications calendar: an interview or a follow-up. */
 export type CalendarEntry = {
 	id: string;
 	application: ApplicationSummary;
 	at: Date;
-	/** Behind us: an interview that has ended. A follow-up or deadline that has passed is `overdue` instead. */
+	/** Behind us: an interview that has ended. A past follow-up is `overdue` instead. */
 	past: boolean;
 	overdue: boolean;
-} & ({ kind: "interview"; interview: InterviewTimelineEntry; end: Date } | { kind: "follow-up" } | { kind: "offer" });
+} & ({ kind: "interview"; interview: InterviewTimelineEntry; end: Date } | { kind: "follow-up" });
 
 /**
- * Everything with a date across the given applications, soonest first: every interview, each open application's
- * follow-up, and the reply deadline of each application at Offer (from its newest saved offer).
+ * Everything with a date across the given applications, soonest first: every interview and each open
+ * application's follow-up.
  */
 export function collectCalendarEntries(
 	applications: readonly ApplicationSummary[],
-	offers: ReadonlyMap<string, OfferHint> | undefined,
 	now: Date,
 	timeZone: string,
 ): CalendarEntry[] {
@@ -95,18 +93,6 @@ export function collectCalendarEntries(
 				past: false,
 				overdue: followUp.getTime() < now.getTime(),
 			});
-		const respondBy = application.status === "offer" ? offers?.get(application.id)?.respondBy : null;
-		if (respondBy) {
-			const at = new Date(respondBy);
-			entries.push({
-				id: `${application.id}-offer`,
-				kind: "offer",
-				application,
-				at,
-				past: false,
-				overdue: at.getTime() < now.getTime(),
-			});
-		}
 	}
 	return entries.sort((a, b) => a.at.getTime() - b.at.getTime());
 }

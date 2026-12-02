@@ -128,21 +128,6 @@ export async function linkAnonymousAccount({
 					"Guest and account Career preferences differ. Your guest work is unchanged. Match Career preferences and Knowledge memory settings in both accounts before trying again.",
 			});
 
-		const profiles = await tx
-			.select()
-			.from(schema.applicationProfile)
-			.where(inArray(schema.applicationProfile.userId, [fromUserId, toUserId]));
-		const sourceProfile = profiles.find((profile) => profile.userId === fromUserId);
-		if (sourceProfile && profiles.some((profile) => profile.userId === toUserId))
-			throw new APIError("CONFLICT", {
-				message:
-					"Both accounts have a private application profile. Export and delete one profile in Settings → Account before linking, so neither is silently overwritten.",
-			});
-		if (sourceProfile)
-			await tx
-				.update(schema.applicationProfile)
-				.set({ userId: toUserId, revision: generateId() })
-				.where(eq(schema.applicationProfile.userId, fromUserId));
 		const sourceLanes = await tx
 			.select()
 			.from(schema.applicationLane)

@@ -121,7 +121,7 @@ const timeZoneOptions = (current: string, locale: string) =>
 		};
 	});
 
-/** The account's timezone, which interview times, reminders and schedules use. Saved as soon as it's chosen. */
+/** The account's timezone, which interview times and schedules use. Saved as soon as it's chosen. */
 function TimezoneSetting({ id }: { id: string }) {
 	const { i18n } = useLingui();
 	const { session } = useRouteContext({ strict: false });
@@ -144,7 +144,7 @@ function TimezoneSetting({ id }: { id: string }) {
 					<Trans>Timezone</Trans>
 				</label>
 			}
-			description={<Trans>Interview times, reminders and schedules use it.</Trans>}
+			description={<Trans>Interview times and schedules use it.</Trans>}
 		>
 			<Combobox
 				id={id}

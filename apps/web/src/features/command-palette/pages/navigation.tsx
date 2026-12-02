@@ -53,7 +53,7 @@ export function JumpItems() {
 			</CommandItem>
 			<CommandItem
 				disabled={!session}
-				keywords={[t`Career`, t`Coach`, t`Knowledge`, t`Offers`]}
+				keywords={[t`Career`, t`Coach`, t`Knowledge`]}
 				value="navigation.career"
 				onSelect={() => go("/dashboard/career")}
 			>
@@ -171,15 +171,6 @@ export function MoreItems() {
 						<Icon name="brain" />
 						<Trans>Knowledge</Trans>
 					</CommandItem>
-					<CommandItem
-						keywords={[t`Offers`, t`Compare offers`, t`Salary`]}
-						value="navigation.career.offers"
-						onSelect={() => go("/dashboard/career/offers")}
-					>
-						<Icon name="scales" />
-						<Trans>Offers</Trans>
-					</CommandItem>
-
 					{/* The Settings sections. */}
 					<CommandItem
 						keywords={[
@@ -197,14 +188,6 @@ export function MoreItems() {
 					>
 						<Icon name="user-circle" />
 						<Trans>Account</Trans>
-					</CommandItem>
-					<CommandItem
-						keywords={[t`Profile`, t`Application email`, t`References`, t`Requested salary`]}
-						value="navigation.settings.profile"
-						onSelect={() => go("/dashboard/settings/profile")}
-					>
-						<Icon name="clipboard-text" />
-						<Trans>Application profile</Trans>
 					</CommandItem>
 					<CommandItem
 						keywords={[t`Theme`, t`Language`, t`Timezone`]}

@@ -718,17 +718,6 @@ function UsedChips({ used, applications, knowledge, short }: UsedChipsProps) {
 				))}
 			</UsedChip>,
 		);
-	if (used.offers.length > 0)
-		chips.push(
-			<UsedChip
-				key="offers"
-				label={plural(used.offers.length, { one: "# saved offer", other: "# saved offers" })}
-				title={t`Saved offers`}
-			>
-				<OffersList ids={used.offers} className={linkClass} />
-			</UsedChip>,
-		);
-
 	if (chips.length === 0) return null;
 	return (
 		<div className="flex flex-wrap items-center gap-1.5">
@@ -773,30 +762,6 @@ function PreferencesList() {
 					<Trans>Open preferences</Trans>
 				</Link>
 			</li>
-		</>
-	);
-}
-
-function OffersList({ ids, className }: { ids: string[]; className: string }) {
-	const { data } = useQuery(orpc.career.savedItems.queryOptions({ input: { kind: "offer" } }));
-	if (!data)
-		return (
-			<li>
-				<Spinner />
-			</li>
-		);
-	return (
-		<>
-			{ids.map((id) => {
-				const offer = data.find((item) => item.id === id);
-				return (
-					<li key={id}>
-						<Link to="/dashboard/career/offers" className={className}>
-							{offer?.application ? `${offer.application.company} · ${offer.application.role}` : t`A saved offer`}
-						</Link>
-					</li>
-				);
-			})}
 		</>
 	);
 }

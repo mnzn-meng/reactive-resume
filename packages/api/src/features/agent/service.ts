@@ -150,7 +150,6 @@ type MessageContext = {
 	memory?: boolean | undefined;
 	web?: boolean | undefined;
 	tab?: WorkspaceTab | undefined;
-	offerIds?: string[] | undefined;
 	document?: boolean | undefined;
 	posting?: boolean | undefined;
 	applicationId?: string | undefined;
@@ -905,7 +904,6 @@ function createAgent(input: {
 		shareMemory: boolean;
 		web: boolean;
 		tab: WorkspaceTab | undefined;
-		offers: Awaited<ReturnType<typeof careerService.savedItems>>;
 		/** This application's saved work, when the user shares the application. */
 		items: Awaited<ReturnType<typeof careerService.savedItems>>;
 		sourceMessageId: string | undefined;
@@ -1755,18 +1753,12 @@ export const agentService = {
 						shareApplication && applicationId
 							? await careerService.savedItems({ userId: input.userId, applicationId }, reader, careerContext)
 							: [];
-					const offers = input.context?.offerIds?.length
-						? (await careerService.savedItems({ userId: input.userId, kind: "offer" }, reader)).filter((offer) =>
-								input.context?.offerIds?.includes(offer.id),
-							)
-						: [];
 					return buildCareerInstructions({
 						context: careerContext,
 						shareApplication,
 						shareMemory: input.context?.memory !== false,
 						tab: input.context?.tab,
 						items,
-						offers,
 					});
 				};
 				const checkContext = async (tx: DbOrTx) => {
@@ -1880,11 +1872,6 @@ export const agentService = {
 										shareMemory: input.context?.memory !== false,
 										web: input.context?.web === true,
 										tab: input.context?.tab,
-										offers: input.context?.offerIds?.length
-											? (await careerService.savedItems({ userId: input.userId, kind: "offer" })).filter((offer) =>
-													input.context?.offerIds?.includes(offer.id),
-												)
-											: [],
 										items,
 										sourceMessageId,
 									},

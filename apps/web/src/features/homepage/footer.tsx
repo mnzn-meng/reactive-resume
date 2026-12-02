@@ -1,13 +1,8 @@
-import type { CSSProperties } from "react";
-import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { SCENE } from "./scroll";
 import { useTheme } from "@/features/theme/provider";
 
-/**
- * 13 Footer: the desk the story was written at. Its objects lead back into the page (the resume to Write, the glasses
- * to Check, the letters to Share, the calendar to Prepare, the window to Remember), and its lamp switches the theme.
- */
+/** Footer: the desk the page sits on, with its lamp switching the theme. */
 export function LandingFooter() {
 	return (
 		<footer data-scene={SCENE.footer} className="relative overflow-hidden border-t border-line">
@@ -15,29 +10,6 @@ export function LandingFooter() {
 		</footer>
 	);
 }
-
-type DeskSpot = {
-	/** Its box over the drawing, in percent of the drawing's width and height: left, top, width, height. */
-	box: [number, number, number, number];
-	number: string;
-	label: string;
-	href: string;
-};
-
-const getDeskSpots = (): DeskSpot[] => [
-	{ box: [38.2, 71, 18.8, 24], number: "01", label: t`Write`, href: "#write" },
-	{ box: [77.6, 72, 10.2, 12], number: "03", label: t`Check`, href: "#check" },
-	{ box: [1.2, 60, 18.4, 26], number: "05", label: t`Export`, href: "#share" },
-	{ box: [19.8, 56, 9.4, 26], number: "06", label: t`Prepare`, href: "#prepare" },
-	{ box: [30.3, 15, 36.9, 53], number: "07", label: t`Remember`, href: "#remember" },
-];
-
-const spotStyle = ([left, top, width, height]: DeskSpot["box"]): CSSProperties => ({
-	left: `${left}%`,
-	top: `${top}%`,
-	width: `${width}%`,
-	height: `${height}%`,
-});
 
 const spotClass = "group/spot absolute rounded-lg outline-none max-[700px]:hidden";
 const spotWashClass =
@@ -84,25 +56,12 @@ function FooterDesk() {
 				draggable={false}
 				className="footer-desk-art hidden mix-blend-lighten dark:block"
 			/>
-
-			{getDeskSpots().map((spot) => (
-				<a key={spot.href} href={spot.href} className={spotClass} style={spotStyle(spot.box)}>
-					<span aria-hidden="true" className={spotWashClass} />
-					<span className={spotLabelClass}>
-						<span aria-hidden="true" className="font-mono text-[10px] opacity-60">
-							{i18n.number(Number(spot.number), { minimumIntegerDigits: 2 })}
-						</span>
-						{spot.label}
-					</span>
-				</a>
-			))}
-
 			<button
 				type="button"
 				onClick={() => toggleTheme()}
 				aria-label={lampLabel}
 				className={spotClass}
-				style={spotStyle([88, 30, 10, 51])}
+				style={{ left: "88%", top: "30%", width: "10%", height: "51%" }}
 			>
 				<span aria-hidden="true" className={spotWashClass} />
 				<span aria-hidden="true" className={spotLabelClass}>

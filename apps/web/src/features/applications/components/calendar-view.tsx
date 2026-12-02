@@ -16,7 +16,6 @@ import { collectCalendarEntries, monthWeeks } from "../calendar";
 import { dayKey } from "../interviews";
 import { getCategoryLane, getDisplayLane, getLaneLabel, laneDotColor } from "../lanes";
 import { interviewStepTitle, stepTime } from "../next-step";
-import { useOfferHints } from "../queries";
 import { getStageColor } from "../stages";
 import { useApplicationLanes } from "../use-application-lanes";
 import { InterviewDialog } from "./interview-dialog";
@@ -52,7 +51,6 @@ export function ApplicationCalendar({
 }: ApplicationCalendarProps) {
 	const { locale, timeZone } = useCareerTime();
 	const now = useNow();
-	const offers = useOfferHints();
 	const todayKey = dayKey(now, timeZone);
 	// Grid dates are civil days carried in UTC; entries remain absolute instants.
 	const currentMonth = new Date(`${todayKey.slice(0, 7)}-01T00:00:00Z`);
@@ -63,7 +61,7 @@ export function ApplicationCalendar({
 	// null: closed; a day key: scheduling on that day; "": scheduling with no day chosen.
 	const [scheduling, setScheduling] = useState<string | null>(null);
 
-	const entries = collectCalendarEntries(applications, offers, now, timeZone);
+	const entries = collectCalendarEntries(applications, now, timeZone);
 	const byDay = new Map<string, CalendarEntry[]>();
 	for (const entry of entries) {
 		const key = dayKey(entry.at, timeZone);
@@ -300,11 +298,9 @@ function GridEntry({ entry }: { entry: CalendarEntry }) {
 			? entry.interview.kind === "screening"
 				? t`Screening ${time}`
 				: t`Interview ${time}`
-			: entry.kind === "offer"
-				? t`Offer deadline`
-				: entry.overdue
-					? t`Follow-up due`
-					: t`Follow-up`;
+			: entry.overdue
+				? t`Follow-up due`
+				: t`Follow-up`;
 
 	return (
 		<Link
@@ -352,16 +348,12 @@ function AgendaRow({ entry, now }: { entry: CalendarEntry; now: Date }) {
 			people.length > 0
 				? t`With ${new Intl.ListFormat(locale, { type: "conjunction" }).format(people)}`
 				: entry.interview.location;
-	} else if (entry.kind === "follow-up") {
+	} else {
 		const note = application.followUpNote || t`Send a follow-up`;
 		what = entry.overdue && lateDays > 0 ? `${note} · ${late}` : entry.overdue ? t`${note} · due today` : note;
-	} else {
-		// A deadline at the last minute of the day was entered as a date.
-		const by = time === "23:59" ? t`by end of day` : t`by ${time}`;
-		what = entry.overdue && lateDays > 0 ? t`Reply to the offer · ${late}` : t`Reply to the offer · ${by}`;
 	}
-	// Owed today or tomorrow, as the list's "Needs you": a follow-up that is due, or any offer waiting for an answer.
-	const owed = entry.kind === "offer" || (entry.kind === "follow-up" && entry.at.getTime() - now.getTime() <= DAY_MS);
+	// Owed today or tomorrow, as the list's "Needs you": a follow-up that is due.
+	const owed = entry.kind === "follow-up" && entry.at.getTime() - now.getTime() <= DAY_MS;
 
 	return (
 		<ListRow

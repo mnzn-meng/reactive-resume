@@ -763,20 +763,6 @@ describe("Offer and accepted-offer follow-ups (J2-06, J2-07)", () => {
 		{ id: "done", status: "closed", laneId: null, closedReason: "withdrew", activity: [] },
 	] as unknown as ApplicationSummary[];
 
-	it("offers to add the offer's terms when a move lands on Offer", async () => {
-		mocks.lanes.mockRejectedValue(new Error("offline"));
-		mocks.update.mockResolvedValue(undefined);
-		mocks.toast.mockClear();
-		const { result } = setup();
-		result.current.moveTo({ id: "x" }, lane("offer"));
-
-		await waitFor(() => expect(lastToast()?.description).toBe("Moved to Offer"));
-		lastToast().actionProps?.onClick();
-		expect(mocks.navigate).toHaveBeenCalledWith(
-			expect.objectContaining({ params: { applicationId: "x", tab: "messages" }, search: { offer: "new" } }),
-		);
-	});
-
 	it("after accepting, asks before closing the other open applications, and closes only those", async () => {
 		mocks.lanes.mockRejectedValue(new Error("offline"));
 		mocks.update.mockResolvedValue(undefined);

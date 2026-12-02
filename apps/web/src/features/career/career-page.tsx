@@ -1,4 +1,3 @@
-import type { SavedData, SavedItem } from "./hooks";
 import type { CoachStarter } from "@zhiye/schema/career-starters";
 import type { ReactElement } from "react";
 import { i18n } from "@lingui/core";
@@ -38,10 +37,9 @@ import { useHasUsableAiProvider } from "@/features/settings/integrations/hooks/u
 import { toastError } from "@/libs/error-message";
 import { client, orpc } from "@/libs/orpc/client";
 
-type Offer = SavedItem & { data: SavedData<"offer"> };
 type ScheduleUrl = { schedule: string | undefined; onScheduleChange: (schedule: string | undefined) => void };
 
-/** C1: Career is one page. The coach leads as an invitation; Knowledge, Offers and Schedules are rows to their pages. */
+/** C1: Career is one page. The coach leads as an invitation; Knowledge and Schedules are rows to their pages. */
 export function CareerPage({ schedule, onScheduleChange }: ScheduleUrl) {
 	const schedules = useSchedules();
 	const profile = useQuery(orpc.career.profile.queryOptions());
@@ -70,7 +68,7 @@ export function CareerPage({ schedule, onScheduleChange }: ScheduleUrl) {
 				<SetUpAi
 					className="mt-3"
 					needs={<Trans>The coach needs AI.</Trans>}
-					works={<Trans>Today, Knowledge, offers and schedules work without it.</Trans>}
+					works={<Trans>Today, Knowledge and schedules work without it.</Trans>}
 					backLabel={<Trans>Back to Career</Trans>}
 				/>
 				{empty ? (
@@ -150,7 +148,7 @@ function CoachInvitation() {
 		try {
 			const thread = await client.agent.threads.start({ scope: "career", aiProviderId: provider.id });
 			try {
-				localStorage.setItem(`career-context:${thread.id}`, JSON.stringify({ ...chips, web: false, offers: true }));
+				localStorage.setItem(`career-context:${thread.id}`, JSON.stringify({ ...chips, web: false }));
 			} catch {
 				// A convenience: the conversation page falls back to its defaults.
 			}
@@ -266,7 +264,6 @@ function useStarters(): Starter[] {
 	const { format } = useCareerTime();
 	const open = (applications.data ?? []).filter((application) => application.status !== "closed");
 	const next = upcomingInterviews(collectInterviews(open))[0];
-	const offered = open.filter((application) => application.status === "offer");
 	const today = <Link to="/dashboard" />;
 	const word = (starter: StarterKind): Starter => {
 		switch (starter.kind) {
@@ -288,27 +285,10 @@ function useStarters(): Starter[] {
 					},
 				};
 			}
-			case "offers": {
-				const company = offered.length === 1 ? offered[0]?.company : undefined;
-				return {
-					title: company ? t`Should I take the ${company} offer?` : t`Which of my offers fits what I want?`,
-					note: t`Compares it with your requirements, never decides for you`,
-					page: {
-						note: t`Offers · its terms against your requirements, and what is still open`,
-						link: <Link to="/dashboard/career/offers" />,
-					},
-				};
-			}
 			case "week": {
 				const companies = formatList(
 					i18n.locale,
-					attention
-						.toSorted((a, b) => Number(b.step.kind === "offer") - Number(a.step.kind === "offer"))
-						.map((item) =>
-							item.step.kind === "offer"
-								? t`reply to ${item.application.company}`
-								: t`follow up with ${item.application.company}`,
-						),
+					attention.map((item) => item.application.company),
 				);
 				return {
 					title: t`What should I do this week?`,
@@ -362,11 +342,10 @@ function useStarters(): Starter[] {
 	};
 	const base = coachStarters({
 		nextInterviewCompany: next?.application.company,
-		offers: offered.length,
 		opportunities: 0,
 	});
-	const lead = base.filter((starter) => starter.kind === "interview" || starter.kind === "offers");
-	const rest = base.filter((starter) => starter.kind !== "interview" && starter.kind !== "offers");
+	const lead = base.filter((starter) => starter.kind === "interview");
+	const rest = base.filter((starter) => starter.kind !== "interview");
 	const roles = (opportunities.data ?? []).some((row) => !row.trackedApplicationId);
 	const kinds: StarterKind[] = [
 		...lead,
@@ -454,7 +433,7 @@ function RecentConversations({ noAi }: { noAi: boolean }) {
 	);
 }
 
-// ---- The aside: rows to Knowledge, Offers and Schedules ----
+// ---- The aside: rows to Knowledge and Schedules ----
 
 function CareerAside({
 	schedules,
@@ -521,8 +500,6 @@ function CareerAside({
 				/>
 			</List>
 
-			<OffersRows />
-
 			<SectionHeading
 				action={
 					<Link to="/dashboard/career/schedules">
@@ -539,7 +516,7 @@ function CareerAside({
 			/>
 			{noAi ? (
 				<p className="pt-2.5 text-[13px]/[18px] text-ink-3">
-					<Trans>Reminders need no AI. A briefing refresh does.</Trans>
+					<Trans>Schedules need no AI. A briefing refresh does.</Trans>
 				</p>
 			) : (
 				<p className="pt-2.5 text-[13px]/[18px] text-ink-3">
@@ -551,60 +528,6 @@ function CareerAside({
 						.
 					</Trans>
 				</p>
-			)}
-		</>
-	);
-}
-
-/** One row per job with an offer (its latest version), soonest answer first; none: a row to add one. */
-function OffersRows() {
-	const query = useQuery(orpc.career.savedItems.queryOptions({ input: { kind: "offer" } }));
-	const { format } = useCareerTime();
-	const latest = new Map<string, Offer>();
-	for (const item of query.data ?? []) {
-		if (item.data.kind !== "offer") continue;
-		const key = item.applicationId ?? item.id;
-		const kept = latest.get(key);
-		if (!kept || new Date(item.createdAt) > new Date(kept.createdAt)) latest.set(key, item as Offer);
-	}
-	const offers = [...latest.values()]
-		.filter((offer) => offer.application?.status !== "closed")
-		.toSorted((a, b) => String(a.data.respondBy ?? "~").localeCompare(String(b.data.respondBy ?? "~")));
-
-	return (
-		<>
-			<SectionHeading>
-				<Trans>Offers</Trans>
-			</SectionHeading>
-			{query.isError && !query.data ? (
-				<CareerLoadError onRetry={() => void query.refetch()} />
-			) : (
-				<List>
-					{offers.length === 0 ? (
-						<ListRow
-							render={<Link to="/dashboard/career/offers" />}
-							title={<Trans>Add an offer</Trans>}
-							subtitle={<Trans>Check its terms against what you want</Trans>}
-							caret
-						/>
-					) : (
-						offers.map((offer) => {
-							const reply = offer.data.respondBy
-								? t`reply by ${format(offer.data.respondBy, { weekday: "short", day: "numeric", month: "short" })}`
-								: null;
-							return (
-								<ListRow
-									key={offer.id}
-									render={<Link to="/dashboard/career/offers" search={{ a: offer.id }} />}
-									leading={<span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-stage-offer" />}
-									title={offer.application?.company ?? t`Deleted application`}
-									subtitle={[offer.application?.role, reply].filter(Boolean).join(" · ")}
-									caret
-								/>
-							);
-						})
-					)}
-				</List>
 			)}
 		</>
 	);

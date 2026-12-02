@@ -325,21 +325,3 @@ it.each([false, true])("follows account-local month rollover until browsing (com
 	act(() => vi.advanceTimersByTime(60_000));
 	expect(screen.getByRole("heading", { name: current("January 2027") })).toBeDefined();
 });
-
-it.each([
-	["UTC", "2026-10-31"],
-	["Europe/Berlin", "2026-11-01"],
-])("names an offer deadline download on the %s account date", (timeZone, date) => {
-	account.timeZone = timeZone;
-	account.offers = [
-		{ applicationId: "application", createdAt: new Date(), data: { kind: "offer", respondBy: "2026-10-31T23:30:00Z" } },
-	];
-	show(
-		<NextStepCard
-			application={{ ...application("2026-11-15T09:00:00Z"), status: "offer" }}
-			onScheduleInterview={vi.fn()}
-		/>,
-	);
-	fireEvent.click(screen.getByRole("button", { name: "Add to calendar" }));
-	expect(account.download.mock.calls[0]?.[1]).toBe(`Northstar-${date}.ics`);
-});

@@ -31,37 +31,6 @@ it("keeps placeholder-like text in a value as plain text", () => {
 	expect(instructions).toContain("Engineer {{CONTEXT}} at Acme $& Co");
 });
 
-it("gives the coach this application's newest offer only when the application is shared", () => {
-	const context = {
-		application: { id: "a1", role: "Staff Engineer", company: "Acme Robotics" },
-		profile: { memoryMode: "off" },
-		facts: [],
-		stories: [],
-	} as unknown as Parameters<typeof buildCareerInstructions>[0]["context"];
-	const items = [
-		{ id: "r1", applicationId: "a1", createdAt: new Date("2026-10-30"), data: { kind: "fit", headline: "Newest" } },
-		{ id: "o1", applicationId: "a1", createdAt: new Date("2026-10-27"), data: { kind: "offer", base: 82000 } },
-	] as unknown as NonNullable<Parameters<typeof buildCareerInstructions>[0]["items"]>;
-
-	const shared = buildCareerInstructions({
-		context,
-		shareApplication: true,
-		shareMemory: false,
-		tab: "fit",
-		items,
-	});
-	expect(shared).toContain('"base":82000');
-
-	const hidden = buildCareerInstructions({
-		context,
-		shareApplication: false,
-		shareMemory: false,
-		tab: "fit",
-		items,
-	});
-	expect(hidden).not.toContain('"base":82000');
-});
-
 it("updates a saved story only when it hasn't changed since the proposal read it", async () => {
 	const updatedAt = new Date("2026-11-01T10:00:00Z");
 	const context = {

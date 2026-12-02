@@ -41,7 +41,6 @@ export const usedSchema = z.object({
 		stories: z.array(z.string()).catch([]),
 		preferences: z.boolean().catch(false),
 		applications: z.boolean().catch(false),
-		offers: z.array(z.string()).catch([]),
 		web: z.boolean().catch(false),
 	}),
 });
@@ -91,7 +90,6 @@ export const usedFor = (knowledge: Knowledge, context: MessageContext): Used => 
 		stories: context.memory ? knowledge.stories.slice(0, 8).map((story) => story.id) : [],
 		preferences: context.memory === true,
 		applications: context.application === true,
-		offers: context.offerIds ?? [],
 		web: context.web === true,
 	},
 });

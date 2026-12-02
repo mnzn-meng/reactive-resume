@@ -14,7 +14,6 @@ export type MessageContext = {
 	memory?: boolean;
 	web?: boolean;
 	tab?: WorkspaceTab;
-	offerIds?: string[];
 };
 
 export type ChatAttachment = { id: string; filename: string; mediaType: string };

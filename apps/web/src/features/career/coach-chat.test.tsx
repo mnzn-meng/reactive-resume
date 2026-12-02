@@ -439,7 +439,7 @@ it("keeps the card visible but inert while busy or read-only", () => {
 
 it("marks a reply that ended early after a reopen, without crediting Knowledge to an empty one", async () => {
 	const used = {
-		context: { facts: ["f-1"], stories: [], preferences: true, applications: false, offers: [], web: false },
+		context: { facts: ["f-1"], stories: [], preferences: true, applications: false, web: false },
 	};
 	const asked = { ...userMessage("Answer slowly please."), metadata: used } as UIMessage;
 	mocks.thread.mockResolvedValue({ history: { cutoffAt: null, withheld: [] }, interrupted: ["a-2"] });

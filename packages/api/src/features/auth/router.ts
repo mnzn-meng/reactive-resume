@@ -5,7 +5,6 @@ import z from "zod";
 import { accountAuth, auth } from "@zhiye/auth/config";
 import * as schema from "@zhiye/db/schema";
 import { env } from "@zhiye/env/server";
-import { applicationProfileRecordSchema } from "@zhiye/schema/application-profile";
 import { applicationPipelineSchema } from "@zhiye/schema/applications/lanes";
 import { careerProfileDataSchema, careerWorkspaceSchema, discoverySourceSchema } from "@zhiye/schema/career";
 import { accountBackupLimits, accountUploadSkipReasons } from "@zhiye/utils/account-zip";
@@ -185,7 +184,6 @@ export const authRouter = {
 						skipped: z.array(z.object({ key: z.string(), reason: z.enum(accountUploadSkipReasons) })),
 					})
 					.optional(),
-				applicationProfile: applicationProfileRecordSchema.nullable().optional(),
 				user: createSelectSchema(schema.user).pick({
 					id: true,
 					name: true,

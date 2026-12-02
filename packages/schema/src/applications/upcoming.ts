@@ -1,5 +1,4 @@
 import type { ApplicationStatus, ApplicationTimelineEntry, InterviewTimelineEntry } from "./data";
-import type { OfferHint } from "./next-step";
 import { followUpInstant } from "./follow-up";
 
 type ApplicationDates = {
@@ -14,13 +13,11 @@ type ApplicationDates = {
 export type UpcomingApplicationEvent<T> = { key: string; application: T; at: Date } & (
 	| { kind: "interview"; interview: InterviewTimelineEntry }
 	| { kind: "follow-up"; note: string }
-	| { kind: "offer" }
 );
 
 /** All dated steps coexist, even when Next step prioritizes just one. Overdue reminders remain in Needs you. */
 export function upcomingApplicationEvents<T extends ApplicationDates>(
 	applications: readonly T[],
-	offers: ReadonlyMap<string, OfferHint> | undefined,
 	now: Date,
 	timeZone: string,
 ): UpcomingApplicationEvent<T>[] {
@@ -42,11 +39,6 @@ export function upcomingApplicationEvents<T extends ApplicationDates>(
 				at: followUp,
 				note: application.followUpNote ?? "",
 			});
-		const deadline = application.status === "offer" ? offers?.get(application.id)?.respondBy : null;
-		if (deadline) {
-			const at = new Date(deadline);
-			if (at >= now) events.push({ key: `offer:${application.id}`, kind: "offer", application, at });
-		}
 	}
 	return events.sort((a, b) => a.at.getTime() - b.at.getTime() || a.key.localeCompare(b.key));
 }

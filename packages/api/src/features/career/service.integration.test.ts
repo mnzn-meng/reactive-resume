@@ -7,12 +7,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as tables from "@zhiye/db/schema";
-import {
-	careerOfferInputSchema,
-	careerProfileDataSchema,
-	offerTermsSchema,
-	savedItemDataSchema,
-} from "@zhiye/schema/career";
+import { careerProfileDataSchema, savedItemDataSchema } from "@zhiye/schema/career";
 import { defaultResumeData } from "@zhiye/schema/resume/default";
 import { truncateCascade } from "../../test-database";
 
@@ -299,46 +294,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 					uiMessage: { role: "user", parts: [{ type: "text", text: "Bob private accomplishment." }] },
 				},
 			]);
-	});
-
-	it("saves manual offers without AI, preserves terms and rejects another owner's application", async () => {
-		const input = careerOfferInputSchema.parse({
-			applicationId: "alice-app",
-			currency: "EUR",
-			period: "year",
-			base: 95000,
-			variable: null,
-			equity: "Options; value unknown",
-			officeDays: 0,
-		});
-		const before = await applications.getById({ userId: "alice", id: "alice-app" });
-		const first = await service.createOffer("alice", input);
-		const second = await service.createOffer("alice", {
-			...input,
-			applicationId: "alice-other",
-			currency: "USD",
-			period: "month",
-			base: 8000,
-			variable: 0,
-		});
-		expect(first).toMatchObject({
-			applicationId: "alice-app",
-			userId: "alice",
-			data: { kind: "offer", currency: "EUR", period: "year", base: 95000, variable: null, officeDays: 0 },
-		});
-		expect(second).toMatchObject({
-			applicationId: "alice-other",
-			data: { kind: "offer", currency: "USD", period: "month", variable: 0 },
-		});
-		expect(await service.savedItems({ userId: "alice", kind: "offer" })).toHaveLength(2);
-		expect(await service.savedItems({ userId: "bob", kind: "offer" })).toEqual([]);
-		await expect(service.createOffer("bob", input)).rejects.toMatchObject({ code: "NOT_FOUND" });
-		await expect(service.createOffer("alice", { ...input, applicationId: "missing" })).rejects.toMatchObject({
-			code: "NOT_FOUND",
-		});
-		expect(await applications.getById({ userId: "alice", id: "alice-app" })).toEqual(before);
-		expect(fixture.generate).not.toHaveBeenCalled();
-		expect(fixture.provider).not.toHaveBeenCalled();
 	});
 
 	it("isolates accounts and application-private evidence until its owner explicitly shares it", async () => {
@@ -855,90 +810,6 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 				source: { kind: "user-message", id: "private-message", quote: "interview notes" },
 			}),
 		).rejects.toMatchObject({ code: "NOT_FOUND" });
-	});
-
-	it("corrects offer terms only from the copy the user edited, keeping where they came from", async () => {
-		const input = careerOfferInputSchema.parse({
-			applicationId: "alice-app",
-			currency: "USD",
-			period: "year",
-			base: 120_000,
-			variable: null,
-		});
-		const created = await service.createOffer("alice", input);
-		if (created?.data.kind !== "offer") throw new Error("Expected an offer.");
-		const { kind: _kind, origin, editedAt: _editedAt, ...terms } = created.data;
-		expect(origin).toBe("manual");
-		const updated = await service.updateOffer(
-			"alice",
-			created.id,
-			{ ...terms, base: 125_000, version: "verbal" },
-			terms,
-		);
-		expect(updated).toMatchObject({
-			title: "ACME · Verbal offer",
-			data: { kind: "offer", base: 125_000, origin: "manual", editedAt: expect.any(String) },
-		});
-		if (updated.data.kind !== "offer") throw new Error("Expected corrected offer terms.");
-		const revised = offerTermsSchema.parse(updated.data);
-		const version = await service.updateOffer("alice", created.id, { ...revised, variablePercent: 10 }, revised, true);
-		expect(version.id).not.toBe(created.id);
-		expect(version.data).toMatchObject({ base: 125000, variable: null, variablePercent: 10, origin: "manual" });
-		expect(
-			(await service.savedItems({ userId: "alice", kind: "offer" })).find((row) => row.id === created.id)?.data,
-		).toMatchObject({ base: 125000, variable: null });
-		await expect(service.updateOffer("bob", created.id, revised, revised, true)).rejects.toMatchObject({
-			code: "NOT_FOUND",
-		});
-		await expect(service.updateOffer("alice", created.id, revised, terms, true)).rejects.toMatchObject({
-			code: "CONFLICT",
-		});
-		// A second tab still holding the first copy can't overwrite the correction.
-		await expect(service.updateOffer("alice", created.id, { ...terms, base: 1 }, terms)).rejects.toMatchObject({
-			code: "CONFLICT",
-		});
-		await expect(service.updateOffer("bob", created.id, terms, terms)).rejects.toMatchObject({ code: "NOT_FOUND" });
-		const fit = (await service.savedItems({ userId: "alice", applicationId: "alice-app" })).find(
-			(item) => item.data.kind !== "offer",
-		);
-		if (fit)
-			await expect(service.updateOffer("alice", fit.id, terms, terms)).rejects.toMatchObject({ code: "NOT_FOUND" });
-	});
-
-	it("replays one receipted offer version without duplicating it or reviving a deleted version", async () => {
-		const input = careerOfferInputSchema.parse({
-			applicationId: "alice-app",
-			currency: "EUR",
-			period: "year",
-			base: 85000,
-			variable: null,
-		});
-		const original = await service.createOffer("alice", input);
-		if (original?.data.kind !== "offer") throw new Error("Expected an offer.");
-		const expected = offerTermsSchema.parse(original.data);
-		const terms = { ...expected, base: 90000 };
-		const newId = randomUUID();
-		const save = () => service.updateOffer("alice", original.id, terms, expected, true, newId);
-		const [first, replay] = await Promise.all([save(), save()]);
-		expect(replay.id).toBe(first.id);
-		expect(first.id).toBe(newId);
-		expect(await service.savedItems({ userId: "alice", kind: "offer" })).toHaveLength(2);
-		await expect(
-			service.updateOffer("alice", original.id, { ...terms, base: 1 }, expected, true, newId),
-		).rejects.toMatchObject({ code: "CONFLICT" });
-		await expect(service.updateOffer("bob", original.id, terms, expected, true, newId)).rejects.toMatchObject({
-			code: "CONFLICT",
-		});
-		await expect(service.updateOffer("bob", original.id, terms, expected, true, randomUUID())).rejects.toMatchObject({
-			code: "NOT_FOUND",
-		});
-		await service.updateOffer("alice", original.id, { ...expected, base: 86000 }, expected);
-		expect((await save()).id).toBe(newId);
-		await service.deleteSavedItem("alice", original.id);
-		expect((await save()).id).toBe(newId);
-		await service.deleteSavedItem("alice", newId);
-		await expect(save()).rejects.toMatchObject({ code: "CONFLICT" });
-		expect(await service.savedItems({ userId: "alice", kind: "offer" })).toHaveLength(0);
 	});
 
 	it("keeps workspace keys a partial save leaves out, and only the owner can write it", async () => {
@@ -1739,18 +1610,7 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 		},
 	);
 
-	it("isolates private application answers from Career AI context, old preference saves and documents", async () => {
-		const { applicationProfileService: profiles } = await import("../application-profile/service");
-		const { applicationProfileDataSchema } = await import("@zhiye/schema/application-profile");
-		const data = applicationProfileDataSchema.parse({
-			email: "PRIVATE-PROFILE@example.test",
-			workAuthorization: [{ countryCode: "DE", authorized: "no", needsSponsorship: "unknown" }],
-			requestedSalary: { amount: 123456, currency: "EUR", period: "year" },
-			references: [{ name: "PRIVATE REFERENCE", relationship: "Manager", company: "Fiction", email: "", phone: "" }],
-		});
-		const saved = await profiles.save("alice", { data, expectedRevision: null });
-		expect(await profiles.get("bob")).toBeNull();
-		expect(await profiles.get("alice")).toEqual(saved);
+	it("keeps Career AI context, old preference saves and documents separate", async () => {
 		await service.saveProfile(
 			"alice",
 			careerProfileDataSchema.parse({
@@ -1758,44 +1618,14 @@ describe.skipIf(!databaseUrl)("career knowledge, context and data lifecycle", ()
 				minBase: { amount: 80000, currency: "EUR", period: "year" },
 			}),
 		);
-		expect(await profiles.get("alice")).toEqual(saved);
 		const context = await service.context({ userId: "alice", applicationId: "alice-app" });
-		expect(JSON.stringify(context)).not.toMatch(/PRIVATE-PROFILE|PRIVATE REFERENCE|123456/);
 		expect(context.profile.minBase.amount).toBe(80000);
 		const [resume] = await getDb().select().from(tables.resume).where(eq(tables.resume.id, "shared-resume"));
 		expect(resume).toBeDefined();
-		expect(JSON.stringify(resume?.data)).not.toContain("PRIVATE-PROFILE");
 		const questions = [{ text: "What does the salary range look like?", origin: "Fit" }];
 		await service.saveWorkspace("alice", "alice-app", { questions }, { questions: [] });
-		expect(await profiles.get("alice")).toEqual(saved);
 		expect((await service.profile("alice")).minBase.amount).toBe(80000);
-		await profiles.delete("bob", saved.revision);
-		expect(await profiles.get("alice")).toEqual(saved);
 		expect(fixture.generate).not.toHaveBeenCalled();
-	});
-
-	it("rejects stale profile writes/deletes and permits only one concurrent creation or update", async () => {
-		const { applicationProfileService: profiles } = await import("../application-profile/service");
-		const { applicationProfileDataSchema } = await import("@zhiye/schema/application-profile");
-		const data = applicationProfileDataSchema.parse({ phone: "FIRST" });
-		const created = await Promise.allSettled([
-			profiles.save("alice", { data, expectedRevision: null }),
-			profiles.save("alice", { data: { ...data, phone: "SECOND" }, expectedRevision: null }),
-		]);
-		expect(created.filter((entry) => entry.status === "fulfilled")).toHaveLength(1);
-		expect(created.find((entry) => entry.status === "rejected")).toMatchObject({ reason: { code: "CONFLICT" } });
-		const first = await profiles.get("alice");
-		if (!first) throw new Error("Created profile missing");
-		const updates = await Promise.allSettled([
-			profiles.save("alice", { data: { ...data, phone: "THIRD" }, expectedRevision: first.revision }),
-			profiles.save("alice", { data: { ...data, phone: "FOURTH" }, expectedRevision: first.revision }),
-		]);
-		expect(updates.filter((entry) => entry.status === "fulfilled")).toHaveLength(1);
-		await expect(profiles.delete("alice", first.revision)).rejects.toMatchObject({ code: "CONFLICT" });
-		expect((await profiles.get("alice"))?.revision).not.toBe(first.revision);
-		await expect(profiles.save("missing-owner", { data, expectedRevision: null })).rejects.toMatchObject({
-			code: "NOT_FOUND",
-		});
 	});
 
 	it("uses filtered Fit evidence, retaining explicit resume choice and private/excluded source boundaries", async () => {

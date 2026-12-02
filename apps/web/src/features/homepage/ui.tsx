@@ -1,6 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
-import { i18n } from "@lingui/core";
-import { useLingui } from "@lingui/react";
+import type { CSSProperties } from "react";
 import { Trans } from "@lingui/react/macro";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Icon } from "@zhiye/ui/components/icon";
@@ -45,30 +43,6 @@ export function SignInLink() {
 		>
 			<Trans>Sign in</Trans>
 		</Link>
-	);
-}
-
-type SceneCaptionProps = {
-	number: string;
-	title: string;
-	children: ReactNode;
-	/** A link under the sentence. */
-	action?: ReactNode;
-	className?: string;
-};
-
-/** A pinned scene's caption: "01 / Write" over a sentence or two in the display family. */
-export function SceneCaption({ number, title, children, action, className }: SceneCaptionProps) {
-	return (
-		<div className={cn("flex flex-col gap-3", className)}>
-			<span className={cn(labelClass, "text-accent-text")}>
-				{i18n.number(Number(number), { minimumIntegerDigits: 2 })} / {title}
-			</span>
-			<p className="font-display text-base leading-[1.45] text-pretty text-ink min-[900px]:text-[clamp(17px,1.35vw,20px)]">
-				{children}
-			</p>
-			{action}
-		</div>
 	);
 }
 
@@ -123,82 +97,5 @@ export function Doodle({
 			className={cn("doodle", className)}
 			style={{ "--wipe": wipe, ...style } as CSSProperties}
 		/>
-	);
-}
-
-/** Splits text into words, preserving spaces and punctuation while reducing decorative DOM nodes. */
-function useGraphemes(text: string, characters: boolean) {
-	const { i18n } = useLingui();
-	const segmenter = new Intl.Segmenter(i18n.locale, { granularity: characters ? "grapheme" : "word" });
-	return Array.from(segmenter.segment(text), (part) => part.segment);
-}
-
-type TypedTextProps = {
-	text: string;
-	/** The CSS variable, from 0 to 1, that types the text in. */
-	progress: string;
-	className?: string;
-	charClassName?: string;
-	charStyle?: (index: number) => CSSProperties | undefined;
-	/** How sharply each character fades in; higher is more like a keystroke. */
-	rate?: number;
-};
-
-/**
- * Text that types in as `progress` rises. The characters are decorative, drawn as generated content: the whole string
- * is in the page once, as visually hidden text, so screen readers and search engines read it as a sentence.
- */
-export function TypedText({ text, progress, className, charClassName, charStyle, rate }: TypedTextProps) {
-	const characters = useGraphemes(text, Boolean(charStyle));
-	const style = {
-		"--typed": `var(${progress})`,
-		"--typed-rate": rate,
-		"--typed-step": (1 / Math.max(1, characters.length)).toFixed(5),
-	} as CSSProperties;
-
-	return (
-		<span className={className} style={style}>
-			<span className="sr-only">{text}</span>
-			<span aria-hidden="true">
-				{characters.map((character, index) => (
-					<span
-						key={index}
-						data-char={character}
-						className={cn("typed", charClassName)}
-						style={{ "--f": (index / characters.length).toFixed(4), ...charStyle?.(index) } as CSSProperties}
-					/>
-				))}
-			</span>
-		</span>
-	);
-}
-
-type StampProps = {
-	tone: "supported" | "partial" | "missing" | "applied";
-	children: ReactNode;
-	/** The CSS variable, from 0 to 1, that inks the stamp in. */
-	stamp: string;
-	className?: string;
-};
-
-/**
- * A rubber stamp in pencil-roughened ink, landing as `stamp` reaches 1: it comes down large and tilted, then settles.
- * Tailor stamps the posting Applied; Prepare stamps each requirement with what the evidence says.
- */
-export function Stamp({ tone, children, stamp, className }: StampProps) {
-	return (
-		<span
-			className={cn(
-				"font-martian inline-flex h-[2em] shrink-0 [transform:scale(calc(1.7-var(--s)*.7))_rotate(calc(-5deg-(1-var(--s))*10deg))] items-center rounded-paper border-2 border-current px-[.6em] text-[.72em] font-bold whitespace-nowrap opacity-[calc(var(--s)*.88)] mix-blend-multiply [filter:url(#landing-pencil)] [transition:transform_.2s_var(--ease-out-strong)] dark:mix-blend-normal",
-				tone === "supported" && "text-[oklch(0.48_0.11_150)]",
-				tone === "partial" && "text-[oklch(0.55_0.12_70)]",
-				tone === "missing" && "text-[oklch(0.5_0.01_95)]",
-				tone === "applied" && "text-[oklch(0.5_0.12_250)] dark:text-[oklch(0.72_0.11_250)]",
-				className,
-			)}
-			style={{ "--s": `var(${stamp})` } as CSSProperties}
-		>
-			{children}
-		</span>
 	);
 }

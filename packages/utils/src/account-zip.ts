@@ -8,7 +8,6 @@ export type AccountExportData = {
 	applications: unknown;
 	applicationPipeline?: unknown;
 	career: unknown;
-	applicationProfile?: unknown;
 	feedback?: unknown;
 	documentVersions?: { resumes: readonly { id: string; resumeId: string }[] } | undefined;
 	uploads?: AccountExportUploads | undefined;
@@ -86,7 +85,6 @@ export function buildAccountZip(data: AccountExportData): Uint8Array {
 	addJson("applications.json", data.applications);
 	if (data.applicationPipeline) addJson("application-stages.json", data.applicationPipeline);
 	addJson("career.json", data.career);
-	if (data.applicationProfile) addJson("application-profile.json", data.applicationProfile);
 	if (data.documentVersions) addJson("document-versions.json", data.documentVersions);
 	if (data.feedback) addJson("feedback.json", data.feedback);
 	addJson("ai-content-reports.json", data.aiContentReports);

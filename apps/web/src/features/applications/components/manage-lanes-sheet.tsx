@@ -60,7 +60,7 @@ const categoryHint = (lane: Pick<ApplicationLane, "category" | "closedReason">) 
 /**
  * The owner's stages, each a row: recolor from the swatch, rename in place, reorder with Move up/down, add (Ghosted
  * is one click), and remove a stage you added after choosing where its applications go. Each stage counts as one of
- * the standard steps, which keeps reminders and Insights meaning the same.
+ * the standard steps, which keeps next steps and Insights meaning the same.
  */
 export function ManageLanesSheet({ open, onOpenChange }: ManageLanesSheetProps) {
 	const formId = useId();
@@ -149,7 +149,7 @@ export function ManageLanesSheet({ open, onOpenChange }: ManageLanesSheetProps) 
 				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-4">
 					<p className="text-[13px]/[18px] text-ink-3">
 						<Trans>
-							The steps your applications move through. Each one counts as a standard step, so reminders and Insights
+							The steps your applications move through. Each one counts as a standard step, so next steps and Insights
 							keep working.
 						</Trans>
 					</p>
@@ -616,8 +616,8 @@ function AddLaneForm({ id, disabled, full, onAdd }: AddLaneFormProps) {
 				</div>
 				<p className="text-xs/4 text-ink-3">
 					<Trans>
-						What it counts as decides reminders, sent documents and Insights. It can't be changed later; add a new stage
-						instead.
+						What it counts as decides next steps, sent documents and Insights. It can't be changed later; add a new
+						stage instead.
 					</Trans>
 				</p>
 			</form>

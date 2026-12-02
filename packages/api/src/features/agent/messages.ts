@@ -47,11 +47,6 @@ export const messagesRouter = {
 								"Career coach: let the coach search public pages through the web search service (off by default).",
 							),
 						tab: workspaceTabSchema.optional().describe("Career coach: the workspace tab the user is on, as a hint."),
-						offerIds: z
-							.array(z.string().min(1))
-							.max(2)
-							.optional()
-							.describe("Career coach: saved offers to compare (Plan what to ask)."),
 						applicationId: z.string().trim().min(1).max(255).optional(),
 					})
 					.optional(),

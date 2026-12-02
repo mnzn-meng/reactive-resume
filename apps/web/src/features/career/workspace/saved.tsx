@@ -3,10 +3,8 @@ import type { WorkspaceTabProps } from "./shell";
 import type { SavedItemKind, WorkspaceTab } from "@zhiye/schema/career";
 import type { IconName } from "@zhiye/ui/components/icon";
 import { plural, t } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { Button } from "@zhiye/ui/components/button";
@@ -18,7 +16,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@zhiye/ui/components/to
 import { cn } from "@zhiye/utils/style";
 import { useSavedItems } from "../hooks";
 import { CareerLoadError } from "../load-state";
-import { formatMoney } from "../offer-compare";
 import { useRemoving } from "../removing";
 import { CollapseRow, tabLabel, useCareerTime, useNow, withQueryUndo } from "../shared";
 import { Chip } from "@/components/calm/filter-bar";
@@ -32,7 +29,6 @@ const KINDS: { kind: SavedItemKind; icon: IconName; tab: WorkspaceTab | null }[]
 	{ kind: "briefing", icon: "clipboard-text", tab: "prepare" },
 	{ kind: "practice", icon: "user-sound", tab: "practise" },
 	{ kind: "debrief", icon: "chat-centered-text", tab: "debrief" },
-	{ kind: "offer", icon: "scales", tab: null },
 ];
 
 const kindLabel = (kind: SavedItemKind) =>
@@ -41,9 +37,6 @@ const kindLabel = (kind: SavedItemKind) =>
 		briefing: t`Briefing`,
 		practice: t`Practice`,
 		debrief: t`Debrief`,
-		answers: t`Answers`,
-		reply: t`Reply`,
-		offer: t`Offer`,
 	})[kind];
 
 /** W18: saved records for this job, newest first, each opening read-only in the tab that made it. */
@@ -83,12 +76,7 @@ export function SavedTab({ application, interview, go }: WorkspaceTabProps) {
 				<PageHeader title={t`Library`} />
 				<EmptyState
 					title={<Trans>Nothing in your library yet</Trans>}
-					description={
-						<Trans>
-							Fit checks, briefings, practice feedback, debriefs, answers, replies and offers land here as you save
-							them.
-						</Trans>
-					}
+					description={<Trans>Fit checks, briefings, practice feedback and debriefs land here as you save them.</Trans>}
 				/>
 			</>
 		);
@@ -187,7 +175,6 @@ type SavedRowProps = {
 function SavedRow({ item, applicationId, expanded, onToggle, onOpen, onDelete }: SavedRowProps) {
 	const { when, day, time } = useCareerTime();
 	const now = useNow();
-	const { i18n } = useLingui();
 	// "today, 09:12" mid-line.
 	const at = day(item.createdAt) === day(now) ? t`today, ${time(item.createdAt)}` : when(item.createdAt);
 	const { data: facts } = useQuery(orpc.career.facts.queryOptions({ input: { applicationId } }));
@@ -241,7 +228,7 @@ function SavedRow({ item, applicationId, expanded, onToggle, onOpen, onDelete }:
 					)}
 					{expanded && (
 						<span id={summaryId} className="block pt-1.5 text-[13px]/[18px] whitespace-normal text-ink-2">
-							{summaryOf(item, i18n.locale)}
+							{summaryOf(item)}
 						</span>
 					)}
 				</>
@@ -262,11 +249,7 @@ function SavedRow({ item, applicationId, expanded, onToggle, onOpen, onDelete }:
 							className="h-auto p-0 text-sm/5 text-accent-text"
 							onClick={() => meta.tab && onOpen(meta.tab)}
 						>{t`Open in ${tabLabel(meta.tab)}`}</Button>
-					) : (
-						<Link to="/dashboard/career/offers" search={{ a: item.id }} className="text-sm/5 text-accent-text">
-							<Trans>Open in Offers</Trans>
-						</Link>
-					)}
+					) : null}
 				</div>
 			}
 		/>
@@ -287,7 +270,7 @@ function sourcesOf(item: SavedItem) {
 }
 
 /** One paragraph per kind, from the stored structure (no prose parsing, works without AI). */
-function summaryOf(item: SavedItem, locale: string): string {
+function summaryOf(item: SavedItem): string {
 	const data = item.data;
 	switch (data.kind) {
 		case "fit":
@@ -298,9 +281,5 @@ function summaryOf(item: SavedItem, locale: string): string {
 			return [data.works, data.strengthen].filter(Boolean).join(" ");
 		case "debrief":
 			return [data.nextRound, data.priority].filter(Boolean).join(" ");
-		case "offer": {
-			const base = data.base === null ? null : formatMoney(locale, data.currency, data.base);
-			return [base, data.location, data.leave].filter(Boolean).join(" · ");
-		}
 	}
 }

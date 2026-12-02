@@ -66,7 +66,7 @@ describe("getNextStep", () => {
 		expect(text.title).toBe(title);
 		expect(text.sub).toBe(
 			status === "offer"
-				? "Compare it with your other offers"
+				? "The employer is waiting for your answer"
 				: title === "No interview scheduled"
 					? "Add the date when you have it"
 					: "For 4 days",
@@ -123,63 +123,34 @@ describe("Next step at the Offer stage (J2-17)", () => {
 			...patch,
 		});
 
-	it("asks for the offer's terms instead of an interview booked before the offer", () => {
-		expect(getNextStep(atOffer(), NOW, "UTC", null)).toEqual({
-			kind: "offer",
-			days: 1,
-			respondBy: null,
-			overdue: false,
-			terms: false,
-		});
+	it("asks for a decision instead of an interview booked before the offer", () => {
+		expect(getNextStep(atOffer(), NOW, "UTC")).toEqual({ kind: "offer", days: 1 });
+		const text = describeNextStep(
+			getNextStep(atOffer(), NOW, "UTC"),
+			{ status: "offer", closedReason: null },
+			"en-US",
+			"UTC",
+		);
+		expect(text.title).toBe("Decide on the offer");
 	});
 
-	it("leads with the reply deadline of the saved offer", () => {
-		const respondBy = day(3).toISOString();
-		expect(getNextStep(atOffer(), NOW, "UTC", { respondBy })).toEqual({
-			kind: "offer",
-			days: 1,
-			respondBy: new Date(respondBy),
-			overdue: false,
-			terms: true,
-		});
-		const late = getNextStep(atOffer(), NOW, "UTC", { respondBy: day(-1).toISOString() });
-		expect(late).toMatchObject({ kind: "offer", overdue: true });
-	});
-
-	it("reads as a decision when terms are saved without a deadline, or not known yet", () => {
-		const text = (offer?: { respondBy: string | null } | null) =>
-			describeNextStep(
-				getNextStep(atOffer(), NOW, "UTC", offer),
-				{ status: "offer", closedReason: null },
-				"en-US",
-				"UTC",
-			);
-		expect(text(null).title).toBe("Add the offer's terms");
-		expect(text({ respondBy: null }).title).toBe("Decide on the offer");
-		expect(text().title).toBe("Decide on the offer");
-		expect(text({ respondBy: day(3).toISOString() })).toMatchObject({ title: "Reply to the offer", tone: "normal" });
-		expect(text({ respondBy: day(-1).toISOString() })).toMatchObject({ title: "Reply to the offer", tone: "warn" });
-	});
-
-	it("puts a follow-up set at Offer ahead of an interview booked before it, but after the reply deadline", () => {
+	it("puts a follow-up set at Offer ahead of an interview booked before it", () => {
 		const followUpAt = day(2);
 		const withFollowUp = atOffer({
 			followUpAt,
 			followUpNote: "Ask about the start date",
 			activity: [interview(day(1))],
 		});
-
-		expect(getNextStep(withFollowUp, NOW, "UTC", null)).toEqual({
+		expect(getNextStep(withFollowUp, NOW, "UTC")).toEqual({
 			kind: "follow-up",
 			at: new Date(followUpAt),
 			note: "Ask about the start date",
 			overdue: false,
 		});
-		expect(getNextStep(withFollowUp, NOW, "UTC", { respondBy: day(3).toISOString() })).toMatchObject({ kind: "offer" });
 	});
 
 	it("leaves earlier stages as they were", () => {
-		const step = getNextStep(application({ status: "interview", activity: [interview(day(2))] }), NOW, "UTC", null);
+		const step = getNextStep(application({ status: "interview", activity: [interview(day(2))] }), NOW, "UTC");
 		expect(step).toMatchObject({ kind: "interview" });
 	});
 });

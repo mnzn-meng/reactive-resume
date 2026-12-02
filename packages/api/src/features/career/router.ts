@@ -5,7 +5,6 @@ import {
 	careerFactCorrectionSchema,
 	resumeFactProposalSchema,
 	resumeFactsReviewSchema,
-	careerOfferInputSchema,
 	careerProfileDataSchema,
 	careerProfileUpdateSchema,
 	careerScheduleInputSchema,
@@ -16,7 +15,6 @@ import {
 	memoryModeSchema,
 	roleSuggestionsInputSchema,
 	roleSuggestionsOutputSchema,
-	offerTermsSchema,
 } from "@zhiye/schema/career";
 import { protectedProcedure } from "../../context";
 import {
@@ -359,7 +357,7 @@ export const careerRouter = {
 				.object({
 					applicationId: z.string().min(1).optional(),
 					scope: z.enum(["all", "shared"]).optional(),
-					kind: z.enum(["fit", "briefing", "practice", "debrief", "offer"]).optional(),
+					kind: z.enum(["fit", "briefing", "practice", "debrief"]).optional(),
 				})
 				.refine((input) => input.scope !== "shared" || !input.applicationId, {
 					message: "Shared work has no application.",
@@ -373,39 +371,6 @@ export const careerRouter = {
 				...input,
 				...(input.scope === "shared" ? { applicationId: null } : {}),
 			}),
-		),
-	createOffer: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/career/offers",
-			tags: ["Career"],
-			operationId: "createCareerOffer",
-			summary: "Save manually entered offer terms",
-		})
-		.input(careerOfferInputSchema)
-		.output(savedItemSchema.nullable())
-		.handler(({ context, input }) => careerService.createOffer(context.user.id, input)),
-	updateOffer: protectedProcedure
-		.route({
-			method: "PATCH",
-			path: "/career/offers/{id}",
-			tags: ["Career"],
-			operationId: "updateCareerOffer",
-			summary: "Correct saved offer terms",
-			description:
-				"Corrects saved terms, or saves a new version when newVersion is true. `expected` is the copy being corrected; concurrent changes conflict. Supply the same newId and payload when retrying a new version after a lost response; a deleted version cannot be recreated by retrying.",
-		})
-		.input(
-			id.extend({
-				terms: offerTermsSchema,
-				expected: offerTermsSchema,
-				newVersion: z.boolean().optional(),
-				newId: z.uuid().optional(),
-			}),
-		)
-		.output(savedItemSchema)
-		.handler(({ context, input }) =>
-			careerService.updateOffer(context.user.id, input.id, input.terms, input.expected, input.newVersion, input.newId),
 		),
 	deleteSavedItem: protectedProcedure
 		.route({

@@ -70,13 +70,6 @@ export function SettingsRoot() {
 						caret
 					/>
 					<ListRow
-						render={<Link to="/dashboard/settings/profile" viewTransition={pushTransition} />}
-						leading={<Icon name="identification-card" />}
-						title={<Trans>Application profile</Trans>}
-						subtitle={<Trans>Details for job forms</Trans>}
-						caret
-					/>
-					<ListRow
 						render={<Link to="/dashboard/settings/preferences" viewTransition={pushTransition} />}
 						leading={<Icon name="sliders-horizontal" />}
 						title={<Trans>Preferences</Trans>}

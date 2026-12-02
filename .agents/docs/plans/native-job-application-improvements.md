@@ -17,7 +17,6 @@ Effort describes relative scope, not delivery time. Browser integrations require
 
 | ID     | Improvement                                     | Priority    | Relative effort              | Recommendation                              |
 | ------ | ----------------------------------------------- | ----------- | ---------------------------- | ------------------------------------------- |
-| APP-01 | Structured application profile                  | P0          | Medium                       | Build first                                 |
 | APP-02 | Reusable application answer library             | P0          | Medium                       | Build first                                 |
 | APP-03 | Consistent tailoring with evidence review       | P0          | Medium                       | Improve existing capabilities               |
 | APP-04 | Guided application preparation                  | P0          | Small–medium                 | Connect existing workflows                  |
@@ -31,29 +30,6 @@ Effort describes relative scope, not delivery time. Browser integrations require
 | APP-12 | Funded hosted AI service                        | Deferred    | Large operational commitment | Separate sustainability decision            |
 
 P0: first implementation phase. P1: next phase. P2: research and a limited collaboration pilot. Conditional and deferred items are opportunities to evaluate, not committed features.
-
-## APP-01: Structured application profile
-
-**Problem:** resumes do not contain every answer employer forms need. Existing career preferences cover some fields, but there is no equivalent central application profile.
-
-**Scope**
-
-- [ ] Store application-only contact details, links, and address separately from public resume content.
-- [ ] Add country-specific work authorization and sponsorship answers, including explicit unknown values.
-- [ ] Reuse existing availability, location, relocation, and salary preferences where their meanings match.
-- [ ] Include currency and pay period with salary answers; do not silently confuse minimum acceptable salary with requested salary.
-- [ ] Support references, with explicit user entry and correction.
-- [ ] Track when changeable details were last reviewed.
-- [ ] Make optional self-identification answers an independently evaluated extension of the profile, with explicit consent and no inclusion in AI prompts.
-
-**Acceptance criteria**
-
-- Profile can be created, edited, exported, and deleted on web and mobile without AI.
-- Missing answers remain unknown; no authorization, sponsorship, or sensitive answer is inferred from resume text.
-- Private profile fields never appear in public resume links or document exports unless the user explicitly places them in a document.
-- Application-specific overrides do not silently change global preferences.
-
-**Likely owners:** `packages/schema`, `packages/db`, `packages/api`, web/mobile settings and Apply.
 
 ## APP-02: Reusable application answer library
 
@@ -157,7 +133,7 @@ P0: first implementation phase. P1: next phase. P2: research and a limited colla
 **Scope**
 
 - [ ] Prototype a small explicit support matrix, initially considering Greenhouse, Lever, and Ashby.
-- [ ] Fill recognized fields from the reviewed application profile and selected resume.
+- [ ] Fill recognized fields from the selected resume.
 - [ ] Attach the specific resume and letter chosen for the application.
 - [ ] Offer saved answers for recurring questions and ask about unresolved fields.
 - [ ] Make AI drafting optional and show where supplied answers came from.
@@ -174,7 +150,7 @@ P0: first implementation phase. P1: next phase. P2: research and a limited colla
 - Unsupported controls and account/captcha steps have clear manual handoffs.
 - Mobile has an equivalent supported flow; platform limits are resolved before claiming parity.
 
-**Dependencies:** APP-01, APP-02, APP-05, and evaluation of mobile browser integration. Native integration may require a store build.
+**Dependencies:** APP-02, APP-05, and evaluation of mobile browser integration. Native integration may require a store build.
 
 ## APP-07: Better discovery setup and explainable triage
 

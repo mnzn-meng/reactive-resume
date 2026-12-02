@@ -1,5 +1,4 @@
 import type { ApplicationLane } from "../lanes";
-import type { OfferHint } from "../next-step";
 import type { ApplicationSummary } from "../types";
 import type { ApplicationStatus } from "@zhiye/schema/applications/data";
 import type { ReactNode } from "react";
@@ -37,7 +36,6 @@ import {
 	nextStepSortKey,
 	stepDate,
 } from "../next-step";
-import { offerHintFor, useOfferHints } from "../queries";
 import { getStageLabel, PIPELINE } from "../stages";
 import {
 	useApplicationActions,
@@ -67,12 +65,9 @@ type Sort = { key: SortKey; direction: "asc" | "desc" };
 type SortValue = string | number | readonly [number, number];
 
 // Sort keys are computed once per row, not once per comparison.
-const sortValue: Record<
-	SortKey,
-	(application: ApplicationSummary, now: Date, timeZone: string, offer?: OfferHint | null) => SortValue
-> = {
+const sortValue: Record<SortKey, (application: ApplicationSummary, now: Date, timeZone: string) => SortValue> = {
 	company: (application) => application.company,
-	next: (application, now, timeZone, offer) => nextStepSortKey(application, now, timeZone, offer),
+	next: (application, now, timeZone) => nextStepSortKey(application, now, timeZone),
 	updated: (application) => new Date(application.updatedAt).getTime(),
 };
 
@@ -122,7 +117,6 @@ export function ApplicationList({ applications, showClosed, onTagSelect, footer 
 	const rowLinks = useRef(new Map<string, HTMLAnchorElement>());
 	const restoreFocus = useRef<string | null>(null);
 	const now = useNow();
-	const hints = useOfferHints();
 	// Next step first: what's dated soonest, then whatever has waited longest in its stage.
 	const [sort, setSort] = useState<Sort>({ key: "next", direction: "asc" });
 	const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
@@ -130,10 +124,7 @@ export function ApplicationList({ applications, showClosed, onTagSelect, footer 
 	const { open, closed } = useMemo(() => {
 		const sign = sort.direction === "asc" ? 1 : -1;
 		const keys = new Map(
-			applications.map((application) => [
-				application.id,
-				sortValue[sort.key](application, now, timeZone, offerHintFor(hints, application.id)),
-			]),
+			applications.map((application) => [application.id, sortValue[sort.key](application, now, timeZone)]),
 		);
 		const key = (application: ApplicationSummary) => keys.get(application.id) ?? 0;
 		const sorted = applications.toSorted(
@@ -146,7 +137,7 @@ export function ApplicationList({ applications, showClosed, onTagSelect, footer 
 			open: sorted.filter((application) => application.status !== "closed"),
 			closed: showClosed ? sorted.filter((application) => application.status === "closed") : [],
 		};
-	}, [applications, showClosed, sort, timeZone, now, hints]);
+	}, [applications, showClosed, sort, timeZone, now]);
 
 	// Selections only cover what's on screen.
 	const ordered = [...open, ...closed];
@@ -392,16 +383,9 @@ const ApplicationRow = memo(function ApplicationRow({
 	const { i18n } = useLingui();
 	const { timeZone, relative } = useCareerTime();
 	const now = useNow();
-	const hints = useOfferHints(application.status === "offer");
 	const { lanes } = useApplicationLanes();
 	const stage = getStageDisplay(lanes, application);
-	const next = describeNextStepLine(
-		getNextStep(application, now, timeZone, offerHintFor(hints, application.id)),
-		application,
-		i18n.locale,
-		timeZone,
-		now,
-	);
+	const next = describeNextStepLine(getNextStep(application, now, timeZone), application, i18n.locale, timeZone, now);
 	const sent = describeSent(application, i18n.locale, timeZone);
 	const updated = new Date(application.updatedAt);
 	// By the calendar, as people say it: "2 hours ago" today, "Yesterday", "3 days ago", then the date.

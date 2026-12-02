@@ -4,7 +4,6 @@ import { Link } from "@tanstack/react-router";
 import { Badge } from "@zhiye/ui/components/badge";
 import { cn } from "@zhiye/utils/style";
 import { describeNextStepLine, getNextStep } from "../next-step";
-import { offerHintFor, useOfferHints } from "../queries";
 import { ApplicationActionsMenu } from "./application-actions-menu";
 import { useCareerTime, useNow } from "@/features/career/shared";
 
@@ -22,9 +21,8 @@ type ApplicationCardProps = {
 export function ApplicationCard({ application, withMenu = false, dragging = false }: ApplicationCardProps) {
 	const { locale, timeZone } = useCareerTime();
 	const now = useNow();
-	const hints = useOfferHints(application.status === "offer");
 	const next = describeNextStepLine(
-		getNextStep(application, now, timeZone, offerHintFor(hints, application.id)),
+		getNextStep(application, now, timeZone),
 		application,
 		locale,
 		timeZone,

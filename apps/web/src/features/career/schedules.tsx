@@ -140,7 +140,7 @@ export function useSchedules() {
 	};
 
 	const toggle = (row: Schedule, enabled: boolean, open: (id: string) => void) => {
-		// A finished one-off reminder has nothing left to run: switching it on means picking a new time.
+		// A finished one-off schedule has nothing left to run: switching it on means picking a new time.
 		if (enabled && done(row) && new Date(row.nextRunAt).getTime() <= Date.now()) return open(row.id);
 		// Turning a repeating schedule back on starts from its next future run, at the same time of day.
 		const nextRunAt =

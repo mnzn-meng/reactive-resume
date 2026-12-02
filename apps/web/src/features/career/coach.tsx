@@ -67,8 +67,8 @@ import { client, orpc } from "@/libs/orpc/client";
 type ThreadSummary = RouterOutput["agent"]["threads"]["list"][number];
 // ---- Context chips: per conversation, in this browser; new conversations start from the defaults. ----
 
-type Chips = { application: boolean; memory: boolean; web: boolean; offers: boolean };
-const DEFAULT_CHIPS: Chips = { application: true, memory: true, web: false, offers: true };
+type Chips = { application: boolean; memory: boolean; web: boolean };
+const DEFAULT_CHIPS: Chips = { application: true, memory: true, web: false };
 const chipsKey = (id: string) => `career-context:${id}`;
 
 function readChips(id: string | null): Chips {
@@ -89,30 +89,10 @@ function writeChips(id: string, chips: Chips) {
 	}
 }
 
-function readOfferIds(id: string | null): string[] {
-	if (!id) return [];
-	try {
-		const value: unknown = JSON.parse(localStorage.getItem(`career-offers:${id}`) ?? "[]");
-		return Array.isArray(value)
-			? value.filter((item): item is string => typeof item === "string" && item.length > 0).slice(0, 2)
-			: [];
-	} catch {
-		return [];
-	}
-}
-
-function writeOfferIds(id: string, offers: string[]) {
-	try {
-		localStorage.setItem(`career-offers:${id}`, JSON.stringify(offers));
-	} catch {
-		/* Storage may be unavailable. The URL still carries this session's selection. */
-	}
-}
-
-type CoachPageProps = { conversationId: string | undefined; offerIds: string[] };
+type CoachPageProps = { conversationId: string | undefined };
 
 /** C7–C11: conversations about the whole search, with what each message shares chosen in the composer. */
-export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPageProps) {
+export function CoachPage({ conversationId }: CoachPageProps) {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const breakpoint = useBreakpoint();
@@ -149,11 +129,6 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 	// A first message written on Career's page, sent as this conversation opens.
 	const initialPrompt = takePrompt(threadId);
 	useEffect(() => dropPrompt(threadId), [threadId]);
-	const offerIds = routeOfferIds.length > 0 ? routeOfferIds : readOfferIds(threadId);
-	useEffect(() => {
-		if (threadId && routeOfferIds.length > 0) writeOfferIds(threadId, routeOfferIds);
-	}, [threadId, routeOfferIds]);
-
 	const [stored, setStored] = useState(() => ({ id: threadId, chips: readChips(threadId) }));
 	if (stored.id !== threadId) {
 		// The conversation just created here keeps the chips it was started with; storage may be blocked or full.
@@ -189,7 +164,6 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 		memory: chips.memory,
 		// The message still requires Web research on and per-operation destination approval.
 		web: chips.web && web.canSearch,
-		...(offerIds.length > 0 && chips.offers ? { offerIds } : {}),
 	};
 
 	const createThread = async () => {
@@ -213,12 +187,10 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 		// No longer a draft: the URL names it from here on.
 		created.current = null;
 		writeChips(id, chips);
-		writeOfferIds(id, offerIds);
 		setSession((current) => ({ ...current, created: id }));
 		void navigate({
 			to: "/dashboard/career/coach/{-$conversationId}",
 			params: { conversationId: id },
-			search: offerIds.length > 0 ? { offers: offerIds } : {},
 			replace: true,
 		});
 	};
@@ -312,14 +284,6 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 				pressed={chips.web}
 				onPressedChange={(web) => setChips({ ...chips, web })}
 			/>
-			{offerIds.length > 0 && (
-				<ContextChip
-					pressed={chips.offers}
-					onPressedChange={(offers) => setChips({ ...chips, offers })}
-					label={plural(offerIds.length, { one: "# saved offer", other: "# saved offers" })}
-					tooltip={t`The offers you chose to compare, with their terms`}
-				/>
-			)}
 		</>
 	);
 
@@ -435,8 +399,8 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 					<WebAccessAttention />
 					<p className="m-6 rounded-xl bg-sunken p-4 text-sm text-ink-2">
 						<Trans>
-							The coach isn't set up on this server. Whoever runs it needs to set ENCRYPTION_SECRET. Knowledge, Offers
-							and your applications work without it.
+							The coach isn't set up on this server. Whoever runs it needs to set ENCRYPTION_SECRET. Knowledge and your
+							applications work without it.
 						</Trans>
 					</p>
 				</>
@@ -469,7 +433,7 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 						<div className="mx-auto max-w-[560px] px-4 py-6">
 							<SetUpAiFor
 								needs={<Trans>The coach needs AI.</Trans>}
-								works={<Trans>Today, Knowledge, offers and schedules work without it.</Trans>}
+								works={<Trans>Today, Knowledge and schedules work without it.</Trans>}
 							/>
 						</div>
 					</div>
@@ -501,7 +465,6 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 						empty={(send) => (
 							<EmptyState
 								disabled={!provider || (chips.memory && (knowledge.isPending || knowledge.isError))}
-								offers={context.offerIds?.length ?? 0}
 								onPick={send}
 							/>
 						)}
@@ -558,29 +521,12 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 	);
 }
 
-/** `offers`: saved offers sent with this conversation (Offers → Plan what to ask), which get their own starters. */
-type EmptyStateProps = { disabled: boolean; offers: number; onPick: (text: string) => void };
-
-/** Opened from Offers → Plan what to ask: starters about the offers being decided. */
-const offerStarters = (count: number): { icon: IconName; text: string }[] =>
-	count > 1
-		? [
-				{ icon: "question", text: t`What should I ask before deciding?` },
-				{ icon: "scales", text: t`Which offer fits my requirements better?` },
-				{ icon: "list-checks", text: t`What's missing from these offers that I should get in writing?` },
-			]
-		: [
-				{ icon: "question", text: t`What should I ask before deciding on this offer?` },
-				{ icon: "scales", text: t`Does this offer meet what I want?` },
-				{ icon: "list-checks", text: t`What's missing from this offer that I should get in writing?` },
-			];
+type EmptyStateProps = { disabled: boolean; onPick: (text: string) => void };
 
 const starterText = (starter: CoachStarter): { icon: IconName; text: string } => {
 	switch (starter.kind) {
 		case "interview":
 			return { icon: "microphone", text: t`Help me prepare for my ${starter.company} interview.` };
-		case "offers":
-			return { icon: "scales", text: t`Help me weigh the offer I have against what I want.` };
 		case "opportunities":
 			return { icon: "list-magnifying-glass", text: t`Which opportunities best match my priorities?` };
 		case "story":
@@ -595,7 +541,7 @@ const starterText = (starter: CoachStarter): { icon: IconName; text: string } =>
 	}
 };
 
-/** Starters that fit the account: an upcoming interview, an offer or found roles come first when there are some. */
+/** Starters that fit the account: an upcoming interview or found roles come first when there are some. */
 function useStarters() {
 	const applications = useQuery(applicationsListQueryOptions());
 	const opportunities = useQuery(orpc.career.opportunities.queryOptions({ input: {} }));
@@ -603,14 +549,13 @@ function useStarters() {
 	const next = upcomingInterviews(collectInterviews(open))[0];
 	return coachStarters({
 		nextInterviewCompany: next?.application.company,
-		offers: open.filter((application) => application.status === "offer").length,
 		opportunities: (opportunities.data ?? []).filter((row) => !row.trackedApplicationId).length,
 	}).map(starterText);
 }
 
-function EmptyState({ disabled, offers, onPick }: EmptyStateProps) {
+function EmptyState({ disabled, onPick }: EmptyStateProps) {
 	const accountStarters = useStarters();
-	const starters = offers > 0 ? offerStarters(offers) : accountStarters;
+	const starters = accountStarters;
 	return (
 		<div className="pt-[clamp(0px,6vh,48px)]">
 			<ChatWelcome

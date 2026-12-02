@@ -6,12 +6,11 @@ import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { WORKSPACE_TABS } from "@zhiye/schema/career";
-import { Button, buttonVariants } from "@zhiye/ui/components/button";
+import { Button } from "@zhiye/ui/components/button";
 import { Icon } from "@zhiye/ui/components/icon";
 import { downloadWithAnchor } from "@zhiye/utils/file";
 import { isolate } from "@zhiye/utils/string";
 import { latest } from "../hooks";
-import { CareerLoadError } from "../load-state";
 import { midSentence, tabLabel, useCareerTime } from "../shared";
 import { HeroCard } from "@/components/calm/hero-card";
 import { IconTile, List, ListRow } from "@/components/calm/list-row";
@@ -24,7 +23,6 @@ import { buildIcs } from "@/features/applications/ics";
 import { interviewKindOf } from "@/features/applications/interviews";
 import { getDisplayLane, getLaneLabel, isCurrentLaneEvent } from "@/features/applications/lanes";
 import { describeNextStep, getNextStep } from "@/features/applications/next-step";
-import { offerHintFor, useOfferHints } from "@/features/applications/queries";
 import { getStageLabel, PIPELINE } from "@/features/applications/stages";
 import { useApplicationLanes } from "@/features/applications/use-application-lanes";
 
@@ -46,18 +44,7 @@ type Props = Pick<WorkspaceTabProps, "application" | "interview" | "now" | "go">
 };
 
 /** One job's next step and its seven work areas. All summaries come from the current application. */
-export function ApplicationOverview({
-	application,
-	interview,
-	now,
-	saved,
-	go,
-	onDetails,
-	onEdit,
-	savedPending,
-	savedFailed,
-	onRetrySaved,
-}: Props) {
+export function ApplicationOverview({ application, interview, now, saved, go, onDetails, onEdit }: Props) {
 	const time = useCareerTime();
 	const { lanes } = useApplicationLanes();
 	const lane = getDisplayLane(lanes, application);
@@ -65,8 +52,7 @@ export function ApplicationOverview({
 	const stageSince = [...application.activity]
 		.filter((entry) => isCurrentLaneEvent(entry, application))
 		.sort((a, b) => +new Date(b.at) - +new Date(a.at))[0];
-	const hints = useOfferHints(application.status === "offer");
-	const step = getNextStep(application, now, time.timeZone, offerHintFor(hints, application.id));
+	const step = getNextStep(application, now, time.timeZone);
 	const text = describeNextStep(step, application, time.locale, time.timeZone);
 	const heroInterview = step.kind === "interview" ? step.interview : undefined;
 	const fit = latest(saved, "fit");
@@ -196,22 +182,7 @@ export function ApplicationOverview({
 									<Trans>Follow up</Trans>
 								)}
 							</Button>
-						) : savedPending || savedFailed ? (
-							<div className="grid gap-2">
-								<Button size="lg" disabled loading={savedPending}>
-									<Trans>Compare offers</Trans>
-								</Button>
-								{savedFailed && <CareerLoadError onRetry={onRetrySaved} />}
-							</div>
-						) : (
-							<Link
-								to="/dashboard/career/offers"
-								search={{ a: saved.find((item) => item.data.kind === "offer")?.id }}
-								className={buttonVariants({ size: "lg" })}
-							>
-								<Trans>Compare offers</Trans>
-							</Link>
-						)}
+						) : null}
 						{heroInterview && (
 							<>
 								<Button size="lg" className="leading-5" variant="ghost" onClick={onEdit}>

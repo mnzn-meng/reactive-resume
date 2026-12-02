@@ -131,9 +131,9 @@ export async function authorizeAiRequest(
 		const data =
 			reviewData ??
 			(webOnly
-				? t`Only the search query and search countries go to your server's web search service. Resumes, Knowledge, application profiles and saved answers are not sent. The search service may charge. Results wait in Today; no applications are submitted.`
+				? t`Only the search query and search countries go to your server's web search service. Resumes, Knowledge, saved answers and private application facts are not sent. The search service may charge. Results wait in Today; no applications are submitted.`
 				: operation === "career.suggestTargetRoles"
-					? t`Only the resume you selected and enabled shared Knowledge you opted into are sent through your server to this AI connection for editable target-role drafts. Application profiles, saved answers and private application facts are excluded.`
+					? t`Only the resume you selected and enabled shared Knowledge you opted into are sent through your server to this AI connection for editable target-role drafts. Saved answers and private application facts are excluded.`
 					: voice?.kind === "speech"
 						? t`Only the text to read aloud is sent to this speech model.`
 						: voice?.kind === "transcription"

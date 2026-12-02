@@ -12,7 +12,6 @@ const api = vi.hoisted(() => ({
 	fail: new Set<string>(),
 	read: vi.fn(),
 	saveProfile: vi.fn(),
-	createOffer: vi.fn(),
 	saveStory: vi.fn(),
 	saveFact: vi.fn(),
 	correctFact: vi.fn(),
@@ -37,15 +36,13 @@ vi.mock("@/libs/orpc/client", () => {
 		}),
 		mutationOptions: () => ({
 			mutationFn:
-				name === "createOffer"
-					? api.createOffer
-					: name === "saveStory"
-						? api.saveStory
-						: name === "correctFact"
-							? api.correctFact
-							: name === "saveFact"
-								? api.saveFact
-								: api.saveProfile,
+				name === "saveStory"
+					? api.saveStory
+					: name === "correctFact"
+						? api.correctFact
+						: name === "saveFact"
+							? api.saveFact
+							: api.saveProfile,
 		}),
 	});
 	return {
@@ -65,8 +62,6 @@ vi.mock("@/libs/orpc/client", () => {
 					"suggestTargetRoles",
 					"updateFact",
 					"correctFact",
-					"createOffer",
-					"updateOffer",
 				].map((name) => [name, endpoint(name)]),
 			),
 		},
@@ -117,11 +112,6 @@ vi.mock("@/features/applications/queries", () => ({
 		retry: false,
 	}),
 	applicationsListQueryKey: () => ["applications"],
-	savedOffersQueryOptions: () => ({
-		queryKey: ["savedItems"],
-		queryFn: async () => api.data.savedItems ?? [],
-		retry: false,
-	}),
 }));
 vi.mock("@/features/applications/use-application-actions", () => ({ useMoveWithUndo: () => api.moveWithUndo }));
 vi.mock("@/features/applications/use-application-lanes", async () => {
@@ -130,9 +120,6 @@ vi.mock("@/features/applications/use-application-lanes", async () => {
 });
 vi.mock("@zhiye/ui/components/toast", () => ({ toast: { add: vi.fn() } }));
 
-import { isolate } from "@zhiye/utils/string";
-import { OfferEntry } from "../offer-entry";
-import { OffersPage } from "../offers";
 import { FactsPage } from "./facts";
 import { PreferencesPage } from "./preferences";
 import { ResumeFacts } from "./resume-facts";
@@ -173,17 +160,6 @@ afterEach(() => {
 	clients.splice(0).forEach((client) => client.clear());
 	vi.useRealTimers();
 });
-
-// Preferences' minimum salary prefills EUR; opening the ~170-option list to pick it again only costs time.
-const currencyPrefilled = () =>
-	waitFor(() => expect(screen.getByRole("combobox", { name: "Currency" }).textContent).toContain("EUR"));
-
-async function chooseCurrency(code: string) {
-	fireEvent.click(screen.getByRole("combobox", { name: "Currency" }));
-	const input = await screen.findByPlaceholderText("Search…");
-	fireEvent.change(input, { target: { value: code } });
-	fireEvent.click(await screen.findByRole("option", { name: new RegExp(`^${code}(?: |$)`) }));
-}
 
 it("keeps the complete correction after a failed save and retries its reviewed type/scope atomically", async () => {
 	const fact = {
@@ -275,74 +251,6 @@ it("discards cancelled and old-account resume reviews without saving or exposing
 	expect(screen.queryByDisplayValue("Private career excerpt")).toBeNull();
 	expect(screen.getByRole("combobox", { name: "Resume" })).toHaveValue("");
 	expect(api.saveResumeFacts).not.toHaveBeenCalled();
-});
-
-it("retries failed application refreshes even when an empty result remains cached", async () => {
-	api.data.applications = [];
-	mount(<OfferEntry />);
-	await screen.findByRole("link", { name: "Add an application first" });
-	const client = clients[0];
-	if (!client) throw new Error("Missing mounted query client");
-	api.fail.add("applications");
-	await act(() => client.invalidateQueries({ queryKey: ["applications"] }));
-	expect(await screen.findByRole("button", { name: "Try again" })).toBeDefined();
-	expect(screen.queryByRole("link", { name: "Add an application first" })).toBeNull();
-	api.fail.delete("applications");
-	api.data.applications = [{ id: "job-a", company: "Acme", role: "Engineer" }];
-	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-	expect(await screen.findByRole("button", { name: "Add offer" })).toBeDefined();
-});
-
-it("follows saved preference pay periods until the offer period is explicitly chosen", async () => {
-	api.data.profile = { ...profile(), minBase: { amount: 8000, currency: "EUR", period: "month" } };
-	mount(<OfferEntry application={{ id: "job-a", company: "Acme", role: "Engineer" }} />);
-	fireEvent.click(screen.getByRole("button", { name: "Add offer" }));
-	const period = screen.getByLabelText("Pay period") as HTMLSelectElement;
-	await waitFor(() => expect(period.value).toBe("month"));
-	await act(() => {
-		clients.at(-1)?.setQueryData(["profile"], {
-			...profile(),
-			minBase: { amount: 100, currency: "EUR", period: "hour" },
-		});
-	});
-	await waitFor(() => expect(period.value).toBe("hour"));
-	fireEvent.change(period, { target: { value: "year" } });
-	await act(async () => {
-		clients.at(-1)?.setQueryData(["profile"], {
-			...profile(),
-			minBase: { amount: 8000, currency: "EUR", period: "month" },
-		});
-		// Query observers hear about new data on a later macrotask; let it arrive before checking it was ignored.
-		await new Promise((resolve) => setTimeout(resolve, 0));
-	});
-	expect(period.value).toBe("year");
-});
-
-it("prefills currency when an offer arrives after an initially empty saved-offers result", async () => {
-	mount(<OfferEntry application={{ id: "job-a", company: "Acme", role: "Engineer" }} />);
-	fireEvent.click(screen.getByRole("button", { name: "Add offer" }));
-	const client = clients[0];
-	if (!client) throw new Error("Missing mounted query client");
-	await waitFor(() => expect(client.getQueryState(["savedItems"])?.status).toBe("success"));
-	const currency = screen.getByRole("combobox", { name: "Currency" });
-	// Before any saved offer, the currency of the minimum salary in Preferences.
-	expect(currency.textContent).toContain("EUR");
-	await act(() => {
-		client.setQueryData(
-			["savedItems"],
-			[{ id: "late", createdAt: new Date("2026-11-01"), data: { kind: "offer", currency: "GBP" } }],
-		);
-	});
-	await waitFor(() => expect(currency.textContent).toContain("GBP"));
-	await chooseCurrency("EUR");
-	await act(async () => {
-		client.setQueryData(
-			["savedItems"],
-			[{ id: "later", createdAt: new Date("2026-11-02"), data: { kind: "offer", currency: "USD" } }],
-		);
-		await new Promise((resolve) => setTimeout(resolve, 0));
-	});
-	expect(currency.textContent).toContain("EUR");
 });
 
 it("keeps an unfinished story after navigating away and remounting, until Cancel explicitly discards it", async () => {
@@ -452,12 +360,10 @@ it.each([
 	["facts", () => <FactsPage highlight={undefined} />],
 	["stories", () => <StoriesPage storyId={undefined} edit={false} />],
 	["profile", () => <PreferencesPage />],
-	["savedItems", () => <OffersPage a={undefined} b={undefined} />],
 ] as const)("shows a recoverable error for failed %s, then loads after retry", async (key, page) => {
 	api.fail.add(key);
 	mount(page());
 	await screen.findByRole("alert");
-	expect(screen.queryByText("No offers to compare yet")).toBeNull();
 	api.fail.delete(key);
 	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 	await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
@@ -543,42 +449,6 @@ it("lets an existing office-day requirement return to unspecified", async () => 
 	fireEvent.click(any);
 	fireEvent.blur(screen.getByRole("spinbutton", { name: "Notice period" }));
 	await waitFor(() => expect(api.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ maxOfficeDays: null })));
-});
-
-it("preserves company recipients in copied offer questions", async () => {
-	const terms = {
-		kind: "offer",
-		version: "written",
-		currency: "EUR",
-		period: "year",
-		base: 100000,
-		variable: null,
-		variableConditions: "",
-		equity: "",
-		location: "Berlin",
-		officeDays: 2,
-		leave: "30 days",
-		learning: 1000,
-		other: "Pension",
-		respondBy: null,
-	};
-	api.data.savedItems = [
-		{ id: "a", createdAt: new Date(), application: { company: "Acme", role: "Lead" }, data: terms },
-		{
-			id: "b",
-			createdAt: new Date(),
-			application: { company: "Birch", role: "Lead" },
-			data: { ...terms, variable: 10000, variableConditions: "Targets" },
-		},
-	];
-	const writeText = vi.fn().mockResolvedValue(undefined);
-	Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-	mount(<OffersPage a="a" b="b" />);
-	fireEvent.click(await screen.findByRole("button", { name: "Copy all questions" }));
-	await waitFor(() => expect(writeText).toHaveBeenCalled());
-	const copied = writeText.mock.calls[0]?.[0] as string;
-	expect(copied).toContain("Is there a bonus, and what does it depend on? · Ask Acme");
-	expect(copied).toContain("How is the bonus decided, and how much of it was paid out last year? · Ask Birch");
 });
 
 it("hands the selected story to Practise for the next interview", async () => {
@@ -730,70 +600,6 @@ it("saves salary entered using the interface locale's separators without changin
 	);
 });
 
-it("validates manual amounts and retains the draft after a failed save", async () => {
-	api.data.applications = [
-		{ id: "job-a", company: "Acme", role: "Engineer" },
-		{ id: "job-b", company: "Birch", role: "Engineer" },
-	];
-	api.createOffer.mockRejectedValueOnce(new Error("Offline"));
-	const view = mount(<OfferEntry application={{ id: "job-a", company: "Acme", role: "Engineer" }} />);
-	fireEvent.click(screen.getByRole("button", { name: "Add offer" }));
-	await currencyPrefilled();
-	fireEvent.change(screen.getByLabelText("Base salary"), { target: { value: "95k" } });
-	expect(screen.getByLabelText("Base salary").getAttribute("aria-invalid")).not.toBe("true");
-	fireEvent.blur(screen.getByLabelText("Base salary"));
-	expect(screen.getByLabelText("Base salary").getAttribute("aria-invalid")).toBe("true");
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	expect(api.createOffer).not.toHaveBeenCalled();
-	fireEvent.change(screen.getByLabelText("Base salary"), { target: { value: "95,000" } });
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	await screen.findByText("Couldn't save the offer. Your draft is still here. Try again.");
-	expect((screen.getByLabelText("Base salary") as HTMLInputElement).value).toBe("95,000");
-	api.createOffer.mockResolvedValue(null);
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	await waitFor(() => expect(screen.queryByRole("button", { name: "Save offer" })).toBeNull());
-	const first = api.createOffer.mock.calls.at(-1)?.[0];
-	expect(first).toMatchObject({
-		applicationId: "job-a",
-		currency: "EUR",
-		period: "year",
-		base: 95000,
-		variable: null,
-		learning: null,
-	});
-	view.unmount();
-});
-
-it("blocks invalid optional learning and skipped DST deadlines without losing the draft", async () => {
-	mount(<OfferEntry application={{ id: "job-a", company: "Acme", role: "Engineer" }} />);
-	fireEvent.click(screen.getByRole("button", { name: "Add offer" }));
-	await currencyPrefilled();
-	const learning = screen.getByLabelText("Learning budget");
-	fireEvent.change(learning, { target: { value: "95k" } });
-	expect(learning.getAttribute("aria-invalid")).not.toBe("true");
-	expect(screen.queryByText("Enter a full amount, such as 95000, or leave blank.")).toBeNull();
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	expect(learning.getAttribute("aria-invalid")).toBe("true");
-	expect(api.createOffer).not.toHaveBeenCalled();
-	expect((learning as HTMLInputElement).value).toBe("95k");
-	fireEvent.change(learning, { target: { value: "" } });
-	fireEvent.change(screen.getByLabelText("Respond by"), { target: { value: "2027-03-28" } });
-	fireEvent.change(screen.getByLabelText("Time"), { target: { value: "02:30" } });
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	expect(api.createOffer).not.toHaveBeenCalled();
-	expect(screen.getByText("Choose a valid date and time in Europe/Berlin, or clear the deadline.")).toBeTruthy();
-	expect((screen.getByLabelText("Time") as HTMLInputElement).value).toBe("02:30");
-	fireEvent.change(screen.getByLabelText("Respond by"), { target: { value: "" } });
-	api.createOffer.mockResolvedValue(null);
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	await waitFor(() =>
-		expect(api.createOffer).toHaveBeenCalledWith(
-			expect.objectContaining({ base: null, variable: null, learning: null, respondBy: null }),
-			expect.anything(),
-		),
-	);
-});
-
 it("publishes target roles to search consumers only after a successful preference save", async () => {
 	const write: { resolve?: (value: ReturnType<typeof profile>) => void } = {};
 	api.saveProfile.mockReturnValueOnce(
@@ -816,226 +622,4 @@ it("publishes target roles to search consumers only after a successful preferenc
 			memoryMode: "off",
 		}),
 	);
-});
-
-it("moves an Applied job to Offer with Undo once its offer is saved, and keeps the terms in view (J2-06)", async () => {
-	const terms = {
-		kind: "offer",
-		version: "written",
-		currency: "EUR",
-		period: "year",
-		base: 182000,
-		variable: null,
-		variableConditions: "",
-		equity: "",
-		location: "",
-		officeDays: null,
-		leave: "",
-		learning: null,
-		other: "",
-		respondBy: null,
-	};
-	api.createOffer.mockResolvedValue({ id: "offer-1", applicationId: "job-a", createdAt: new Date(), data: terms });
-	const done = vi.fn();
-	const view = mount(
-		<OfferEntry
-			application={{ id: "job-a", company: "Fieldnote", role: "VP of Engineering", status: "applied" }}
-			initialOpen
-			onDone={done}
-		/>,
-	);
-	await currencyPrefilled();
-	fireEvent.change(screen.getByLabelText("Base salary"), { target: { value: "182000" } });
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-
-	await waitFor(() =>
-		expect(api.moveWithUndo).toHaveBeenCalledWith(
-			expect.objectContaining({
-				applications: [{ id: "job-a" }],
-				lane: expect.objectContaining({ category: "offer" }),
-				description: `Offer saved. ${isolate("Fieldnote")} moved to Offer.`,
-			}),
-		),
-	);
-	expect(done).toHaveBeenCalled();
-	const summary = await screen.findByRole("status");
-	expect(summary.textContent).toContain("Written offer");
-	expect(summary.textContent).toContain("€182,000 a year");
-	expect(screen.getByRole("button", { name: "Add a newer offer" })).toBeTruthy();
-	const client = clients.at(-1);
-	if (!client) throw new Error("Missing mounted query client");
-	view.rerender(
-		<QueryClientProvider client={client}>
-			<I18nProvider i18n={i18n}>
-				<OfferEntry application={{ id: "job-b", company: "Other Co", role: "Engineer", status: "offer" }} />
-			</I18nProvider>
-		</QueryClientProvider>,
-	);
-	expect(screen.queryByRole("status")).toBeNull();
-	expect(screen.getByRole("button", { name: "Add offer" })).toBeDefined();
-});
-
-it("leaves an application already at Offer where it is", async () => {
-	api.createOffer.mockResolvedValue(null);
-	mount(<OfferEntry application={{ id: "job-a", company: "Acme", role: "Engineer", status: "offer" }} initialOpen />);
-	await currencyPrefilled();
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	await waitFor(() => expect(api.createOffer).toHaveBeenCalled());
-	expect(api.moveWithUndo).not.toHaveBeenCalled();
-});
-
-it("leads to adding an application when there is none, and opens Add offer in a sheet over the empty state", async () => {
-	api.data.applications = [];
-	const view = mount(<OffersPage a={undefined} b={undefined} />);
-	await screen.findByText("No offers to compare yet");
-	expect(await screen.findByText("Add an application first")).toBeDefined();
-	expect(screen.queryByRole("button", { name: "Add offer" })).toBeNull();
-	view.unmount();
-
-	api.data.applications = [{ id: "job-a", company: "Acme", role: "Engineer" }];
-	mount(<OffersPage a={undefined} b={undefined} />);
-	fireEvent.click(await screen.findByRole("button", { name: "Add offer" }));
-	const sheet = await screen.findByRole("dialog", { name: "Add offer" });
-	expect(within(sheet).getByRole("button", { name: "Save offer" })).toBeDefined();
-});
-
-it("starts in the last offer's currency, keeps the rarer terms under More terms and the timezone with the time", async () => {
-	api.data.savedItems = [
-		{ id: "old", createdAt: new Date("2026-09-01"), data: { kind: "offer", currency: "USD" } },
-		{ id: "new", createdAt: new Date("2026-10-01"), data: { kind: "offer", currency: "GBP" } },
-	];
-	api.createOffer.mockResolvedValue(null);
-	mount(<OfferEntry application={{ id: "job-a", company: "Acme", role: "Engineer" }} />);
-	fireEvent.click(screen.getByRole("button", { name: "Add offer" }));
-
-	const currency = screen.getByRole("combobox", { name: "Currency" });
-	await waitFor(() => expect(currency.textContent).toContain("GBP"));
-	await act(async () => {
-		clients
-			.at(-1)
-			?.setQueryData(
-				["savedItems"],
-				[{ id: "later", createdAt: new Date("2026-11-01"), data: { kind: "offer", currency: "EUR" } }],
-			);
-		await new Promise((resolve) => setTimeout(resolve, 0));
-	});
-	expect(currency.textContent).toContain("GBP");
-	expect(currency.getAttribute("placeholder")).toBeNull();
-	expect(currency.getAttribute("aria-describedby")).toBeTruthy();
-	expect(screen.getByRole("button", { name: "More terms" }).getAttribute("aria-expanded")).toBe("false");
-	expect(screen.queryByText("Times are shown in Europe/Berlin.")).toBeNull();
-	fireEvent.change(screen.getByLabelText("Respond by"), { target: { value: "2026-11-02" } });
-	expect(screen.getByText("Times are shown in Europe/Berlin.")).toBeDefined();
-
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	await waitFor(() => expect(api.createOffer).toHaveBeenCalled());
-	expect(api.createOffer.mock.calls.at(-1)?.[0]).toMatchObject({
-		currency: "GBP",
-		respondBy: "2026-11-02T16:00:00.000Z",
-	});
-
-	fireEvent.click(screen.getByRole("button", { name: "Add offer" }));
-	fireEvent.click(screen.getByRole("combobox", { name: "Currency" }));
-	fireEvent.click(await screen.findByRole("option", { name: /^USD$/ }));
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	await waitFor(() => expect(api.createOffer.mock.calls.at(-1)?.[0]).toMatchObject({ currency: "USD" }));
-});
-
-it("requires an explicit currency when no prior offer or salary preference supplies one", async () => {
-	api.data.savedItems = [];
-	api.data.profile = { minBase: { amount: null, currency: "", period: "year" } };
-	mount(<OfferEntry application={{ id: "job-a", company: "Acme", role: "Engineer" }} />);
-	fireEvent.click(screen.getByRole("button", { name: "Add offer" }));
-	fireEvent.click(screen.getByRole("button", { name: "Save offer" }));
-	expect(screen.getByLabelText("Currency").getAttribute("aria-invalid")).toBe("true");
-	expect(api.createOffer).not.toHaveBeenCalled();
-});
-
-it("waits for application metadata before offering an empty-account action", async () => {
-	let release: (() => void) | undefined;
-	api.read.mockImplementationOnce(() => new Promise<void>((resolve) => (release = resolve)));
-	api.data.applications = [];
-	mount(<OfferEntry />);
-	expect(screen.queryByRole("button", { name: "Add offer" })).toBeNull();
-	expect(screen.queryByText("Add an application first")).toBeNull();
-	await act(async () => release?.());
-	expect(await screen.findByText("Add an application first")).toBeDefined();
-});
-
-it.each(["pending", "error"])("keeps saved offers visible while application metadata is %s", async (mode) => {
-	let release: (() => void) | undefined;
-	api.read.mockImplementation((name) =>
-		name === "applications" && mode === "pending"
-			? new Promise<void>((resolve) => {
-					release = resolve;
-				})
-			: undefined,
-	);
-	if (mode === "error") api.fail.add("applications");
-	api.data.savedItems = [
-		{
-			id: "retained",
-			applicationId: "saved-job",
-			application: { company: "Retained Co", role: "Engineer", status: "offer" },
-			createdAt: new Date("2026-10-08"),
-			data: {
-				kind: "offer",
-				version: "written",
-				currency: "EUR",
-				period: "year",
-				base: 100000,
-				variable: null,
-				variableConditions: "",
-				equity: "",
-				location: "Berlin",
-				officeDays: 2,
-				leave: "30 days",
-				learning: null,
-				other: "",
-				respondBy: null,
-			},
-		},
-	];
-	mount(<OffersPage a="retained" b={undefined} />);
-	await screen.findAllByText("Retained Co");
-	expect(screen.getByRole("heading", { name: /Terms/ })).toBeDefined();
-	expect(screen.queryByText("No offers to compare yet")).toBeNull();
-	if (mode === "error") await screen.findByRole("alert");
-	api.data.applications = [{ id: "new-job", company: "New Terms Co", role: "Engineer", status: "offer" }];
-	api.read.mockImplementation(() => undefined);
-	api.fail.delete("applications");
-	if (mode === "error") fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-	else await act(async () => release?.());
-	await screen.findByText("New Terms Co");
-	expect(screen.getAllByText("Retained Co").length).toBeGreaterThan(0);
-	expect(api.read.mock.calls.filter(([name]) => name === "savedItems")).toHaveLength(1);
-});
-
-it("keeps an open global offer draft mounted when application metadata refresh fails", async () => {
-	api.data.applications = [{ id: "job-a", company: "Acme", role: "Engineer", status: "saved" }];
-	mount(<OffersPage a={undefined} b={undefined} />);
-	fireEvent.click(await screen.findByRole("button", { name: "Add offer" }));
-	fireEvent.change(screen.getByLabelText("Base salary"), { target: { value: "123456" } });
-	api.fail.add("applications");
-	await act(async () => clients.at(-1)?.invalidateQueries({ queryKey: ["applications"] }));
-	await screen.findAllByRole("alert");
-	expect(screen.getByLabelText("Base salary")).toHaveValue("123456");
-	expect(screen.queryByText("No offers to compare yet")).toBeNull();
-	expect(api.createOffer).not.toHaveBeenCalled();
-	api.fail.delete("applications");
-	fireEvent.click(screen.getAllByRole("button", { name: "Try again" })[0] as HTMLElement);
-	await waitFor(() => expect(screen.queryAllByRole("alert")).toHaveLength(0));
-	expect(screen.getByLabelText("Base salary")).toHaveValue("123456");
-});
-
-it("keeps an amount-only job salary annual beside monthly Preferences", async () => {
-	api.data.profile = { ...profile(), minBase: { amount: 8000, currency: "EUR", period: "month" } };
-	mount(
-		<OfferEntry
-			application={{ id: "salary-job", company: "Fictional Salary", role: "Engineer", salary: "$120k–140k" }}
-		/>,
-	);
-	fireEvent.click(screen.getByRole("button", { name: "Add offer" }));
-	await waitFor(() => expect((screen.getByLabelText("Pay period") as HTMLSelectElement).value).toBe("year"));
-	expect((screen.getByLabelText("Base salary") as HTMLInputElement).value).toBe("120000");
 });

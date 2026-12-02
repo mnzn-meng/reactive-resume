@@ -1,30 +1,8 @@
 /*
- * The landing page (features/homepage). It is one scroll-driven story: the scroll engine (scroll.ts) writes each
- * section's progress as --p (0 to 1) and every motion below is derived from it with calc(), so React only re-renders
- * on coarse steps. Imported by index.css, not the route, so a server-prerendered page is styled at first paint.
+ * The landing page (features/homepage). The scroll engine (scroll.ts) writes the hero's progress as --p (0 to 1),
+ * so its motion is derived from it with calc(). Imported by index.css, not the route, so a server-prerendered page is
+ * styled at first paint.
  */
-/*
- * Write's lines and comment reveal by clip and translate instead of max-height (see write.tsx). Registered as lengths
- * so their em values resolve once, at the grid, and the comment's smaller text doesn't change the distances.
- */
-@property --wov {
-	syntax: "<length>";
-	inherits: true;
-	initial-value: 0px;
-}
-
-@property --wnv {
-	syntax: "<length>";
-	inherits: true;
-	initial-value: 0px;
-}
-
-@property --wcv {
-	syntax: "<length>";
-	inherits: true;
-	initial-value: 0px;
-}
-
 /* Short viewports hide the secondary captions of the pinned scenes so nothing overlaps. */
 @custom-variant short (@media (height < 720px));
 
@@ -159,8 +137,6 @@
 	--graphite: oklch(0.38 0.01 95 / 0.3);
 	/* Horizontal motion that points somewhere (slides, flights) is multiplied by this so it mirrors in RTL. */
 	--dir: 1;
-	/* Default ink before the scroll engine updates the individual consumers. */
-	--nt: 0;
 }
 
 .dark .landing {
@@ -176,8 +152,6 @@
 
 .landing [data-scene] {
 	--p: 0;
-	/* Pinned scenes replace this with their exit progress once the engine measures them. */
-	--out: 0;
 }
 
 /*
@@ -222,15 +196,6 @@
 	}
 }
 
-/*
- * The template wall fades into the page above and below its middle, clearing the bands where Design's closing headline
- * sits. Once the wall reaches its resting size those bands are empty anyway, so this only softens the oversized frames
- * on the way in and stops the words from sitting on thumbnails at low contrast.
- */
-@utility design-wall {
-	mask-image: linear-gradient(to bottom, transparent 18.5%, #000 20%, #000 81%, transparent 88%);
-}
-
 /* One of the hero's career fragments: it drifts from (--x, --y) to (--tx, --ty) as the page assembles (--e). */
 @utility hero-fragment {
 	position: absolute;
@@ -270,80 +235,12 @@
 	}
 }
 
-/*
- * A character of typed text: it appears once --typed passes its position --f in the string. The glyph is generated
- * content, so the page's text (what crawlers and copy-paste read) holds the sentence once, not once per layer.
- */
-@utility typed {
-	opacity: clamp(0, calc((var(--typed) - var(--f)) * var(--typed-rate, 90)), 1);
-
-	&::before {
-		content: attr(data-char);
-	}
-}
-
-/* A typed character that carries the caret while it's the last one typed (--typed-step is one character's share). */
-@utility typed-caret {
-	position: relative;
-
-	&::after {
-		content: "";
-		position: absolute;
-		inset-inline-end: -0.07em;
-		top: 0.16em;
-		bottom: 0.1em;
-		width: 0.07em;
-		background: var(--caret, currentColor);
-		opacity: calc(
-			clamp(0, (var(--typed) - var(--f)) * var(--typed-rate, 90), 1) *
-				(1 - clamp(0, (var(--typed) - var(--f) - var(--typed-step)) * var(--typed-rate, 90), 1))
-		);
-	}
-}
-
-/*
- * A character of Write's suggested line: highlighted and underlined until the suggestion is accepted (--cl). The
- * underline is painted as a background line, because a text underline skips the spaces typed between words.
- */
-@utility typed-suggestion {
-	--underline: color-mix(in oklch, oklch(0.5 0.1 150) calc((1 - var(--cl)) * 100%), transparent);
-	background-color: color-mix(in oklch, oklch(0.93 0.05 150) calc((1 - var(--cl)) * 100%), transparent);
-	background-image: linear-gradient(var(--underline), var(--underline));
-	background-size: 100% 2px;
-	background-position: 0 100%;
-	background-repeat: no-repeat;
-}
-
-/* A keyword on the demo resume that lights up when the Tailor scene matches it (--k from 0 to 1). */
+/* A phrase on the demo resume, highlighted as its match is made (--k from 0 to 1). */
 @utility sheet-keyword {
 	margin-inline: -0.3cqw;
 	border-radius: 0.4cqw;
 	padding-inline: 0.3cqw;
 	background: color-mix(in oklch, oklch(0.88 0.1 150) calc(var(--k, 0) * 100%), transparent);
-}
-
-/* A keyword in the job posting, highlighted in step with its match on the resume. */
-@utility posting-keyword {
-	border-radius: 3px;
-	padding-inline: 2px;
-	color: inherit;
-	background: color-mix(in oklch, var(--accent-soft) calc(var(--k, 0) * 100%), transparent);
-	box-shadow: 0 0 0 1px color-mix(in oklch, var(--accent) calc(var(--k, 0) * 60%), transparent);
-}
-
-/* The Check lens: the parsed text layer, revealed through a circle at (--lx, --ly). */
-@utility check-lens {
-	background-color: oklch(0.2 0.03 160);
-	background-image:
-		repeating-linear-gradient(0deg, oklch(0.6 0.1 150 / 0.1) 0 1px, transparent 1px 4cqw),
-		repeating-linear-gradient(90deg, oklch(0.6 0.1 150 / 0.1) 0 1px, transparent 1px 4cqw);
-	/* A touch wider than the glass (which is slightly oval): the brass rim drawn over it hides the overflow. */
-	clip-path: circle(12.2cqw at var(--lx, 50%) var(--ly, 16%));
-}
-
-/* Ink that turns light as Share's night falls (--nt) and back as it lifts, whatever the theme. */
-@utility night-ink {
-	color: color-mix(in oklch, oklch(0.95 0.01 95) calc(var(--nt, 0) * 100%), var(--ink));
 }
 
 /* The header's tapered backdrop: solid under the bar, fading out below it. */
@@ -394,45 +291,6 @@
 		);
 	transform-origin: 0 0;
 	transform: skewX(-16deg) rotate(-8deg);
-}
-
-/* Paper is white in both themes, so controls drawn on it take the light theme's ink, lines and accent. */
-@utility on-paper {
-	--bg: oklch(0.975 0.005 95);
-	--surface: oklch(0.995 0.002 95);
-	--raised: oklch(1 0 0);
-	--sunken: oklch(0.952 0.006 95);
-	--line: oklch(0.9 0.006 95);
-	--line-2: oklch(0.82 0.008 95);
-	--ink: oklch(0.22 0.01 95);
-	--ink-2: oklch(0.42 0.01 95);
-	--ink-3: oklch(0.53 0.01 95);
-	--accent: oklch(0.5 0.1 150);
-	--on-accent: oklch(0.99 0.01 150);
-	--accent-soft: oklch(0.94 0.035 150);
-	--accent-text: oklch(0.42 0.1 150);
-	--warn-soft: oklch(0.95 0.045 85);
-	--warn-text: oklch(0.48 0.1 70);
-	--hover: oklch(0.22 0.01 95 / 0.05);
-	--shadow-2: 0 1px 2px oklch(0.2 0.01 95 / 0.06), 0 10px 28px -8px oklch(0.2 0.01 95 / 0.18);
-	color: oklch(0.28 0.01 95);
-}
-
-/* 07 Remember: a sentence of a redrafted answer settling in, one after another (--i). */
-@utility remember-settle {
-	animation: landing-settle 0.5s var(--ease) calc(var(--i, 0) * 90ms) backwards;
-
-	@media (prefers-reduced-motion: reduce) {
-		animation: none;
-	}
-}
-
-@keyframes landing-settle {
-	from {
-		opacity: 0;
-		filter: blur(4px);
-		translate: 0 0.25em;
-	}
 }
 
 /*

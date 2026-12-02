@@ -49,9 +49,7 @@ function boundedItems<T>(items: T[], budget: number) {
 }
 
 export function buildCareerInstructions(
-	input: Pick<CareerToolsInput, "context" | "shareApplication" | "shareMemory" | "tab" | "items"> & {
-		offers?: Array<{ application: { company: string; role: string } | null; data: unknown }>;
-	},
+	input: Pick<CareerToolsInput, "context" | "shareApplication" | "shareMemory" | "tab" | "items">,
 ) {
 	const { context } = input;
 	// The role and company are application data too: name them only when the user shares the application.
@@ -62,23 +60,15 @@ export function buildCareerInstructions(
 	const task = context.application
 		? `Help with this one application${application}. ${input.tab ? `The user is ${TABS[input.tab]}.` : ""}`
 		: "Help with the whole search, across applications. Use list_opportunities to compare them.";
-	// The newest saved offer belongs to this application, as its tab shows it.
-	const saved = (input.items ?? []).filter((item) => item.applicationId === context.application?.id);
-	const offer = saved.find((item) => item.data.kind === "offer");
 	const selected = {
 		...(input.shareApplication
 			? {
 					application: context.application,
 					resume: context.resume,
-					offer: offer?.data.kind === "offer" ? offer.data : null,
 				}
 			: {}),
 		...(input.shareMemory
 			? { preferences: context.profile, facts: context.facts.slice(0, 30), stories: context.stories.slice(0, 8) }
-			: {}),
-		// Saved offers the user chose to compare: terms in their own currency and pay period.
-		...(input.offers?.length
-			? { offers: input.offers.map(({ application, data }) => ({ ...application, terms: data })) }
 			: {}),
 	};
 	// One pass with a function replacer: text inside a value (`{{CONTEXT}}`, `$&`) is never read as a placeholder.

@@ -263,7 +263,7 @@ function CoachSheetBody({
 				<div className="min-h-0 flex-1 overflow-y-auto p-4">
 					<SetUpAiFor
 						needs={<Trans>The coach needs AI.</Trans>}
-						works={<Trans>Today, Knowledge, offers and schedules work without it.</Trans>}
+						works={<Trans>Today, Knowledge and schedules work without it.</Trans>}
 					/>
 				</div>
 			</>

@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { offerTermsSchema, EMPTY_WORKSPACE } from "@zhiye/schema/career";
+import { EMPTY_WORKSPACE } from "@zhiye/schema/career";
 import { useDebouncedSave } from "../hooks";
 import { pendingCommits } from "../pending-commits";
 import { DebriefTab } from "./debrief";
@@ -19,7 +19,6 @@ import { setAccountScope } from "@/libs/auth/account-scope";
 const api = vi.hoisted(() => ({
 	data: {} as Record<string, unknown>,
 	reviewPacket: vi.fn(),
-	updateOffer: vi.fn(),
 	exportPacket: vi.fn(),
 	save: vi.fn(),
 	note: vi.fn(),
@@ -66,8 +65,6 @@ vi.mock("@/libs/orpc/client", () => {
 				workspace: endpoint("workspace"),
 				savedItems: endpoint("savedItems"),
 				profile: endpoint("profile"),
-				createOffer: endpoint("createOffer"),
-				updateOffer: endpoint("updateOffer"),
 				schedules: endpoint("schedules"),
 				facts: endpoint("facts"),
 				saveWorkspace: endpoint("saveWorkspace", api.save),
@@ -80,7 +77,7 @@ vi.mock("@/libs/orpc/client", () => {
 			},
 		},
 		client: {
-			career: { updateOffer: api.updateOffer, generate: api.generate, voice: { speak: api.speak } },
+			career: { generate: api.generate, voice: { speak: api.speak } },
 			applications: { logReply: api.logReply, packet: { review: api.reviewPacket, export: api.exportPacket } },
 		},
 	};
@@ -427,22 +424,6 @@ it("stops question playback and releases its audio when leaving Practise", async
 	view.unmount();
 	expect(pause).toHaveBeenCalledOnce();
 	expect(revoke).toHaveBeenCalledWith("blob:question");
-});
-
-it("keeps Saved offer provenance neutral", async () => {
-	api.data.savedItems = [
-		item("Written offer", {
-			kind: "offer",
-			...offerTermsSchema.parse({ currency: "EUR", period: "year", base: 95000, variable: null }),
-		}),
-	];
-	mount(<SavedTab {...props} />);
-	expect(
-		await screen.findByText("What you saved while working on Harbor. Each opens read-only in the place that made it."),
-	).toBeTruthy();
-	expect(screen.queryByText(/coach wrote/)).toBeNull();
-	expect(screen.queryByText(/used the message/)).toBeNull();
-	expect(screen.getByRole("link", { name: "Open in Offers" })).toBeTruthy();
 });
 
 it("keeps approved practice generation running when its tab unmounts", async () => {

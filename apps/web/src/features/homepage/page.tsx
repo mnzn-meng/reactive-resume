@@ -1,24 +1,15 @@
 import { t } from "@lingui/core/macro";
 import { useRef } from "react";
 import { LandingBackground } from "./background";
-import { Check } from "./check";
-import { Design } from "./design";
 import { LandingFooter } from "./footer";
 import { LandingHeader, ThemeCord } from "./header";
 import { Hero } from "./hero";
-import { Prepare } from "./prepare";
-import { Remember } from "./remember";
 import { useScrollScenes } from "./scroll";
 import { Closing } from "./sections";
-import { Share } from "./share";
-import { Tailor } from "./tailor";
-import { Write } from "./write";
 
 /**
- * The public landing page: one scroll-driven story, "Everything you've done, on one page." A single resume page is
- * assembled, written, restyled, checked, tailored and sent as the visitor scrolls. The reply that comes back turns
- * into interview day in the application's folder, and the story behind it is told once and reused. Then the closing
- * call to action and the footer. The server prerenders it (prerender.tsx), so every word is in the first response.
+ * The public landing page: the hero assembles a resume page, then the closing call to action invites the visitor to
+ * make their own. The server prerenders it (prerender.tsx), so every word is in the first response.
  */
 export function Homepage() {
 	const root = useRef<HTMLDivElement>(null);
@@ -37,13 +28,6 @@ export function Homepage() {
 			<ThemeCord />
 			<main id="main">
 				<Hero />
-				<Write />
-				<Design />
-				<Check />
-				<Tailor />
-				<Share />
-				<Prepare />
-				<Remember />
 				<Closing />
 			</main>
 			<LandingFooter />

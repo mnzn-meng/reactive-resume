@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import z from "zod";
-import {
-	careerOfferInputSchema,
-	careerProfileDataSchema,
-	careerProfileUpdateSchema,
-	resumeFactProposalSchema,
-} from "./career";
+import { careerProfileDataSchema, careerProfileUpdateSchema, resumeFactProposalSchema } from "./career";
 
 describe("career profile updates", () => {
 	it("never supplies defaults for fields another control owns", () => {
@@ -23,21 +18,6 @@ describe("career profile updates", () => {
 			targetRoles: ["x".repeat(200)],
 		});
 		expect(careerProfileUpdateSchema.safeParse({ targetRoles: ["x".repeat(201)] }).success).toBe(false);
-	});
-});
-
-describe("manual offer input", () => {
-	const input = { applicationId: "application", currency: "EUR", period: "year", base: 95000, variable: null };
-	it("keeps unknown amounts distinct from zero and preserves explicit terms", () => {
-		expect(careerOfferInputSchema.parse({ ...input, base: null, variable: 0, period: "hour" })).toMatchObject({
-			base: null,
-			variable: 0,
-			learning: null,
-			period: "hour",
-		});
-	});
-	it.each([{ currency: "eur" }, { base: -1 }, { respondBy: "tomorrow" }])("rejects invalid terms %j", (patch) => {
-		expect(careerOfferInputSchema.safeParse({ ...input, ...patch }).success).toBe(false);
 	});
 });
 

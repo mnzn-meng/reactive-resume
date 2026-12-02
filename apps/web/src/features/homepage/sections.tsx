@@ -1,10 +1,9 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
-import { Trans } from "@lingui/react/macro";
 import { Icon } from "@zhiye/ui/components/icon";
 import { getLanguageName } from "@zhiye/utils/locale";
 import { cn } from "@zhiye/utils/style";
-import { CtaLink, SignInLink, labelClass } from "./ui";
+import { CtaLink, SignInLink } from "./ui";
 import { LocaleCombobox } from "@/features/locale/combobox";
 
 type LanguageDoorwayProps = { className?: string; nameClassName?: string };
@@ -38,10 +37,7 @@ export function LanguageDoorway({ className, nameClassName }: LanguageDoorwayPro
 	);
 }
 
-/**
- * 12 Closing call to action. The story hands over: Chen's Yunqi Cloud card rests at Interview on the board Tailor
- * started, and an empty card waits under Saved for the reader's own.
- */
+/** Closing call to action: Chen's Yunqi Cloud card sits at Interview, and an empty card waits for the reader. */
 export function Closing() {
 	const stages = [
 		{ label: t`Saved`, dot: "bg-stage-saved" },
@@ -77,18 +73,12 @@ export function Closing() {
 					</span>
 				</div>
 			</div>
-			<span className={cn(labelClass, "text-ink-3")}>{t`Your turn`}</span>
 			<h2
 				id="closing-title"
-				className="font-anybody text-[clamp(48px,6vw,108px)] leading-none font-light tracking-[-.03em] text-balance text-ink"
+				className="font-anybody text-[clamp(20px,1.85vw,30px)] leading-[1.15] font-light tracking-[-.03em] text-ink lg:whitespace-nowrap"
 			>
-				<Trans>
-					Put it all on <em className="font-display font-normal text-accent-text italic">one page.</em>
-				</Trans>
-			</h2>
-			<p className="max-w-[28em] font-display text-[clamp(17px,1.4vw,21px)] leading-normal text-pretty text-ink-2">
 				{t`Start from scratch or import what you have. It takes a few minutes, and you can come back to it anytime.`}
-			</p>
+			</h2>
 			<CtaLink size="closing" />
 			<SignInLink />
 		</section>

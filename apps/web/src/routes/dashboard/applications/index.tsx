@@ -38,8 +38,6 @@ import {
 	applicationsFullListQueryOptions,
 	applicationsListQueryOptions,
 	hydrateApplicationDetail,
-	offerHintFor,
-	useOfferHints,
 } from "@/features/applications/queries";
 import { applicationLanesQueryOptions, useApplicationLanes } from "@/features/applications/use-application-lanes";
 import { useCareerTime, useNow } from "@/features/career/shared";
@@ -237,10 +235,7 @@ function RouteComponent() {
 	const text = useDeferredValue(query).trim().toLowerCase();
 	const now = useNow();
 	const { timeZone } = useCareerTime();
-	const offers = useOfferHints();
-	const owed = (application: ApplicationSummary) =>
-		(offers === undefined && application.status === "offer") ||
-		stepNeedsYou(getNextStep(application, now, timeZone, offerHintFor(offers, application.id)), now);
+	const owed = (application: ApplicationSummary) => stepNeedsYou(getNextStep(application, now, timeZone), now);
 	const matching = (applications ?? []).filter(
 		(application) =>
 			matches(application, text) && (!followUp || needsFollowUp(getNextStep(application, now, timeZone), now)),

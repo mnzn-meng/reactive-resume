@@ -5,7 +5,6 @@ const mocks = vi.hoisted(() => ({
 	select: vi.fn(),
 	predicates: [] as unknown[],
 	exportCareer: vi.fn(),
-	getApplicationProfile: vi.fn(),
 	getPipeline: vi.fn(),
 }));
 vi.mock("@zhiye/db/client", () => ({ db: { select: mocks.select } }));
@@ -24,7 +23,6 @@ vi.mock("@zhiye/auth/config", () => ({ isCustomOAuthProviderEnabled: () => false
 vi.mock("../storage/service", () => ({ getStorageService: vi.fn() }));
 vi.mock("../applications/lanes", () => ({ applicationLaneService: { get: mocks.getPipeline } }));
 vi.mock("../career/service", () => ({ careerService: { exportData: mocks.exportCareer } }));
-vi.mock("../application-profile/service", () => ({ applicationProfileService: { get: mocks.getApplicationProfile } }));
 vi.mock("../feedback/service", () => ({
 	feedbackService: { exportData: vi.fn().mockResolvedValue({ links: [], comments: [], events: [] }) },
 }));
@@ -35,11 +33,6 @@ describe("account backup", () => {
 		vi.clearAllMocks();
 		mocks.predicates.length = 0;
 		mocks.getPipeline.mockResolvedValue({ revision: 0, lanes: [] });
-		mocks.getApplicationProfile.mockResolvedValue({
-			data: { email: "private@example.test" },
-			reviewedAt: "2030-01-01T00:00:00.000Z",
-			revision: "profile-revision",
-		});
 	});
 
 	it("includes owned resumes, applications and career data", async () => {
@@ -98,11 +91,6 @@ describe("account backup", () => {
 		expect(exported.career).toEqual({ ...career, aiRequests, writingReviews });
 		expect(mocks.predicates).toContainEqual({ column: "aiRequest.userId", value: "owner" });
 		expect(mocks.predicates).toContainEqual({ column: "resumeWritingReview.userId", value: "owner" });
-		expect(mocks.getApplicationProfile).toHaveBeenCalledExactlyOnceWith("owner");
-		expect(exported.applicationProfile).toMatchObject({
-			data: { email: "private@example.test" },
-			revision: "profile-revision",
-		});
 		expect(exported.applicationPipeline).toEqual({ revision: 0, lanes: [] });
 		expect(exported.documentVersions).toMatchObject({
 			resumes: [{ id: "approved-resume-version", resumeId: "resume" }],

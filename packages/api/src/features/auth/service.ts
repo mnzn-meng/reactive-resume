@@ -7,7 +7,6 @@ import { db } from "@zhiye/db/client";
 import * as schema from "@zhiye/db/schema";
 import { env } from "@zhiye/env/server";
 import { isLocale } from "@zhiye/utils/locale";
-import { applicationProfileService } from "../application-profile/service";
 import { applicationLaneService } from "../applications/lanes";
 import { careerService } from "../career/service";
 import { feedbackService } from "../feedback/service";
@@ -141,7 +140,6 @@ export const authService = {
 					.from(schema.resumeWritingReview)
 					.where(eq(schema.resumeWritingReview.userId, input.userId)),
 			},
-			applicationProfile: await applicationProfileService.get(input.userId),
 			feedback: await feedbackService.exportData(input.userId),
 		};
 		return {

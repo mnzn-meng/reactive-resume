@@ -176,7 +176,6 @@ describe.skipIf(!databaseUrl)("reviewed target role suggestions", () => {
 			"PRIVATE-APPLICATION-FACT",
 			"preferences",
 			"answers",
-			"applicationProfile",
 		])
 			expect(sent).not.toContain(forbidden);
 		expect(await getDb().select().from(tables.careerProfile)).toEqual([]);

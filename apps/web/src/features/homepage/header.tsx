@@ -1,33 +1,20 @@
 import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@zhiye/utils/style";
-import { goToScene, SCENE, useLanding } from "./scroll";
+import { useLanding } from "./scroll";
 import { LanguageDoorway } from "./sections";
 import { CtaLink, SignInLink } from "./ui";
 import { useTheme } from "@/features/theme/provider";
-
-const getStoryScenes = () => [
-	{ scene: SCENE.write, label: t`Write` },
-	{ scene: SCENE.design, label: t`Design` },
-	{ scene: SCENE.check, label: t`Check` },
-	{ scene: SCENE.tailor, label: t`Tailor` },
-	{ scene: SCENE.share, label: t`Export` },
-	{ scene: SCENE.prepare, label: t`Prepare` },
-	{ scene: SCENE.remember, label: t`Remember` },
-];
 
 type LandingHeaderProps = { story?: boolean };
 
 export function LandingHeader({ story = true }: LandingHeaderProps) {
 	const scrolled = useLanding((state) => state.scrolled);
-	const night = useLanding((state) => story && state.night);
-	const activeScene = useLanding((state) => state.activeScene);
 
 	return (
 		<header
 			className={cn(
-				// The ink fades to light with Share's sky (--nt), so it never jumps against a half-dark background.
-				"night-ink fixed inset-x-0 top-0 z-70 flex h-16 items-center gap-2 ps-(--gutter) pe-[calc(var(--gutter)+30px)] whitespace-nowrap sm:gap-7",
+				"fixed inset-x-0 top-0 z-70 flex h-16 items-center gap-2 ps-(--gutter) pe-[calc(var(--gutter)+30px)] whitespace-nowrap sm:gap-7",
 				!story && "blur-ok:backdrop-blur-lg border-b border-line bg-bg/95",
 			)}
 		>
@@ -35,63 +22,15 @@ export function LandingHeader({ story = true }: LandingHeaderProps) {
 				aria-hidden="true"
 				className={cn(
 					"header-taper pointer-events-none absolute inset-x-0 top-0 -z-1 h-28 transition-opacity duration-[.4s]",
-					story && scrolled ? "opacity-[calc(1-var(--nt,0))]" : "opacity-0",
+					scrolled ? "opacity-100" : "opacity-0",
 				)}
 			/>
-
 			<a href={story ? "#top" : "/"} className="flex items-center gap-2.5 rounded-md">
-				<img
-					src="/icon/light.svg"
-					alt=""
-					width={30}
-					height={30}
-					className={cn("size-[30px] dark:hidden", night && "hidden")}
-				/>
-				<img
-					src="/icon/dark.svg"
-					alt=""
-					width={30}
-					height={30}
-					className={cn("hidden size-[30px] dark:block", night && "block")}
-				/>
+				<img src="/icon/light.svg" alt="" width={30} height={30} className="size-[30px] dark:hidden" />
+				<img src="/icon/dark.svg" alt="" width={30} height={30} className="hidden size-[30px] dark:block" />
 				{/* The wordmark stays in the DOM for screen readers and crawlers; the logomark is what shows. */}
 				<span className="sr-only">职页</span>
 			</a>
-
-			{story && (
-				<nav aria-label={t`Story`} className="mx-auto hidden items-center gap-0.5 min-[1240px]:flex">
-					{getStoryScenes().map(({ scene, label }) => {
-						const active = activeScene === scene;
-						return (
-							<button
-								key={scene}
-								type="button"
-								aria-current={active ? "step" : undefined}
-								onClick={() => goToScene(scene, 0.04)}
-								className={cn(
-									"font-martian relative flex h-[34px] items-center gap-[7px] rounded-md px-[11px] text-xs leading-none font-medium font-stretch-[87.5%] transition-opacity duration-300",
-									!active && "opacity-65 hover:opacity-100",
-								)}
-							>
-								<span
-									aria-hidden="true"
-									className={cn("size-1.5 rounded-full transition-colors duration-300", active && "bg-accent")}
-								/>
-								{label}
-								{/* How much of the current scene is left: a line that fills with its scroll progress (--sp). */}
-								{active && (
-									<span
-										aria-hidden="true"
-										className="absolute inset-x-[11px] bottom-[3px] h-0.5 origin-left rounded-full bg-accent rtl:origin-right"
-										style={{ transform: "scaleX(var(--sp, 0))" }}
-									/>
-								)}
-							</button>
-						);
-					})}
-				</nav>
-			)}
-
 			<div className="ms-auto flex items-center gap-2">
 				<LanguageDoorway
 					className="font-martian h-[34px] gap-[7px] rounded-md px-[11px] text-xs leading-none font-medium font-stretch-[87.5%] opacity-65 transition-opacity duration-300 hover:opacity-100"
@@ -120,7 +59,6 @@ export function ThemeCord() {
 		setPulling(true);
 		setPulledOnce(true);
 		window.clearTimeout(timeout.current);
-		// The theme changes as the cord reaches the bottom of its pull.
 		timeout.current = window.setTimeout(() => {
 			setPulling(false);
 			toggleTheme();
@@ -136,7 +74,7 @@ export function ThemeCord() {
 			aria-label={label}
 			title={label}
 			className={cn(
-				"night-ink touch-target fixed end-[clamp(8px,1.2vw,18px)] top-0 z-72 flex w-[30px] origin-top flex-col items-center [transition:height_.45s_cubic-bezier(.3,1.7,.5,1)]",
+				"touch-target fixed end-[clamp(8px,1.2vw,18px)] top-0 z-72 flex w-[30px] origin-top flex-col items-center [transition:height_.45s_cubic-bezier(.3,1.7,.5,1)]",
 				pulling ? "h-[124px]" : "h-[92px] hover:h-[112px]",
 				!pulledOnce && "motion-safe:animate-swing",
 			)}

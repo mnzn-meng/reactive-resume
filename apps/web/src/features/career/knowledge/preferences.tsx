@@ -1,6 +1,6 @@
 import type { CareerProfileData } from "@zhiye/schema/career";
 import type { KeyboardEvent, ReactNode } from "react";
-import { plural, t } from "@lingui/core/macro";
+import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -144,29 +144,6 @@ function PreferencesForm({ initial }: PreferencesFormProps) {
 	const dirty = !failed && (status.saving || JSON.stringify(draft) !== JSON.stringify(saved));
 	const justNow = status.at !== null && now.getTime() - status.at < 60_000;
 
-	const money =
-		draft.minBase.amount === null
-			? null
-			: new Intl.NumberFormat(i18n.locale, {
-					style: "currency",
-					currency: draft.minBase.currency || "USD",
-					maximumFractionDigits: 0,
-				}).format(draft.minBase.amount);
-	const days = draft.maxOfficeDays;
-	const checks = [
-		money && t`${money} minimum`,
-		days === null
-			? null
-			: days === 0
-				? t`remote only`
-				: plural(days, { one: "at most # office day a week", other: "at most # office days a week" }),
-		draft.locations.length > 0 &&
-			new Intl.ListFormat(i18n.locale, { type: "disjunction" }).format(
-				draft.locations.map((place) => (place.toLowerCase() === "remote" ? t`remote` : place)),
-			),
-	].filter((item): item is string => Boolean(item));
-	const checked = new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(checks);
-
 	const saveStatus = (
 		<span role="status" className="flex h-9 items-center gap-1.5 t-small text-ink-3">
 			<Icon name={failed ? "cloud-slash" : dirty ? "arrows-clockwise" : "cloud-check"} size={18} />
@@ -206,17 +183,6 @@ function PreferencesForm({ initial }: PreferencesFormProps) {
 								to="/dashboard/career"
 								title={<Trans>Role discovery</Trans>}
 								subtitle={<Trans>Searches start from your roles, places and countries.</Trans>}
-							/>
-							<UsedRow
-								to="/dashboard/career/offers"
-								title={<Trans>Offers</Trans>}
-								subtitle={
-									checks.length > 0 ? (
-										<Trans>Checked for {checked}.</Trans>
-									) : (
-										<Trans>Checked once you set a requirement.</Trans>
-									)
-								}
 							/>
 							<UsedRow
 								to="/dashboard/career/coach/{-$conversationId}"
@@ -268,10 +234,7 @@ function PreferencesForm({ initial }: PreferencesFormProps) {
 						</div>
 					</div>
 
-					<SectionHeading
-						className="pt-7"
-						note={<Trans>Numbers, so roles and offers can be checked without guessing</Trans>}
-					>
+					<SectionHeading className="pt-7" note={<Trans>Numbers, so roles can be checked without guessing</Trans>}>
 						<Trans>Requirements</Trans>
 					</SectionHeading>
 					<div className="grid items-start gap-4 sm:grid-cols-[232px_minmax(0,1fr)_112px]">
@@ -347,7 +310,7 @@ function PreferencesForm({ initial }: PreferencesFormProps) {
 }
 
 type UsedRowProps = {
-	to: "/dashboard/career" | "/dashboard/career/offers" | "/dashboard/career/coach/{-$conversationId}";
+	to: "/dashboard/career" | "/dashboard/career/coach/{-$conversationId}";
 	title: ReactNode;
 	subtitle: ReactNode;
 };

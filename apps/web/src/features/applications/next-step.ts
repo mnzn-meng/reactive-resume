@@ -1,6 +1,6 @@
 import type { ApplicationSummary } from "./types";
 import type { ApplicationStageSource, NextStep } from "@zhiye/schema/applications/next-step";
-export type { NextStep, OfferHint } from "@zhiye/schema/applications/next-step";
+export type { NextStep } from "@zhiye/schema/applications/next-step";
 import type { InterviewKind } from "@zhiye/schema/applications/data";
 import type { IconName } from "@zhiye/ui/components/icon";
 import { plural, t } from "@lingui/core/macro";
@@ -62,21 +62,12 @@ export function describeNextStep(
 			};
 		}
 		case "offer":
-			return step.respondBy
-				? {
-						icon: step.overdue ? "clock" : "calendar-dot",
-						title: t`Reply to the offer`,
-						sub: t`By ${formatWhen(step.respondBy, locale, timeZone, true)}`,
-						tone: step.overdue ? "warn" : "normal",
-					}
-				: step.terms
-					? { icon: "scales", title: t`Decide on the offer`, sub: t`Compare it with your other offers`, tone: "normal" }
-					: {
-							icon: "scales",
-							title: t`Add the offer's terms`,
-							sub: t`Pay, deadline and conditions, so you can compare and decide`,
-							tone: "normal",
-						};
+			return {
+				icon: "scales",
+				title: t`Decide on the offer`,
+				sub: t`The employer is waiting for your answer`,
+				tone: "normal",
+			};
 		case "follow-up":
 			return {
 				icon: step.overdue ? "clock" : "calendar-dot",
@@ -232,16 +223,12 @@ export function describeNextStepLine(
 				muted: false,
 			};
 		case "offer":
-			if (step.respondBy) {
-				const by = day(step.respondBy, true);
-				return {
-					title: t`Reply to the offer`,
-					sub: step.overdue ? t`Overdue · was due ${by}` : t`By ${by}`,
-					needsYou: true,
-					muted: false,
-				};
-			}
-			break;
+			return {
+				title: t`Decide on the offer`,
+				sub: t`The employer is waiting for your answer`,
+				needsYou: true,
+				muted: false,
+			};
 		case "not-applied":
 			return {
 				title: t`Not applied yet`,

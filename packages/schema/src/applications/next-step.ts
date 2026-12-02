@@ -16,30 +16,7 @@ type NextStepSource = ApplicationStageSource & {
 	followUpDateOnly?: boolean | undefined;
 };
 
-/**
- * What an application needs next: an offer decision or deadline at Offer; otherwise the earliest upcoming
- * interview, follow-up date, then what its stage awaits. Closed applications need nothing.
- */
-export type OfferHint = { respondBy: string | null };
-
-/** A newest offer with no deadline deliberately clears the older deadline. */
-export function latestOfferHints(
-	items: readonly {
-		applicationId: string | null;
-		createdAt: Date | string;
-		data: { kind: string; respondBy?: string | null | undefined };
-	}[],
-): ReadonlyMap<string, OfferHint> {
-	const hints = new Map<string, OfferHint & { at: number }>();
-	for (const item of items) {
-		if (item.data.kind !== "offer" || !item.applicationId) continue;
-		const at = new Date(item.createdAt).getTime();
-		const known = hints.get(item.applicationId);
-		if (!known || at > known.at) hints.set(item.applicationId, { respondBy: item.data.respondBy ?? null, at });
-	}
-	return hints;
-}
-
+/** What an application needs next: an interview, a follow-up, or what its stage awaits. */
 export type NextStep =
 	| { kind: "interview"; interview: InterviewTimelineEntry; at: Date }
 	| { kind: "follow-up"; at: Date; note: string; overdue: boolean }
@@ -51,7 +28,7 @@ export type NextStep =
 	/** Interview stage with no interview recorded yet. */
 	| { kind: "no-interview"; days: number | null }
 	/** Offer stage: the user decides. */
-	| { kind: "offer"; days: number | null; respondBy: Date | null; overdue: boolean; terms: boolean }
+	| { kind: "offer"; days: number | null }
 	| { kind: "not-applied" }
 	| { kind: "closed" };
 
@@ -73,26 +50,15 @@ const daysInStage = (application: ApplicationStageSource, now: Date) => {
 	return since ? daysBetween(since, now) : null;
 };
 
-export function getNextStep(
-	application: NextStepSource,
-	now = new Date(),
-	timeZone = "UTC",
-	offer?: OfferHint | null,
-): NextStep {
+export function getNextStep(application: NextStepSource, now = new Date(), timeZone = "UTC"): NextStep {
 	if (application.status === "closed") return { kind: "closed" };
 	if (application.status === "offer") {
-		if (!offer?.respondBy && application.followUpAt) {
+		// A recorded follow-up date is the deadline the user set for deciding.
+		if (application.followUpAt) {
 			const at = followUpInstant(application, timeZone) ?? new Date(application.followUpAt);
 			return { kind: "follow-up", at, note: application.followUpNote ?? "", overdue: at.getTime() < now.getTime() };
 		}
-		const respondBy = offer?.respondBy ? new Date(offer.respondBy) : null;
-		return {
-			kind: "offer",
-			days: daysInStage(application, now),
-			respondBy,
-			overdue: respondBy !== null && respondBy.getTime() < now.getTime(),
-			terms: offer !== null,
-		};
+		return { kind: "offer", days: daysInStage(application, now) };
 	}
 
 	const upcoming = application.activity
@@ -187,11 +153,9 @@ export function nextStepSortKey(
 	application: NextStepSource,
 	now = new Date(),
 	timeZone = "UTC",
-	offer?: OfferHint | null,
 ): [rank: number, time: number] {
-	const step = getNextStep(application, now, timeZone, offer);
+	const step = getNextStep(application, now, timeZone);
 	if (step.kind === "interview" || step.kind === "follow-up") return [0, step.at.getTime()];
-	if (step.kind === "offer" && step.respondBy) return [0, step.respondBy.getTime()];
 	return [1, applicationStageSince(application)?.getTime() ?? Infinity];
 }
 

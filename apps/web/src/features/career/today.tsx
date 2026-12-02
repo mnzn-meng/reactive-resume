@@ -11,7 +11,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouteContext, useRouter } from "@tanstack/react-router";
 import { AnimatePresence } from "motion/react";
 import { useId, useState } from "react";
-import { latestOfferHints } from "@zhiye/schema/applications/next-step";
 import { applicationSentAt } from "@zhiye/schema/applications/outcomes";
 import { upcomingApplicationEvents } from "@zhiye/schema/applications/upcoming";
 import { Button } from "@zhiye/ui/components/button";
@@ -38,7 +37,7 @@ import { StageDot } from "@/components/calm/stage-dot";
 import { interviewCalendarAction } from "@/features/applications/calendar";
 import { AddApplicationDialog } from "@/features/applications/components/add-application-dialog";
 import { interviewStepTitle } from "@/features/applications/next-step";
-import { applicationsListQueryOptions, savedOffersQueryOptions } from "@/features/applications/queries";
+import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { useApplicationActions } from "@/features/applications/use-application-actions";
 import { DocumentStatusBadge } from "@/features/documents/document-status";
 import { DropToImport } from "@/features/documents/documents-page";
@@ -273,14 +272,10 @@ function InterviewHero({ now }: { now: Date }) {
 	const { format, plainTime, locale, timeZone } = useCareerTime();
 	const distance = useDayDistance();
 	const applications = useQuery(applicationsListQueryOptions());
-	const offers = useQuery(savedOffersQueryOptions());
 	const briefings = useQuery(orpc.career.savedItems.queryOptions({ input: { kind: "briefing" } }));
-	const interviews = upcomingApplicationEvents(
-		applications.data ?? [],
-		offers.data ? latestOfferHints(offers.data) : undefined,
-		now,
-		timeZone,
-	).flatMap((event) => (event.kind === "interview" && distance(event.at, now) <= 7 ? [event] : []));
+	const interviews = upcomingApplicationEvents(applications.data ?? [], now, timeZone).flatMap((event) =>
+		event.kind === "interview" && distance(event.at, now) <= 7 ? [event] : [],
+	);
 	const ready = (id: string) => briefings.data?.some((item) => item.interviewId === id) ?? false;
 	// The interview you're ready for leads; otherwise the soonest one.
 	const next = interviews.find((event) => ready(event.interview.id)) ?? interviews[0];
@@ -340,7 +335,7 @@ function InterviewHero({ now }: { now: Date }) {
 
 // ---- Needs you ----
 
-/** What the next step asks of you, in Today's words: "Reply to Parcel & Co." / "Offer · by Friday 13 Nov". */
+/** What the next step asks of you, in Today's words: "Reply to Parcel & Co." / "Decide on offer". */
 function useNeedLine() {
 	const { format } = useCareerTime();
 	return (application: ApplicationSummary, step: NextStep, compact: boolean) => {
@@ -348,13 +343,8 @@ function useNeedLine() {
 		const sentAt = applicationSentAt(application);
 		const sent = sentAt ? format(sentAt, { day: "numeric", month: "short" }) : null;
 		const long = (value: Date) => format(value, { weekday: "long", day: "numeric", month: "short" });
-		if (step.kind === "offer") {
-			const by = step.respondBy ? long(step.respondBy) : null;
-			return {
-				title: t`Reply to ${company}`,
-				subtitle: !by ? t`Offer` : step.overdue ? t`Offer · was due ${by}` : t`Offer · by ${by}`,
-			};
-		}
+		if (step.kind === "offer")
+			return { title: t`Decide on ${company}`, subtitle: t`The employer is waiting for your answer` };
 		if (step.kind === "follow-up" || step.kind === "no-reply") {
 			const overdue = step.kind === "no-reply" || step.overdue;
 			const due = step.kind === "follow-up" ? long(step.at) : "";
@@ -382,11 +372,10 @@ type NeedsYouProps = {
 	onShowRead?: () => void;
 };
 
-/** The steps you owe on your applications: replies to offers and follow-ups. Interviews are in Coming up. */
+/** The steps you owe on your applications: overdue replies and follow-ups. Interviews are in Coming up. */
 function NeedsYou({ now, compact = false, first = false, readCount = 0, onShowRead }: NeedsYouProps) {
 	const { attention: owed } = useApplicationsNeedingAttention(now);
-	// Offers lead: they carry a deadline the other side set. The rest keep Applications' order.
-	const attention = owed.toSorted((a, b) => Number(b.step.kind === "offer") - Number(a.step.kind === "offer"));
+	const attention = owed;
 	const actions = useApplicationActions();
 	const line = useNeedLine();
 	// Phones keep the whole title and its line, one caret: the row opens Messages to draft a note, and Done stays on the application's row in Applications.
@@ -407,7 +396,7 @@ function NeedsYou({ now, compact = false, first = false, readCount = 0, onShowRe
 				) : (
 					<EmptyState
 						title={<Trans>You're up to date</Trans>}
-						description={<Trans>New roles, reminders and finished briefings appear here.</Trans>}
+						description={<Trans>New roles and finished briefings appear here.</Trans>}
 						action={
 							readCount > 0 && (
 								<Button variant="ghost" onClick={onShowRead}>
@@ -422,7 +411,7 @@ function NeedsYou({ now, compact = false, first = false, readCount = 0, onShowRe
 					{attention.map(({ application, step }) => {
 						const { title, subtitle } = line(application, step, compact);
 						const leading = <StageDot status={application.status}>{null}</StageDot>;
-						if (step.kind === "offer" || compact || phone)
+						if (compact || phone)
 							return (
 								<ListRow
 									key={application.id}
@@ -431,14 +420,10 @@ function NeedsYou({ now, compact = false, first = false, readCount = 0, onShowRe
 									subtitle={subtitle}
 									caret
 									render={
-										step.kind === "offer" ? (
-											<Link to="/dashboard/career/offers" />
-										) : (
-											<Link
-												to="/dashboard/applications/$applicationId/{-$tab}"
-												params={{ applicationId: application.id, tab: "messages" }}
-											/>
-										)
+										<Link
+											to="/dashboard/applications/$applicationId/{-$tab}"
+											params={{ applicationId: application.id, tab: "messages" }}
+										/>
 									}
 								/>
 							);
@@ -516,7 +501,7 @@ const COLLAPSE_ROW = "-mx-3 px-3 [&:last-child>*]:border-b-0 [&:not(:last-child)
 
 const resultKind = (kind: Notification["notice"]["type"]): { icon: IconName; source: string; action: string } => {
 	if (kind === "opportunities") return { icon: "globe-simple", source: t`Role discovery`, action: t`Review` };
-	if (kind === "followup") return { icon: "envelope-simple", source: t`Follow-up reminder`, action: t`Review draft` };
+	if (kind === "followup") return { icon: "envelope-simple", source: t`Follow-up`, action: t`Open` };
 	if (kind === "briefing")
 		return { icon: "clipboard-text", source: t`Interview preparation`, action: t`Open briefing` };
 	return { icon: "warning-circle", source: t`Schedules`, action: t`Open` };
@@ -1067,14 +1052,8 @@ function PickUp({ documents }: { documents: DocumentSummary[] }) {
 function ComingUp({ now }: { now: Date }) {
 	const { format, plainTime, timeZone } = useCareerTime();
 	const applications = useQuery(applicationsListQueryOptions());
-	const offers = useQuery(savedOffersQueryOptions());
-	const events = upcomingApplicationEvents(
-		applications.data ?? [],
-		offers.data ? latestOfferHints(offers.data) : undefined,
-		now,
-		timeZone,
-	)
-		// Follow-ups that are due already sit in Needs you; the agenda holds calls, interviews and offer deadlines.
+	const events = upcomingApplicationEvents(applications.data ?? [], now, timeZone)
+		// Follow-ups that are due already sit in Needs you; the agenda holds calls and interviews.
 		.filter((event) => event.kind !== "follow-up")
 		.slice(0, 4);
 
@@ -1094,18 +1073,14 @@ function ComingUp({ now }: { now: Date }) {
 			</SectionHeading>
 			{events.length === 0 ? (
 				<p className="max-w-[36ch] pt-1 text-[13px]/[18px] text-ink-3">
-					<Trans>Interviews, follow-ups and offer deadlines appear here once you save a job.</Trans>
+					<Trans>Interviews appear here once you save a job.</Trans>
 				</p>
 			) : (
 				<List>
 					{events.map((event) => {
 						const clock = plainTime(event.at);
 						const subtitle =
-							event.kind === "interview"
-								? `${interviewStepTitle(event.interview.kind)} · ${clock}`
-								: clock === "23:59"
-									? t`Offer deadline · end of day`
-									: t`Offer deadline · ${clock}`;
+							event.kind === "interview" ? `${interviewStepTitle(event.interview.kind)} · ${clock}` : clock;
 						return (
 							<ListRow
 								key={event.key}
@@ -1119,15 +1094,11 @@ function ComingUp({ now }: { now: Date }) {
 								title={isolate(event.application.company)}
 								subtitle={subtitle}
 								render={
-									event.kind === "offer" ? (
-										<Link to="/dashboard/career/offers" />
-									) : (
-										<Link
-											to="/dashboard/applications/$applicationId/{-$tab}"
-											params={{ applicationId: event.application.id, tab: "prepare" }}
-											search={{ round: event.interview.id }}
-										/>
-									)
+									<Link
+										to="/dashboard/applications/$applicationId/{-$tab}"
+										params={{ applicationId: event.application.id, tab: "prepare" }}
+										search={{ round: event.kind === "interview" ? event.interview.id : undefined }}
+									/>
 								}
 							/>
 						);
@@ -1377,7 +1348,7 @@ function FirstRun() {
 							<Trans>Coming up</Trans>
 						</SectionHeading>
 						<p className="max-w-[36ch] pt-1 text-[13px]/[18px] text-ink-3">
-							<Trans>Interviews, follow-ups and offer deadlines appear here once you save a job.</Trans>
+							<Trans>Interviews appear here once you save a job.</Trans>
 						</p>
 					</section>
 				}
