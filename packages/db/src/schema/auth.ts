@@ -46,12 +46,12 @@ export const user = pg.pgTable(
 );
 
 /**
- * Usernames people stopped using (renamed or deleted accounts). Old public links point at them, so for a while only
- * their previous owner can take one again. A trigger in the migration records them on every rename or deletion.
+ * Usernames people stopped using by renaming. A trigger in the migration records them, and for a while only their
+ * previous owner can take one again. Deleting an account clears its name so it can be reused immediately.
  */
 export const releasedUsername = pg.pgTable("released_username", {
 	username: pg.text("username").primaryKey(),
-	/** The account that released it, or null when that account was deleted. */
+	/** The account that released it on rename. */
 	userId: pg.text("user_id"),
 	releasedAt: pg.timestamp("released_at", { withTimezone: true }).notNull().defaultNow(),
 });

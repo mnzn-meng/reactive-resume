@@ -94,12 +94,13 @@ function appendUsernameSuffix(base: string, suffix: string): string {
 	return `${base.slice(0, maxBaseLength)}${suffix}`;
 }
 
-// Old public links still point at a released username, so for 30 days only its previous owner can take it again.
+// A rename keeps the old name for 30 days so only its previous owner can take it again. Deleted accounts keep no owner.
 const USERNAME_RESERVED_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
- * Whether `userId` may not take this username: someone else released it recently, or the app's addresses use it
- * (`/api`, `/login`), which only an account that already has it keeps.
+ * Whether `userId` may not take this username: another account released it on rename recently, or the app's addresses
+ * use it (`/api`, `/login`), which only an account that already has it keeps. A release with no owner, left by an older
+ * deletion, is free.
  */
 export async function isUsernameReserved(username: string, userId?: string | null): Promise<boolean> {
 	if (isReservedUsername(username)) {
@@ -122,7 +123,7 @@ export async function isUsernameReserved(username: string, userId?: string | nul
 			),
 		)
 		.limit(1);
-	return Boolean(released) && released?.userId !== userId;
+	return Boolean(released?.userId) && released?.userId !== userId;
 }
 
 async function isUsernameTaken(candidate: string): Promise<boolean> {

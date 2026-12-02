@@ -133,6 +133,17 @@ describe("isUsernameReserved", () => {
 		expect(await isUsernameReserved("login", "user-1")).toBe(false);
 	});
 
+	it("frees a username left by a deleted account, but keeps a rename reserved for its previous owner", async () => {
+		dbMock.selectQueue.push([{ userId: null }]);
+		expect(await isUsernameReserved("released.user", "new-user")).toBe(false);
+
+		dbMock.selectQueue.push([{ userId: "old-user" }]);
+		expect(await isUsernameReserved("released.user", "new-user")).toBe(true);
+
+		dbMock.selectQueue.push([{ userId: "old-user" }]);
+		expect(await isUsernameReserved("released.user", "old-user")).toBe(false);
+	});
+
 	it("gives a new account named after a sign-in address a free name instead", async () => {
 		const mapper = createProfileMapper({ providerName: "Google" });
 
