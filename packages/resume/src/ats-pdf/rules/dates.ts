@@ -5,15 +5,24 @@ import { THRESHOLDS } from "./thresholds";
 const parsedRanges = (context: PdfCheckContext): DateToken[] =>
 	context.semantics.dates.filter((token) => token.kind === "range" && token.parsed);
 
+function guard(context: PdfCheckContext) {
+	if (hasNoText(context)) return skip("no-text");
+	return context.semantics.quality.isEnglish || context.semantics.quality.isChinese
+		? null
+		: skip("unsupported-language");
+}
+
 export const dateChecks: readonly PdfCheck[] = [
 	check("NO_DATES_FOUND", (context) => {
-		if (hasNoText(context)) return skip("no-text");
+		const blocked = guard(context);
+		if (blocked) return blocked;
 
 		return failIf(context.semantics.dates.length === 0, "NO_DATES_FOUND");
 	}),
 
 	check("FEW_DATES", (context) => {
-		if (hasNoText(context)) return skip("no-text");
+		const blocked = guard(context);
+		if (blocked) return blocked;
 		if (context.semantics.dates.length === 0) return skip("not-applicable");
 		// A one-page fragment legitimately carries one date; a full resume does not.
 		if (context.doc.wordCount < THRESHOLDS.text.shortDocumentWords) return skip("insufficient-data");
@@ -23,7 +32,8 @@ export const dateChecks: readonly PdfCheck[] = [
 	}),
 
 	check("UNPARSEABLE_DATE_RANGE", (context) => {
-		if (hasNoText(context)) return skip("no-text");
+		const blocked = guard(context);
+		if (blocked) return blocked;
 
 		const [offender] = context.semantics.unparseableRanges;
 		if (!offender) return pass;
@@ -36,6 +46,8 @@ export const dateChecks: readonly PdfCheck[] = [
 	}),
 
 	check("REVERSED_DATE_RANGE", (context) => {
+		const blocked = guard(context);
+		if (blocked) return blocked;
 		if (context.semantics.dates.length === 0) return skip("not-applicable");
 
 		const offender = context.semantics.dates.find((token) => token.reversed);
@@ -45,6 +57,8 @@ export const dateChecks: readonly PdfCheck[] = [
 	}),
 
 	check("FUTURE_DATED_ENTRY", (context) => {
+		const blocked = guard(context);
+		if (blocked) return blocked;
 		if (context.semantics.dates.length === 0) return skip("not-applicable");
 
 		const offender = context.semantics.dates.find((token) => token.future);
@@ -54,6 +68,8 @@ export const dateChecks: readonly PdfCheck[] = [
 	}),
 
 	check("MIXED_DATE_FORMATS", (context) => {
+		const blocked = guard(context);
+		if (blocked) return blocked;
 		const ranges = parsedRanges(context);
 		if (ranges.length < THRESHOLDS.dates.minRanges) return skip("insufficient-data");
 
@@ -68,6 +84,8 @@ export const dateChecks: readonly PdfCheck[] = [
 	}),
 
 	check("NO_CURRENT_ROLE_MARKER", (context) => {
+		const blocked = guard(context);
+		if (blocked) return blocked;
 		const ranges = parsedRanges(context);
 		if (ranges.length === 0) return skip("not-applicable");
 
@@ -75,6 +93,8 @@ export const dateChecks: readonly PdfCheck[] = [
 	}),
 
 	check("AMBIGUOUS_NUMERIC_DATE", (context) => {
+		const blocked = guard(context);
+		if (blocked) return blocked;
 		const [offender] = context.semantics.ambiguousNumericDates;
 		if (!offender) return pass;
 

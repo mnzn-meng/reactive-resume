@@ -3,6 +3,7 @@ import { i18n } from "@lingui/core";
 import { ORPCError } from "@orpc/client";
 import { AGENT_REPLY_ERRORS } from "@zhiye/ai/tools/agent-tool-contracts";
 import { SUBMITTED_DOCUMENT_LOCKED } from "@zhiye/schema/applications/errors";
+import { BRIEFING_TIME_PASSED, SCHEDULE_TIME_REQUIRED } from "@zhiye/schema/career-schedule";
 import {
 	getOrpcErrorMessage,
 	getReadableErrorMessage,
@@ -95,4 +96,23 @@ it("explains submitted-document recovery while keeping unrelated server errors p
 	expect(
 		getOrpcErrorMessage(new ORPCError("BAD_REQUEST", { message: "Internal details" }), { fallback: "Retry" }),
 	).toBe("Retry");
+});
+
+it("translates a passed briefing time instead of showing the server's English", () => {
+	const error = new ORPCError("BAD_REQUEST", {
+		message: "That briefing time has already passed. Choose a later lead, or turn refresh off.",
+		data: { reason: BRIEFING_TIME_PASSED },
+	});
+	expect(getOrpcErrorMessage(error, { fallback: "Retry" })).toBe(
+		"That briefing time has already passed. Choose a later lead, or turn refresh off.",
+	);
+	expect(
+		getOrpcErrorMessage(
+			new ORPCError("BAD_REQUEST", {
+				message: "Choose a new run time when rescheduling completed or canceled work.",
+				data: { reason: SCHEDULE_TIME_REQUIRED },
+			}),
+			{ fallback: "Retry" },
+		),
+	).toBe("Choose a new run time when rescheduling completed or canceled work.");
 });

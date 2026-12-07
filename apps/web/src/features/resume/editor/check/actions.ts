@@ -1,10 +1,12 @@
 import type { CheckIssue } from "./issues";
 import type { ResumeData } from "@zhiye/schema/resume/data";
 import { t } from "@lingui/core/macro";
+import { toast } from "@zhiye/ui/components/toast";
 import { useBreakpoint } from "@zhiye/ui/hooks/use-breakpoint";
 import { useEditorStore } from "../store";
 import { useEditorMode } from "../use-editor-mode";
 import { getScrollBehavior, revealSelectionInPanel } from "../write/reveal";
+import { checkFor } from "./use-check";
 import { useResumeStore } from "@/features/resume/builder/draft";
 import { undoToast } from "@/features/resume/builder/undo-toast";
 
@@ -34,43 +36,59 @@ export function useCheckActions() {
 	const [, setMode] = useEditorMode();
 	const breakpoint = useBreakpoint();
 
+	/** The same issue against the current draft: deferred results can lag behind a structural edit. */
+	const fresh = (issue: CheckIssue) => {
+		const data = useResumeStore.getState().resume?.data;
+		return data ? (checkFor(data).issues.find((entry) => entry.key === issue.key) ?? null) : null;
+	};
+	const changed = () => toast.add({ description: t`This issue changed. Review it again.` });
+
 	const showOnPage = (issue: CheckIssue) => {
-		useEditorStore.setState({ checkIssue: issue.key, pageView: "page" });
+		const current = fresh(issue);
+		if (!current) return changed();
+		useEditorStore.setState({ checkIssue: current.key, pageView: "page" });
 		// The page is behind the drawer on tablets and in its own view on phones.
 		if (breakpoint === "tablet") useEditorStore.setState({ panelHidden: true });
 		if (breakpoint === "mobile") useEditorStore.setState({ mobileView: "page" });
-		scrollToIssue(issue.key, "page");
+		scrollToIssue(current.key, "page");
 	};
 
 	const fix = (issue: CheckIssue) => {
-		if (issue.fix.kind === "apply") {
-			editWithUndo(issue.fix.apply, t`${issue.fix.done}. Issue resolved.`);
+		const current = fresh(issue);
+		if (!current) return changed();
+
+		if (current.fix.kind === "apply") {
+			editWithUndo(current.fix.apply, t`${current.fix.done}. Issue resolved.`);
 			useEditorStore.setState({ checkIssue: null });
 			return;
 		}
 
 		setMode("write");
 		if (breakpoint === "mobile") useEditorStore.setState({ mobileView: "write" });
-		revealSelectionInPanel(issue.fix.target);
+		revealSelectionInPanel(current.fix.target);
 	};
 
 	const ignore = (issue: CheckIssue) => {
+		const current = fresh(issue);
+		if (!current) return changed();
+
 		editWithUndo(
 			(draft) => {
 				const state = checkStateOf(draft);
-				if (!state.ignored.includes(issue.key)) state.ignored.push(issue.key);
+				if (!state.ignored.includes(current.key)) state.ignored.push(current.key);
 			},
-			issue.keepLabel ? t`Kept as it is` : t`Issue ignored`,
+			current.keepLabel ? t`Kept as it is` : t`Issue ignored`,
 		);
 		useEditorStore.setState({ checkIssue: null });
 	};
 
-	const restoreIgnored = () =>
+	const restoreIgnored = (key?: string) =>
 		editWithUndo(
 			(draft) => {
-				checkStateOf(draft).ignored = [];
+				const state = checkStateOf(draft);
+				state.ignored = key ? state.ignored.filter((entry) => entry !== key) : [];
 			},
-			t`Ignored issues are back`,
+			key ? t`Issue restored` : t`Ignored issues are back`,
 		);
 
 	return { showOnPage, fix, ignore, restoreIgnored };

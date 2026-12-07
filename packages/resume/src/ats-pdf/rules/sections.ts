@@ -4,19 +4,23 @@ import { check, failIf, hasNoText, skip } from "./helpers";
 import { THRESHOLDS } from "./thresholds";
 
 /**
- * Heading recognition works off an English alias list, so every check that asks "is there an
- * Experience section?" has to skip on a resume written in another language rather than assert
- * that a German resume has no work history.
+ * Heading recognition works off English and Chinese alias lists, so every check that asks "is
+ * there an Experience section?" has to skip on a resume written in another language rather than
+ * assert that a German resume has no work history.
  */
-function requiresEnglish(context: PdfCheckContext): boolean {
-	return context.semantics.quality.isEnglish;
+function supportsSectionHeadings(context: PdfCheckContext): boolean {
+	return (
+		context.semantics.quality.isEnglish ||
+		context.semantics.quality.isChinese ||
+		context.semantics.headings.some((heading) => heading.sectionType !== null && /\p{Script=Han}/u.test(heading.text))
+	);
 }
 
 const hasSection = (context: PdfCheckContext, type: CustomSectionType) => context.semantics.sectionTypes.includes(type);
 
 function guard(context: PdfCheckContext) {
 	if (hasNoText(context)) return skip("no-text");
-	if (!requiresEnglish(context)) return skip("not-english");
+	if (!supportsSectionHeadings(context)) return skip("unsupported-language");
 	return null;
 }
 

@@ -247,6 +247,8 @@ export type TextQuality = {
 	lexiconHitRatio: number;
 	/** The document reads as English, so lexicon-based signals may be trusted. */
 	isEnglish: boolean;
+	/** The document reads as Chinese, so the Chinese heading aliases apply. */
+	isChinese: boolean;
 	/** Share of alphabetic tokens longer than 24 characters — lost word spacing. */
 	runOnTokenRatio: number;
 	/** Share of text items that carry exactly one character — lost character spacing. */
@@ -319,6 +321,7 @@ export type PdfSkipReason =
 	| "no-text"
 	| "no-operators"
 	| "not-english"
+	| "unsupported-language"
 	| "not-applicable"
 	| "encrypted"
 	| "insufficient-data";
@@ -389,7 +392,9 @@ export type JdMatchReport = {
 
 export type PdfAtsReport = {
 	version: 1;
-	/** 0–100 integer. Blockers cap it; nothing rounds up past a cap. */
+	/** Whether the file's language has checks: English and Chinese do; others skip every check. */
+	languageSupported: boolean;
+	/** 0–100 integer. Blockers cap it; nothing rounds up past a cap. Unsupported languages report 0. */
 	score: number;
 	/** Rule codes whose caps bound the overall score, most severe first. */
 	cappedBy: readonly PdfRuleCode[];

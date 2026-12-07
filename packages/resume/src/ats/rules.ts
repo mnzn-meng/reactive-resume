@@ -8,7 +8,7 @@ import { templateLayouts } from "@zhiye/schema/templates";
 import { stripHtml } from "@zhiye/utils/string";
 import { atsRuleSeverity } from "./catalog";
 import { carriesUnmergedFields } from "./merge";
-import { SECTION_TITLE_ALIASES } from "./section-aliases";
+import { normalizeSectionTitle, sectionTitleAliasesFor } from "./section-aliases";
 import { isRenderedSection } from "./walk";
 
 export type RuleContext = {
@@ -326,8 +326,11 @@ const structureRules: AtsRule = (context) => {
 	return findings;
 };
 
-/** The heading rule knows English headings only, so it applies to English resumes alone. */
-export const checksSectionTitles = (locale: string) => locale.toLowerCase().startsWith("en");
+/** The heading rule knows English and Chinese headings, so it applies to those two languages. */
+export const checksSectionTitles = (locale: string) => {
+	const language = locale.toLowerCase();
+	return language.startsWith("en") || language.startsWith("zh");
+};
 
 const titleRules: AtsRule = (context) => {
 	if (!checksSectionTitles(context.locale)) return [];
@@ -340,8 +343,8 @@ const titleRules: AtsRule = (context) => {
 		const title = section.title.trim();
 		if (!title) continue;
 
-		const aliases = SECTION_TITLE_ALIASES[section.type];
-		if (!aliases || aliases.has(title.toLowerCase())) continue;
+		const aliases = sectionTitleAliasesFor(context.locale, section.type);
+		if (!aliases || aliases.has(normalizeSectionTitle(title))) continue;
 
 		findings.push(finding("NON_STANDARD_SECTION_TITLE", `${section.pointer}/title`, { section: section.id, title }));
 	}

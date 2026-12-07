@@ -147,15 +147,39 @@ export function ChangeSet(props: ChangeSetProps) {
 	// Edits whose wording is open for editing, saving or failed to save: none of them can be accepted from here until
 	// the wording is saved or cancelled, by any path (its button, Accept all or the A key).
 	const [drafting, setDrafting] = useState<ReadonlySet<string>>(new Set());
+	// A decision is sent once: the receipt can arrive after the next click, so the card locks itself first.
+	const [decided, setDecided] = useState<ReadonlySet<string>>(new Set());
+	const markDecided = (chosen: readonly Proposal[]) =>
+		setDecided((current) => new Set([...current, ...chosen.map((proposal) => proposal.id)]));
+	const clearDecided = (id: string) =>
+		setDecided((current) => {
+			if (!current.has(id)) return current;
+			const next = new Set(current);
+			next.delete(id);
+			return next;
+		});
 	const acceptable = (proposal: Proposal, index: number) =>
-		!locked && states[index] === "pending" && !drafting.has(proposal.id);
+		!locked && states[index] === "pending" && !drafting.has(proposal.id) && !decided.has(proposal.id);
 	const accept = (chosen: readonly Proposal[]) => {
 		const allowed = chosen.filter((proposal) => acceptable(proposal, proposals.indexOf(proposal)));
-		if (allowed.length > 0) onAccept(allowed);
+		if (allowed.length === 0) return;
+		markDecided(allowed);
+		onAccept(allowed);
+	};
+	const reject = (chosen: readonly Proposal[]) => {
+		const allowed = chosen.filter((proposal) => {
+			const at = proposals.indexOf(proposal);
+			return states[at] === "pending" && !drafting.has(proposal.id) && !decided.has(proposal.id);
+		});
+		if (allowed.length === 0) return;
+		markDecided(allowed);
+		onReject(allowed);
 	};
 	const pending = proposals.filter((proposal, index) => acceptable(proposal, index));
 	// Reject all clears every undecided edit at once, locked or not; wording being edited stays open.
-	const rejectable = proposals.filter((proposal, index) => states[index] === "pending" && !drafting.has(proposal.id));
+	const rejectable = proposals.filter(
+		(proposal, index) => states[index] === "pending" && !drafting.has(proposal.id) && !decided.has(proposal.id),
+	);
 	// Edits that add a detail are accepted one by one, after the user checks them.
 	const checked = pending.filter((proposal) => !needsConfirmation(proposal));
 	const toConfirm = pending.length - checked.length;
@@ -184,14 +208,14 @@ export function ChangeSet(props: ChangeSetProps) {
 		}
 		if (event.key === "r" || event.key === "R") {
 			event.preventDefault();
-			onReject([proposal]);
+			reject([proposal]);
 		}
 	};
 
 	const bulk = (checked.length > 1 || rejectable.length > 1) && (
 		<div className="flex gap-1">
 			{rejectable.length > 1 && (
-				<Button size="sm" variant="ghost" onClick={() => onReject(rejectable)}>
+				<Button size="sm" variant="ghost" onClick={() => reject(rejectable)}>
 					<Trans>Reject all</Trans>
 				</Button>
 			)}
@@ -240,10 +264,18 @@ export function ChangeSet(props: ChangeSetProps) {
 						index={index}
 						focusable={index === Math.min(focused, proposals.length - 1)}
 						locked={locked}
+						disabled={decided.has(proposal.id)}
 						onFocus={() => setFocused(index)}
 						onAccept={() => accept([proposal])}
-						onReject={() => onReject([proposal])}
-						onRestore={props.onRestore ? () => props.onRestore?.([proposal]) : undefined}
+						onReject={() => reject([proposal])}
+						onRestore={
+							props.onRestore
+								? () => {
+										clearDecided(proposal.id);
+										props.onRestore?.([proposal]);
+									}
+								: undefined
+						}
 						// A structural change is reviewed as a whole: its wording can't be rewritten here.
 						onEdit={onEdit && !proposal.snapshot ? (text) => onEdit(proposal, text) : undefined}
 						onDrafting={(open) =>
@@ -288,6 +320,8 @@ type ProposalItemProps = {
 	index: number;
 	focusable: boolean;
 	locked: boolean;
+	/** A decision was just sent; its receipt hasn't arrived yet. */
+	disabled: boolean;
 	onFocus: () => void;
 	onAccept: () => void;
 	onReject: () => void;
@@ -301,7 +335,7 @@ type ProposalItemProps = {
 };
 
 function ProposalItem(props: ProposalItemProps) {
-	const { proposal, number, state, index, focusable, locked } = props;
+	const { proposal, number, state, index, focusable, locked, disabled } = props;
 	const addition = additionParts(proposal);
 	// Wording edits show word by word; structural changes and additions keep their whole-text view.
 	const diff = useMemo(() => {
@@ -480,7 +514,13 @@ function ProposalItem(props: ProposalItemProps) {
 						<Trans>Edited by you</Trans>
 					</span>
 				)}
-				{proposal.why && <span className="text-xs text-ink-3">{proposal.why}</span>}
+				{proposal.locale ? (
+					<span className="text-xs text-ink-3">
+						<Trans>Translate every visible field; names and numbers stay unchanged.</Trans>
+					</span>
+				) : (
+					proposal.why && <span className="text-xs text-ink-3">{proposal.why}</span>
+				)}
 				{proposal.addsClaims && state === "pending" && (
 					<span className="flex w-fit items-center gap-1 rounded-md bg-warn-soft px-1.5 py-0.5 text-xs font-medium text-warn-text">
 						<Icon name="warning-circle" size={14} />
@@ -527,7 +567,7 @@ function ProposalItem(props: ProposalItemProps) {
 				</div>
 			) : state === "pending" ? (
 				<div className="flex gap-1">
-					<Button size="sm" variant="soft" disabled={locked} onClick={props.onAccept}>
+					<Button size="sm" variant="soft" disabled={locked || disabled} onClick={props.onAccept}>
 						<Trans>Accept</Trans>
 					</Button>
 					{props.onEdit && (
@@ -535,7 +575,7 @@ function ProposalItem(props: ProposalItemProps) {
 							<Trans>Edit</Trans>
 						</Button>
 					)}
-					<Button size="sm" variant="ghost" onClick={props.onReject}>
+					<Button size="sm" variant="ghost" disabled={disabled} onClick={props.onReject}>
 						<Trans>Reject</Trans>
 					</Button>
 				</div>

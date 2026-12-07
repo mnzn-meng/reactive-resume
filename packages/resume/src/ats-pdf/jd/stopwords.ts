@@ -19,6 +19,14 @@ const FUNCTION_WORDS =
 	"toward towards two under until up upon us use used using very via was way we well went were what when where " +
 	"whether which while who whom whose why will with within without would yet you your yours yourself";
 
+const CHINESE_FUNCTION_WORDS =
+	"的 了 和 与 及 或 在 是 有 为 对 从 到 将 会 能 可 要 请 我们 你们 他们 以及 并 而 但 如果 因为 所以 " +
+	"这个 那个 一个 一些";
+
+const CHINESE_RECRUITING_BOILERPLATE =
+	"职位 岗位 工作 要求 职责 负责 任职 资格 优先 熟悉 熟练 掌握 具备 相关 经验 能力 团队 公司 进行 参与 " +
+	"协助 完成 支持 推动 落地 业务 候选人 申请 招聘 简历";
+
 const RECRUITING_BOILERPLATE =
 	"bonus deep demonstrated detail driven eager excellent exceptional familiar familiarity great hands hands-on " +
 	"knowledge expert expertise experienced fluent comfortable strong-plus " +
@@ -63,7 +71,13 @@ const SOLO_GENERIC_WORDS =
 
 /** Never part of a term, wherever they appear. */
 export const JD_STOPWORDS: ReadonlySet<string> = new Set(
-	[...FUNCTION_WORDS.split(" "), ...RECRUITING_BOILERPLATE.split(" "), ...NUMBER_WORDS.split(" ")].filter(Boolean),
+	[
+		...FUNCTION_WORDS.split(" "),
+		...RECRUITING_BOILERPLATE.split(" "),
+		...NUMBER_WORDS.split(" "),
+		...CHINESE_FUNCTION_WORDS.split(" "),
+		...CHINESE_RECRUITING_BOILERPLATE.split(" "),
+	].filter(Boolean),
 );
 
 /** Never a term on their own, nor the first word of one. */

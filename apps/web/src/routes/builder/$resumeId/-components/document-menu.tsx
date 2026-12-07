@@ -28,7 +28,6 @@ import { NotesSectionBuilder } from "../-sidebar/right/sections/notes";
 import { DocumentDetails } from "./document-details";
 import { ChipInput } from "@/components/input/chip-input";
 import { useDialogStore } from "@/dialogs/store";
-import { TranslateResume } from "@/features/assistant/translate-resume";
 import { InlineNameInput } from "@/features/documents/inline-name-input";
 import { useExistingTags } from "@/features/documents/tag-suggestions";
 import { showKeyboardShortcuts } from "@/features/keyboard-shortcuts/store";
@@ -42,7 +41,7 @@ import { useResumeExport } from "@/features/resume/export/use-resume-export";
 import { getResumeErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 
-type DocumentDialog = "rename" | "tags" | "notes" | "details" | "translate" | null;
+type DocumentDialog = "rename" | "tags" | "notes" | "details" | null;
 
 /**
  * The document name in the editor bar opens the document menu: rename, duplicate, lock, notes,
@@ -103,7 +102,6 @@ export function DocumentMenu() {
 				</DropdownMenu>
 			)}
 			<SaveStatus />
-			{dialog === "translate" && <TranslateResume resumeId={id} onClose={() => setDialog(null)} />}
 			{dialog === "tags" && (
 				<BuilderTagsDialog
 					key={id}
@@ -330,10 +328,6 @@ function DocumentMenuItems({ onOpenDialog, onHelp }: DocumentMenuItemsProps) {
 				>
 					<Icon name="briefcase" />
 					<Trans>Copy for a job…</Trans>
-				</DropdownMenuItem>
-				<DropdownMenuItem onClick={() => onOpenDialog("translate")}>
-					<Icon name="translate" />
-					<Trans>Translate into…</Trans>
 				</DropdownMenuItem>
 			</DropdownMenuGroup>
 			<DropdownMenuGroup>

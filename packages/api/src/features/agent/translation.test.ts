@@ -166,7 +166,9 @@ it("rejects omitted, duplicate, invented, stale, hidden and wrong-language targe
 	]) {
 		expect(() => proposeTranslation(data, { ...input, fields }, "Translation")).toThrow(/incomplete|changed/);
 	}
-	expect(() => proposeTranslation(data, { ...input, locale: "fr-FR" }, "Translation")).toThrow(/copy/);
+	expect(proposeTranslation(data, { ...input, locale: "fr-FR" }, "Translation").edits[0]).toMatchObject({
+		locale: "fr-FR",
+	});
 	expect(data).toEqual(original);
 });
 

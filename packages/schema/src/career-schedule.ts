@@ -2,6 +2,10 @@
 export const PREPARE_LEADS = ["24h", "2h", "morning"] as const;
 export type PrepareLead = (typeof PREPARE_LEADS)[number];
 
+/** Why a briefing schedule cannot be saved, shared by the server throw and the client message. */
+export const BRIEFING_TIME_PASSED = "BRIEFING_TIME_PASSED" as const;
+export const SCHEDULE_TIME_REQUIRED = "SCHEDULE_TIME_REQUIRED" as const;
+
 /**
  * When a briefing runs: 24 or 2 hours before the interview, or 08:00 on its day in `timezone` (or 2 hours before, for
  * an interview that starts before 10:00).

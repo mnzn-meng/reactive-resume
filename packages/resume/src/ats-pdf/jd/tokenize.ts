@@ -15,12 +15,25 @@ const TRAILING_CONNECTORS = new Set(["+", "#"]);
 type Segment = { text: string; isWordLike: boolean };
 
 // Built once: constructing a segmenter costs more than segmenting a short run of text.
-const segmenter =
+const segmenters =
 	typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"
-		? new Intl.Segmenter("en", { granularity: "word" })
+		? {
+				en: new Intl.Segmenter("en", { granularity: "word" }),
+				zh: new Intl.Segmenter("zh", { granularity: "word" }),
+			}
 		: null;
 
+const HAN = /\p{Script=Han}/u;
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
+/** Chinese prose needs its own dictionary; kana keeps a Japanese resume on the English path. */
+function segmenterFor(text: string) {
+	if (!segmenters) return null;
+	return HAN.test(text) && !KANA.test(text) ? segmenters.zh : segmenters.en;
+}
+
 function segment(text: string): Segment[] {
+	const segmenter = segmenterFor(text);
 	if (segmenter) {
 		return [...segmenter.segment(text)].map((entry) => ({
 			text: entry.segment,
@@ -52,6 +65,9 @@ export function tokenize(text: string): string[] {
 		if (!piece) continue;
 
 		if (piece.isWordLike) {
+			// Chinese words arrive already segmented and have no spaces between them; gluing them would make
+			// "负责开发" one token and lose both words. A Han run never joins a neighbouring token either.
+			if (current && (HAN.test(piece.text) || HAN.test(current))) flush();
 			current += piece.text;
 			continue;
 		}

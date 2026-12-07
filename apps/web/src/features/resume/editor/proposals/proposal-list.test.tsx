@@ -65,6 +65,24 @@ it("shows citations as unverified, flags what nothing backs, and keeps requireme
 	expect(screen.getByText("No evidence found · left as a gap")).toBeTruthy();
 });
 
+it("disables both decision buttons as soon as one is sent", () => {
+	const onAccept = vi.fn();
+	renderSet({ onAccept });
+
+	fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+
+	expect(onAccept).toHaveBeenCalledOnce();
+	expect(screen.getByRole("button", { name: "Accept" })).toBeDisabled();
+	expect(screen.getByRole("button", { name: "Reject" })).toBeDisabled();
+});
+
+it("shows a localized translation summary instead of the model's why", () => {
+	renderSet({}, { locale: "de-DE", why: "Translate all visible text into English." });
+
+	expect(screen.queryByText("Translate all visible text into English.")).toBeNull();
+	expect(screen.getByText("Translate every visible field; names and numbers stay unchanged.")).toBeTruthy();
+});
+
 it("saves the user's wording without accepting, and typing it never triggers a shortcut", () => {
 	const onAccept = vi.fn();
 	const onEdit = vi.fn(async () => {});

@@ -268,9 +268,9 @@ export function Conversation(props: ConversationProps) {
 	}, [proposals]);
 	useEffect(() => () => useEditorStore.setState({ assistantProposals: [] }), []);
 
-	// Rejections and their Undo are recorded here; an acceptance is recorded with the document save that applies it.
+	// Every decision is recorded here, including acceptance on a copy: a refresh must not bring the buttons back.
 	const record = (message: UIMessage, part: ToolPart, changed: readonly Proposal[], next: EditStatus) => {
-		if (!part.toolCallId || next === "accepted") return;
+		if (!part.toolCallId || changed.length === 0) return;
 		// Each id remembers which write set it and what it showed before, so a failed write puts back only what it
 		// still owns: a later Reject or Undo of the same edit keeps its own value.
 		const write = ++writes.current;
@@ -935,8 +935,9 @@ function ToolPartView({
 							}
 							onAccept={(chosen) => {
 								if (forJobCopy) return;
-								const { applied } = document.accept(chosen);
-								if (applied.length > 0) onRecord(message, part, applied, "accepted");
+								if (document.acceptCopy)
+									document.acceptCopy(chosen, (accepted) => onRecord(message, part, accepted, "accepted"));
+								else document.accept(chosen);
 							}}
 							onReject={(chosen) => onRecord(message, part, chosen, "rejected")}
 							onRestore={(chosen) => onRecord(message, part, chosen, "pending")}

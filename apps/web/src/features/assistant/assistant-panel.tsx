@@ -22,7 +22,6 @@ import { acceptOnCopy } from "./accept-on-copy";
 import { ChatWelcome, ModelMenu } from "./chat-chrome";
 import { ConnectionNotice } from "./connection-notice";
 import { Composer, Conversation } from "./conversation";
-import { TranslateResume } from "./translate-resume";
 import { ListRow } from "@/components/calm/list-row";
 import { SetUpAiLine } from "@/components/calm/set-up-ai-line";
 import { useDialogStore } from "@/dialogs/store";
@@ -63,7 +62,6 @@ export function AssistantPanel({ document, onClose }: AssistantPanelProps) {
 	const [view, setView] = useState<"thread" | "history">("thread");
 	const setUp = useSetUpAi();
 
-	const [translating, setTranslating] = useState(false);
 	const [providerId, setProviderId] = useState<string | null>(null);
 	const [modelMenuOpen, setModelMenuOpen] = useState(false);
 	const [starting, setStarting] = useState(false);
@@ -74,8 +72,11 @@ export function AssistantPanel({ document, onClose }: AssistantPanelProps) {
 	const creatingThread = useRef<Promise<string> | null>(null);
 
 	const mine = (threads.data ?? []).filter((thread) => belongsTo(thread, document));
-	// Opens the document's latest conversation unless a new one (or another) was asked for.
-	const threadId = selected === "new" ? null : (selected ?? mine[0]?.id ?? null);
+	// A selected conversation that moved to another document (its copy) must not stay open on this one.
+	const selectedHere =
+		selected && selected !== "new" && (threads.data === undefined || mine.some((t) => t.id === selected));
+	// Opens the document's latest conversation unless a new one (or another here) was asked for.
+	const threadId = selected === "new" ? null : selectedHere ? selected : (mine[0]?.id ?? null);
 	const summary = threads.data?.find((item) => item.id === threadId);
 
 	const usable = providers.usableProviders;
@@ -209,7 +210,6 @@ export function AssistantPanel({ document, onClose }: AssistantPanelProps) {
 					)}
 				</p>
 			)}
-			{translating && <TranslateResume resumeId={document.id} onClose={() => setTranslating(false)} />}
 			{notSetUp ? (
 				<Notice>
 					<Trans>
@@ -286,12 +286,7 @@ export function AssistantPanel({ document, onClose }: AssistantPanelProps) {
 					{draft?.trim() ? (
 						<div className="min-h-0 flex-1" />
 					) : (
-						<EmptyState
-							document={document}
-							disabled={starting}
-							onPick={(text) => void start(text)}
-							onTranslate={() => setTranslating(true)}
-						/>
+						<EmptyState document={document} disabled={starting} onPick={(text) => void start(text)} />
 					)}
 
 					<Composer
@@ -347,12 +342,14 @@ function ConversationLoader({ threadId, document, destinationUnavailable, ...pro
 			copyFirst
 				? {
 						...document,
-						accept: (proposals) => {
+						accept: () => ({ applied: [], stale: [] }),
+						acceptCopy: (proposals, onAccepted) => {
 							void acceptOnCopy({
 								threadId,
 								resumeId: document.id,
 								posting: document.posting,
 								proposals,
+								onAccepted,
 								queryClient,
 								open: (copyId) =>
 									navigate({
@@ -361,7 +358,7 @@ function ConversationLoader({ threadId, document, destinationUnavailable, ...pro
 										search: { assistant: threadId },
 									}),
 							});
-							// Recorded by the copy's save once it's applied there.
+							// The callback records acceptance once the copy has the edits.
 							return { applied: [], stale: [] };
 						},
 					}
@@ -510,7 +507,6 @@ type EmptyStateProps = {
 	document: AssistantDocument;
 	disabled: boolean;
 	onPick: (text: string) => void;
-	onTranslate: () => void;
 };
 
 /** Above the composer on a locked document: questions still work, edits wait for Unlock. */
@@ -535,7 +531,7 @@ function UnlockButton() {
 	);
 }
 
-function EmptyState({ document, disabled, onPick, onTranslate }: EmptyStateProps) {
+function EmptyState({ document, disabled, onPick }: EmptyStateProps) {
 	const prepare = useEditorStore((state) => state.assistantSuggestions === "prepare");
 	const rendered = useEditorStore((state) => state.fitRendered);
 	const data = useResumeStore((state) => state.resume?.data);
@@ -568,13 +564,6 @@ function EmptyState({ document, disabled, onPick, onTranslate }: EmptyStateProps
 					onPick: () => onPick(suggestion.prompt ?? suggestion.label),
 				}))}
 			/>
-			<button
-				type="button"
-				onClick={onTranslate}
-				className="mt-3 text-[13px]/[18px] font-medium text-accent-text hover:underline"
-			>
-				<Trans>Translate into another language…</Trans>
-			</button>
 		</div>
 	);
 }

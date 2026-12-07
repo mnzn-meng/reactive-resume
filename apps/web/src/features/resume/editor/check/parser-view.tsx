@@ -116,7 +116,7 @@ function ParsedText({ parsed, issues }: { parsed: Parsed; issues: readonly Check
 	const links = [...new Set([...contact.textUrls, ...contact.annotationUrls])];
 	const unreadable = semantics.dates.filter((date) => !date.parsed).length;
 	const fields = [
-		{ id: "name", label: t`Name`, value: contact.nameLine },
+		{ id: "name", label: t({ message: "Name", context: "Contact name in parsed resume" }), value: contact.nameLine },
 		{ id: "email", label: t`Email`, value: contact.emails.join(", ") },
 		{ id: "phone", label: t`Phone`, value: contact.phones.join(", ") },
 		{ id: "location", label: t`Location`, value: contact.locationLine },

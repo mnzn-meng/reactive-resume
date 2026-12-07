@@ -175,14 +175,6 @@ it("Delete then Undo restores the existing round without deleting or recreating 
 	expect(api.update).not.toHaveBeenCalled();
 });
 
-it("offers Update your calendar after a successful reschedule", async () => {
-	mount(true);
-	fireEvent.change(await screen.findByLabelText("Time · Berlin"), { target: { value: "13:00" } });
-	fireEvent.click(screen.getByRole("button", { name: "Save interview" }));
-	expect(await screen.findByRole("button", { name: "Update your calendar" })).toBeVisible();
-	expect(api.update).toHaveBeenCalledWith(expect.objectContaining({ entryId: "original-round" }), expect.anything());
-});
-
 it("late deletion preparation cannot close a departed interview editor", async () => {
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	clients.push(client);

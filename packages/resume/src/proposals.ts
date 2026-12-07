@@ -67,6 +67,8 @@ export type Proposal = {
 	edited?: boolean | undefined;
 	/** Atomic structured changes; before/after remain readable for older clients. */
 	snapshot?: { before: string; after: string } | undefined;
+	/** A translation's target page language; accepting it makes the copy in that language. */
+	locale?: string | undefined;
 	/** The new text says something nothing checked says: the user confirms it, so Accept all leaves it out. */
 	addsClaims?: boolean | undefined;
 	/** A later suggestion in the conversation replaced this undecided one; it reads as rejected. */
@@ -277,11 +279,30 @@ function stableJson(value: unknown): string {
 	);
 }
 
-function normalizedSnapshot(value: string, data: ResumeData) {
+/** The page languages a proposal is valid for: its target, and the source it was written against. */
+function proposalLocales(proposal: Pick<Proposal, "locale" | "snapshot">) {
+	const locales = new Set<string>();
+	if (proposal.locale) locales.add(proposal.locale);
+	for (const value of [proposal.snapshot?.before, proposal.snapshot?.after]) {
+		try {
+			const locale = JSON.parse(value ?? "{}").locale;
+			if (typeof locale === "string") locales.add(locale);
+		} catch {
+			// A legacy snapshot without a locale stays locale-neutral.
+		}
+	}
+	return locales;
+}
+
+function normalizedSnapshot(value: string, data: ResumeData, locales?: ReadonlySet<string>) {
 	try {
 		const snapshot = JSON.parse(value);
-		// Language-copy reviews bind their text to the page language; other structural reviews remain locale-neutral.
-		if (snapshot.locale !== undefined && snapshot.locale !== data.metadata.page.locale) return value;
+		if (
+			snapshot.locale !== undefined &&
+			snapshot.locale !== data.metadata.page.locale &&
+			!locales?.has(data.metadata.page.locale)
+		)
+			return value;
 		return resumeStructureSnapshot({
 			...data,
 			basics: snapshot.basics,
@@ -481,16 +502,16 @@ export const canApplyTo = (value: string | undefined, { before }: Pick<Proposal,
 	passageRange(value, before) !== undefined;
 export const canApply = (data: ResumeData, proposal: Proposal) =>
 	proposal.snapshot
-		? resumeStructureSnapshot(data) === normalizedSnapshot(proposal.snapshot.before, data)
+		? resumeStructureSnapshot(data) === normalizedSnapshot(proposal.snapshot.before, data, proposalLocales(proposal))
 		: canApplyTo(readTarget(data, proposal.target), proposal);
 
 /**
  * Whether the resume holds the proposal exactly as proposed: a structural change's whole proposed structure, or a
  * passage edit's new text once. Receipts that don't name the wording they applied (`true`, older apps) need this.
  */
-export const holdsProposal = (data: ResumeData, proposal: Pick<Proposal, "after" | "target" | "snapshot">) =>
+export const holdsProposal = (data: ResumeData, proposal: Pick<Proposal, "after" | "locale" | "target" | "snapshot">) =>
 	proposal.snapshot
-		? resumeStructureSnapshot(data) === normalizedSnapshot(proposal.snapshot.after, data)
+		? resumeStructureSnapshot(data) === normalizedSnapshot(proposal.snapshot.after, data, proposalLocales(proposal))
 		: canApplyTo(readTarget(data, proposal.target), { before: proposal.after });
 
 /** Recorded acceptance survives refinements and normalization. Text is placement evidence, never acceptance proof. */
@@ -512,8 +533,9 @@ export function getProposalState(
 	const status = proposalStatus(proposal, applications);
 	if (status !== "pending") return status;
 	const current = resumeStructureSnapshot(data);
-	return current === normalizedSnapshot(proposal.snapshot.before, data) &&
-		current !== normalizedSnapshot(proposal.snapshot.after, data)
+	const locales = proposalLocales(proposal);
+	return current === normalizedSnapshot(proposal.snapshot.before, data, locales) &&
+		current !== normalizedSnapshot(proposal.snapshot.after, data, locales)
 		? "pending"
 		: "stale";
 }
@@ -536,7 +558,7 @@ export function applyProposal(draft: ResumeData, proposal: Proposal): boolean {
 		if (
 			proposal.target.sectionId !== "resume" ||
 			proposal.target.field !== "data" ||
-			resumeStructureSnapshot(draft) !== normalizedSnapshot(proposal.snapshot.before, draft)
+			resumeStructureSnapshot(draft) !== normalizedSnapshot(proposal.snapshot.before, draft, proposalLocales(proposal))
 		)
 			return false;
 		try {

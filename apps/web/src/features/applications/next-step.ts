@@ -7,7 +7,6 @@ import { plural, t } from "@lingui/core/macro";
 import { hasApplicationSubmission } from "@zhiye/schema/applications/data";
 import { needsAttention } from "@zhiye/schema/applications/next-step";
 import { applicationSentAt } from "@zhiye/schema/applications/outcomes";
-import { interviewKindOf } from "./interviews";
 import { isCurrentLaneEvent } from "./lanes";
 import { getClosedReasonLabel } from "./stages";
 
@@ -52,11 +51,10 @@ export function describeNextStep(
 ): NextStepText {
 	switch (step.kind) {
 		case "interview": {
-			const kind = interviewKindOf(step.interview.kind)?.label ?? step.interview.kind;
 			const where = step.interview.location ? ` · ${step.interview.location}` : "";
 			return {
 				icon: "calendar-dot",
-				title: t`${kind} interview`,
+				title: interviewStepTitle(step.interview.kind),
 				sub: `${formatWhen(step.at, locale, timeZone, true)}${where}`,
 				tone: "normal",
 			};
@@ -171,11 +169,14 @@ export function stepTime(date: Date | string, locale: string, timeZone: string) 
 }
 
 /** What an interview is called in a next step: "Screening call", "Technical interview". */
-export const interviewStepTitle = (kind: InterviewKind) => {
-	if (kind === "screening") return t`Screening call`;
-	const label = interviewKindOf(kind)?.label ?? kind;
-	return t`${label} interview`;
-};
+export const interviewStepTitle = (kind: InterviewKind) =>
+	({
+		screening: t`Screening call`,
+		technical: t`Technical interview`,
+		behavioral: t`Behavioral interview`,
+		onsite: t`Onsite interview`,
+		other: t`Other interview`,
+	})[kind];
 
 /**
  * The next step as the list and the board write it: what to do, then when. `weekday` is long in the list and short on

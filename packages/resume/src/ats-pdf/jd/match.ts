@@ -12,7 +12,7 @@ const KNOWN_SKILL_BOOST = 2;
 /** Each additional word makes a phrase more specific, and slightly more worth matching. */
 const PHRASE_BONUS_PER_WORD = 0.4;
 const REQUIREMENTS_HEADING =
-	/\b(?:requirement|qualification|must[- ]have|nice[- ]to[- ]have|what you(?:'| a|)ll (?:need|bring|do)|about you|we(?:'| a|)re looking for|your (?:profile|background)|you (?:have|bring)|minimum|preferred)\b/;
+	/\b(?:requirement|qualification|must[- ]have|nice[- ]to[- ]have|what you(?:'| a|)ll (?:need|bring|do)|about you|we(?:'| a|)re looking for|your (?:profile|background)|you (?:have|bring)|minimum|preferred)\b|(?:岗位职责|职位描述|任职要求|职位要求|任职资格|我们希望你|你需要|要求)/;
 
 const DEFAULT_MAX_TERMS = 35;
 
@@ -52,9 +52,9 @@ const OFFER_LINE =
 	/\b(?:salary|salaries|compensation|equity|bonus(?:es)?|holidays?|vacation|pto|paid time off|relocation|pension|401\s?\(?k\)?|perks?|stipend|parental leave|per (?:year|annum|month|hour)|days? (?:of )?(?:annual )?leave)\b/;
 /** A heading that opens the offer's part of a posting; its lines are skipped until a heading about the work. */
 const OFFER_HEADING =
-	/^(?:what we offer|what you(?:'| wi)ll get$|benefits|perks|compensation|our offer|why (?:join|work)|what'?s in it for you|the package|pay and benefits|salary)\b/;
+	/^(?:what we offer|what you(?:'| wi)ll get$|benefits|perks|compensation|our offer|why (?:join|work)|what'?s in it for you|the package|pay and benefits|salary)\b|^(?:薪资福利|福利待遇|我们提供|薪酬福利)/;
 const WORK_HEADING =
-	/^(?:about (?:the role|you|the team|the job)|the role|responsibilities|required skills|what you(?:'| wi)ll (?:do|need|bring|get to do)|requirements|qualifications|who you are|your profile|must[- ]haves?|nice[- ]to[- ]haves?)\b/;
+	/^(?:about (?:the role|you|the team|the job)|the role|responsibilities|required skills|what you(?:'| wi)ll (?:do|need|bring|get to do)|requirements|qualifications|who you are|your profile|must[- ]haves?|nice[- ]to[- ]haves?)\b|^(?:岗位职责|工作内容|职位描述|任职要求|职位要求|任职资格|我们希望你)/;
 const BULLET = /^[\s•▪◦‣·*-]+/;
 
 /** The posting's lines that say what the job asks for: offer lines and offer sections are dropped. */

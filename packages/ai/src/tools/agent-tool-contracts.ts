@@ -356,10 +356,6 @@ const translationChange = z.strictObject({
 	why: z.string().trim().min(1).max(240),
 });
 
-/** Unsent composer draft shared by the web/native language-copy entry points. */
-export const languageCopyRequest = (locale: string) =>
-	`Translate every visible text field of this language copy into ${locale}. Read the resume and propose one complete translation set for review. Preserve proper names, figures, meaning and facts. Keep hidden content unchanged. Do not tailor to a posting.`;
-
 /** Typed resume changes (see resumeChangeSchema), each with the same review fields as a passage edit. */
 export const proposeResumeEditsInputSchema = z.strictObject({
 	title: z.string().trim().min(1).max(80),
@@ -402,6 +398,8 @@ export const proposedEditSchema = z.object({
 	why: z.string(),
 	status: z.enum(["pending", "accepted", "rejected"]),
 	snapshot: z.object({ before: z.string(), after: z.string() }).optional(),
+	/** A translation's target page language; accepting it makes the copy in that language. */
+	locale: z.string().min(2).max(20).optional(),
 	// Optional: edits proposed before review evidence existed keep rendering.
 	requirement: z.string().optional(),
 	evidence: z.array(evidenceSchema).optional(),

@@ -11,6 +11,10 @@ describe("tokenize", () => {
 	it("does not glue a sentence-ending full stop onto the next word", () => {
 		expect(tokenize("shipped react. built node services")).toEqual(["shipped", "react", "built", "node", "services"]);
 	});
+
+	it("segments Chinese words and keeps technical names whole", () => {
+		expect(tokenize("负责开发 Kubernetes 服务")).toEqual(["负责", "开发", "Kubernetes", "服务"]);
+	});
 });
 
 describe("matchJobDescription", () => {
@@ -71,6 +75,17 @@ describe("matchJobDescription", () => {
 
 		expect(report.terms.map((term) => term.term)).not.toContain("c# knowledge");
 		expect(report.missingTerms).toEqual([]);
+	});
+
+	it("matches Chinese terms and technical names", () => {
+		const report = matchJobDescription({
+			jobDescription: "岗位职责：负责数据分析平台开发。任职要求：熟悉 TypeScript 和 Kubernetes。",
+			resumeText: "使用 TypeScript 开发数据分析平台，并部署到 Kubernetes。",
+		});
+
+		expect(report.missingTerms).not.toContain("typescript");
+		expect(report.missingTerms).not.toContain("kubernetes");
+		expect(report.terms.some((term) => term.term.includes("数据"))).toBe(true);
 	});
 });
 

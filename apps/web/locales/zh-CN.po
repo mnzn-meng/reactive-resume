@@ -9,11 +9,11 @@ msgstr ""
 
 #: src/features/career/workspace/fit.tsx
 msgid " · from the posting"
-msgstr " · 来自职位公告"
+msgstr " · 来自招聘信息"
 
 #: src/features/career/workspace/fit.tsx
 msgid " · inferred from the posting"
-msgstr " · 根据职位公告推断"
+msgstr " · 根据招聘信息推断"
 
 #. placeholder {0}: time.format(interview.at, { weekday: "long", day: "numeric", month: "short" })
 #: src/features/career/workspace/debrief.tsx
@@ -39,11 +39,6 @@ msgstr " 您的简报已就绪：可能的问题和 {0} 可讲。"
 #: src/features/career/workspace/debrief.tsx
 msgid ", with {0}"
 msgstr "，参与者：{0}"
-
-#. placeholder {0}: issue.title
-#: src/features/resume/editor/check/check-panel.tsx
-msgid "“{0}”"
-msgstr "“{0}”"
 
 #. placeholder {0}: view.resumeName
 #: src/features/feedback/review-page.tsx
@@ -143,7 +138,7 @@ msgstr "{0, plural, =2 {这些是两者共有的标签。添加的标签会加�
 #. placeholder {2}: open.label
 #: src/features/resume/editor/check/job-match.tsx
 msgid "{0, plural, one {“{1}” appears once in the posting.} other {“{2}” appears #× in the posting.}}"
-msgstr "{0, plural, one {“{1}”在招聘启事中出现过一次。} other {“{2}”出现在招聘信息中 #×。}}"
+msgstr "{0, plural, one {“{1}”在招聘信息中出现过一次。} other {“{2}”出现在招聘信息中 #×。}}"
 
 #. placeholder {0}: others.length
 #: src/features/applications/use-application-actions.ts
@@ -158,7 +153,7 @@ msgstr "{0, plural, other {# 个申请已移至垃圾箱}}"
 #. placeholder {0}: importable.length
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "{0, plural, one {# application ready to import} other {# applications ready to import}}"
-msgstr "{0, plural, one {# 工作申请已准备好导入} other {# 工作申请已准备好导入}}"
+msgstr "{0, plural, one {# 求职申请已准备好导入} other {# 求职申请已准备好导入}}"
 
 #. placeholder {0}: selected.length
 #: src/features/applications/components/export-applications-sheet.tsx
@@ -200,7 +195,7 @@ msgstr "{0, plural, other {# 列}}"
 #. placeholder {0}: result.contactsSkipped
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "{0, plural, one {# contact has an invalid email or no name; its application still imports.} other {# contacts have an invalid email or no name; their applications still import.}}"
-msgstr "{0, plural, other {# 个联系人的电子邮件无效或没有姓名；其申请仍会导入。}}"
+msgstr "{0, plural, other {# 个联系人的邮箱无效或没有姓名；其申请仍会导入。}}"
 
 #. placeholder {0}: item.daysLeft
 #: src/features/trash/trash-page.tsx
@@ -233,6 +228,11 @@ msgstr "{0, plural, one {无法放置 # 编辑：其文本已更改。再次要�
 msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, other {# 个条目}}"
 
+#. placeholder {0}: counts.error
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "{0, plural, one {# error} other {# errors}}"
+msgstr "{0, plural, other {# 个错误}}"
+
 #. placeholder {0}: backing.length
 #. placeholder {0}: knowledge.facts.length
 #. placeholder {0}: knowledge.kept
@@ -253,11 +253,6 @@ msgstr "{0, plural, other {已标记 # 个字段，便于在编辑器中快速�
 #: src/features/resume/editor/write/outline.tsx
 msgid "{0, plural, one {# hidden} other {# hidden}}"
 msgstr "{0, plural, other {# 项已隐藏}}"
-
-#. placeholder {0}: report.ignored.length
-#: src/features/resume/editor/check/check-panel.tsx
-msgid "{0, plural, one {# issue is ignored} other {# issues are ignored}}"
-msgstr "{0, plural, other {# 个问题已忽略}}"
 
 #. placeholder {0}: review.notImported.length
 #: src/features/documents/import/import-page.tsx
@@ -302,7 +297,7 @@ msgstr "{0, plural, other {# 项未说明}}"
 #. placeholder {0}: search.data.length
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "{0, plural, one {# posting found} other {# postings found}}"
-msgstr "{0, plural, other {找到 # 个职位公告}}"
+msgstr "{0, plural, other {找到 # 个招聘信息}}"
 
 #. placeholder {0}: proposals.length
 #: src/features/assistant/conversation.tsx
@@ -389,10 +384,20 @@ msgstr "{0, plural, other {# 项待检查，每项一个修复}}"
 msgid "{0, plural, one {# thing to review} other {# things to review}}"
 msgstr "{0, plural, other {# 项待检查}}"
 
+#. placeholder {0}: counts.info
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "{0, plural, one {# tip} other {# tips}}"
+msgstr "{0, plural, other {# 个提示}}"
+
 #. placeholder {0}: undone.length
 #: src/features/documents/document-actions.tsx
 msgid "{0, plural, one {# unlocked} other {# unlocked}}"
 msgstr "{0, plural, other {# 个已解锁}}"
+
+#. placeholder {0}: counts.warning
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "{0, plural, one {# warning} other {# warnings}}"
+msgstr "{0, plural, other {# 个警告}}"
 
 #. placeholder {0}: answer.trim() ? answer.trim().split(/\s+/).length : 0
 #: src/features/career/workspace/practise.tsx
@@ -457,7 +462,7 @@ msgstr "{0, plural, other {找到职位、公司和 # 项要求。保存前请�
 #. placeholder {0}: importable.length
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "{0, plural, one {Import # application} other {Import # applications}}"
-msgstr "{0, plural, one {导入 # 职位申请} other {导入 # 职位申请}}"
+msgstr "{0, plural, one {导入 # 求职申请} other {导入 # 求职申请}}"
 
 #. placeholder {0}: response.imported
 #: src/features/applications/components/import-applications-sheet.tsx
@@ -559,11 +564,8 @@ msgstr "{0, plural, other {今天 · # 项需要您处理：{companies}}}"
 msgid "{0, plural, one {Your selected font can't display {list}. It shows as “?”. In Design, choose a font that has it.} other {Your selected font can't display {list}. They show as “?”. In Design, choose a font that has them.}}"
 msgstr "{0, plural, one {您选择的字体无法显示 {list}，它会显示为“?”。请在“设计”中选择包含该字符的字体。} other {您选择的字体无法显示 {list}，它们会显示为“?”。请在“设计”中选择包含这些字符的字体。}}"
 
-#. placeholder {0}: application.company
 #. placeholder {0}: getStageLabel(application.status)
-#. placeholder {1}: application.role
 #. placeholder {1}: new Intl.DateTimeFormat(i18n.locale, { weekday: "short", day: "numeric", month: "short" }).format(new Date(interview.at))
-#: src/features/career/workspace/overview.tsx
 #: src/features/career/workspace/shell.tsx
 msgid "{0} · {1}"
 msgstr "{0} · {1}"
@@ -653,10 +655,24 @@ msgstr "{0} 强调色 · 白底近黑文字"
 msgid "{0} are deleted for good now, with their history and timelines, instead of after 30 days. This can't be undone."
 msgstr "{0} 将立即永久删除（包括其历史记录和时间线），而不是 30 天后。此操作无法撤销。"
 
+#. placeholder {0}: interviewStepTitle(interview.kind)
+#. placeholder {1}: application.company
+#. placeholder {2}: time.when(interview.at)
+#. placeholder {3}: interview.participants.map((person) => person.name).join(t` and `)
+#: src/features/career/workspace/prepare.tsx
+msgid "{0} at {1} · {2} · with {3}"
+msgstr "{1} 的{0} · {2} · 与 {3}"
+
 #. placeholder {0}: i18n.number(closed)
 #: src/features/applications/components/insights-view.tsx
 msgid "{0} closed"
 msgstr "{0} 已关闭"
+
+#. placeholder {0}: interviewStepTitle(debriefed.kind)
+#. placeholder {1}: time.date(debrief.createdAt)
+#: src/features/career/workspace/overview.tsx
+msgid "{0} debriefed {1}"
+msgstr "{0}已于 {1} 复盘"
 
 #. placeholder {0}: props.providerLabel
 #: src/features/assistant/conversation.tsx
@@ -710,30 +726,6 @@ msgstr "{0} 为双栏：侧栏和主栏。"
 #: src/features/applications/components/interview-dialog.tsx
 msgid "{0} in {1} is {2} in your timezone ({preferredZone})."
 msgstr "{1} 的 {0} 即您所在时区（{preferredZone}）的 {2}。"
-
-#. placeholder {0}: interviewKindOf(heroInterview.kind)?.label ?? ""
-#. placeholder {0}: interviewKindOf(upcoming.kind)?.label ?? ""
-#. placeholder {0}: interviewTypeLabel(interview.kind)
-#: src/features/applications/components/application-detail-sheet.tsx
-#: src/features/applications/components/detail/activity.tsx
-#: src/features/career/workspace/overview.tsx
-#: src/features/career/workspace/prepare.tsx
-msgid "{0} interview"
-msgstr "{0}采访"
-
-#. placeholder {0}: interviewTypeLabel(interview.kind)
-#. placeholder {1}: application.company
-#. placeholder {2}: time.when(interview.at)
-#. placeholder {3}: interview.participants.map((person) => person.name).join(t` and `)
-#: src/features/career/workspace/prepare.tsx
-msgid "{0} interview at {1} · {2} · with {3}"
-msgstr "{1} 的{0}面试 · {2} · 与 {3}"
-
-#. placeholder {0}: interviewKindOf(debriefed.kind)?.label ?? ""
-#. placeholder {1}: time.date(debrief.createdAt)
-#: src/features/career/workspace/overview.tsx
-msgid "{0} interview debriefed {1}"
-msgstr "{0}面试已于 {1} 复盘"
 
 #. placeholder {0}: job.company
 #: src/features/assistant/assistant-panel.tsx
@@ -803,7 +795,7 @@ msgstr "{0}/{1} 种字体"
 #. placeholder {1}: i18n.number(result.total)
 #: src/features/resume/editor/check/job-match.tsx
 msgid "{0} of {1} posting terms appear"
-msgstr "职位发布的 {1} 个关键词中出现了 {0} 个"
+msgstr "招聘信息的 {1} 个关键词中出现了 {0} 个"
 
 #. placeholder {0}: supported + partial
 #. placeholder {1}: item.data.requirements.length
@@ -843,7 +835,7 @@ msgstr "{0}/5 部分"
 #. placeholder {0}: document.posting.company
 #: src/features/assistant/conversation.tsx
 msgid "{0} posting"
-msgstr "{0} 职位发布"
+msgstr "{0} 招聘信息"
 
 #. placeholder {0}: i18n._(templates[id].name)
 #: src/features/templates/gallery.tsx
@@ -898,7 +890,7 @@ msgstr "{0}, {1, plural, other {#项待处理}}"
 msgid "{0}, {1, plural, one {#} other {#}}"
 msgstr "{0}, {1, plural, other {#}}"
 
-#. placeholder {0}: issue.fix.done
+#. placeholder {0}: current.fix.done
 #: src/features/resume/editor/check/actions.ts
 msgid "{0}. Issue resolved."
 msgstr "{0}。问题已解决。"
@@ -1235,18 +1227,9 @@ msgstr "{kept, plural, other {有 # 个申请在此期间发生了变化，因�
 msgid "{kind} at {company}"
 msgstr "{company} 的{kind}"
 
-#: src/features/applications/next-step.ts
-#: src/features/career/schedules.tsx
-msgid "{kind} interview"
-msgstr "{kind}采访"
-
 #: src/features/career/coach-thread.tsx
 msgid "{label} connection"
 msgstr "{label} 连接"
-
-#: src/features/applications/next-step.ts
-msgid "{label} interview"
-msgstr "{label}面试"
 
 #: src/features/assistant/connection-notice.tsx
 msgid "{label} is off or was removed. Choose the connection this conversation uses next."
@@ -1363,7 +1346,7 @@ msgstr "{partial, plural, other {# 项部分支持}}"
 
 #: src/features/resume/editor/check/check-panel.tsx
 msgid "{passed} of {total}"
-msgstr "{passed} {total}"
+msgstr "{passed}/{total}"
 
 #: src/features/resume/editor/check/check-panel.tsx
 msgid "{passed} of {total} checks pass · updates as you edit"
@@ -1760,7 +1743,7 @@ msgstr "有一页被旋转了。"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "A pasted posting can be saved as an application afterwards."
-msgstr "粘贴的职位发布之后可以保存为职位申请。"
+msgstr "粘贴的招聘信息之后可以保存为求职申请。"
 
 #: src/features/career/schedule-sheet.tsx
 msgid "A paused schedule keeps its settings."
@@ -2020,7 +2003,7 @@ msgstr "添加地点"
 
 #: src/features/career/workspace/overview.tsx
 msgid "Add a posting"
-msgstr "添加职位公告"
+msgstr "添加招聘信息"
 
 #: src/features/resume/editor/write/improve.tsx
 msgid "Add a result"
@@ -2078,7 +2061,7 @@ msgstr "添加 @ 和域名，例如 name@example.com"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "Add an email"
-msgstr "添加电子邮件"
+msgstr "添加邮箱"
 
 #: src/features/career/workspace/practise.tsx
 #: src/features/career/workspace/prepare.tsx
@@ -2226,13 +2209,6 @@ msgstr "把这段内容添加到我简历中合适的位置。请提出编辑建
 "\n"
 "{text}"
 
-#: src/features/applications/components/detail/next-step-card.tsx
-#: src/features/career/today.tsx
-#: src/features/career/workspace/debrief.tsx
-#: src/features/career/workspace/overview.tsx
-msgid "Add to calendar"
-msgstr "添加到日历"
-
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Add to pipeline"
 msgstr "添加到流程"
@@ -2368,7 +2344,7 @@ msgstr "AI 连接未加载。请重试后再生成。"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "AI couldn't fill the details. The posting is retained; complete the fields manually."
-msgstr "AI 无法填写详细信息。职位发布被保留；手动填写字段。"
+msgstr "AI 无法填写详细信息。招聘信息被保留；手动填写字段。"
 
 #: src/features/resume/share/format.ts
 msgid "AI edit"
@@ -2474,7 +2450,7 @@ msgstr "您的所有申请均已关闭"
 
 #: src/features/settings/account/data.tsx
 msgid "All your documents, applications and public links are deleted for good. This can't be undone."
-msgstr "您的所有文档、求职申请和公共链接都将被永久删除。此操作无法撤销。"
+msgstr "您的所有文档、求职申请和公开链接都将被永久删除。此操作无法撤销。"
 
 #: src/features/auth/pages/error.tsx
 msgid "Allow email access when the provider asks, or use another sign-in method."
@@ -2507,10 +2483,6 @@ msgstr "已有账户？<0>登录</0>"
 #: src/features/resume/editor/write/add-section.tsx
 msgid "Already in this resume"
 msgstr "已在此简历中"
-
-#: src/features/applications/components/add-application-dialog.tsx
-msgid "Already on a posting's page? The <0>browser helper</0> saves it from there."
-msgstr "已在职位公告页面？<0>浏览器助手</0>可直接从那里保存。"
 
 #: src/features/resume/editor/check/check-panel.tsx
 msgid "Also check the exported PDF"
@@ -2670,15 +2642,15 @@ msgstr "申请已添加"
 
 #: src/features/applications/use-application-actions.ts
 msgid "Application closed"
-msgstr "工作申请已关闭"
+msgstr "求职申请已关闭"
 
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Application date"
-msgstr "工作申请日期"
+msgstr "求职申请日期"
 
 #: src/features/applications/components/application-detail-sheet.tsx
 msgid "Application options"
-msgstr "工作申请选项"
+msgstr "求职申请选项"
 
 #: src/features/feedback/review-page.tsx
 msgid "Application progress"
@@ -2846,7 +2818,7 @@ msgstr "询问您的求职情况，或带上一项您想更好地表述的成就
 
 #: src/features/career/workspace/coach-sheet.tsx
 msgid "Ask anything about this job. The coach reads the posting, your notes and what you sent, and can see you're on the {tabName} tab."
-msgstr "关于这个职位，您可以问任何问题。教练会阅读职位公告、您的笔记和您发送的内容，并知道您正在“{tabName}”标签页。"
+msgstr "关于这个职位，您可以问任何问题。教练会阅读招聘信息、您的笔记和您发送的内容，并知道您正在“{tabName}”标签页。"
 
 #: src/features/applications/components/manage-lanes-sheet.tsx
 msgid "Ask each time"
@@ -2961,7 +2933,7 @@ msgstr "改为附加文件"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Attach the posting PDF (up to 10 MB)"
-msgstr "附加职位公告 PDF（最大 10 MB）"
+msgstr "附加招聘信息 PDF（最大 10 MB）"
 
 #: src/features/assistant/chat.ts
 msgid "Attach up to 10 files per message."
@@ -3138,6 +3110,10 @@ msgstr "通话之前"
 
 #: src/features/applications/interviews.ts
 msgid "Behavioral"
+msgstr "行为面试"
+
+#: src/features/applications/next-step.ts
+msgid "Behavioral interview"
 msgstr "行为面试"
 
 #: src/libs/locale.ts
@@ -3355,7 +3331,6 @@ msgstr "软件可以读取您的简历吗？"
 #: src/features/applications/components/manage-lanes-sheet.tsx
 #: src/features/assistant/remember-message.tsx
 #: src/features/assistant/save-posting.tsx
-#: src/features/assistant/translate-resume.tsx
 #: src/features/career/knowledge/facts.tsx
 #: src/features/career/knowledge/resume-facts.tsx
 #: src/features/career/knowledge/stories.tsx
@@ -3554,6 +3529,10 @@ msgstr "检查"
 msgid "check numbers and names before using it"
 msgstr "使用前请核对数字和名称"
 
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "Check supports English and Chinese"
+msgstr "检查支持英文和中文简历"
+
 #: src/features/assistant/tool-approvals.tsx
 msgid "Check that these facts support what the story claims before saving."
 msgstr "保存前，请检查这些事实是否支撑故事中的说法。"
@@ -3572,7 +3551,7 @@ msgstr "检查导出的文件是否包含您期望的所有内容，并且全部
 
 #: src/features/career/workspace/overview.tsx
 msgid "Check the posting against your experience"
-msgstr "对照您的经历检查职位公告"
+msgstr "对照您的经历检查招聘信息"
 
 #: src/features/career/workspace/fit.tsx
 msgid "Check this role against your evidence"
@@ -3687,6 +3666,10 @@ msgstr "选择要导入的文件"
 msgid "Choose a new password"
 msgstr "设置新密码"
 
+#: src/libs/error-message.ts
+msgid "Choose a new run time when rescheduling completed or canceled work."
+msgstr "重新安排已完成或已取消的任务时，请选择新的运行时间。"
+
 #: src/dialogs/auth/change-password.tsx
 msgid "Choose a password that's different from your current one."
 msgstr "请选择与当前密码不同的密码。"
@@ -3736,7 +3719,7 @@ msgstr "选择申请"
 
 #: src/features/applications/components/interview-dialog.tsx
 msgid "Choose an application…"
-msgstr "选择工作申请..."
+msgstr "选择求职申请..."
 
 #: src/features/career/workspace/practise.tsx
 msgid "Choose an audio file · up to 2 MB"
@@ -3873,7 +3856,6 @@ msgstr "关闭"
 #: src/features/applications/components/import-applications-sheet.tsx
 #: src/features/applications/components/interview-dialog.tsx
 #: src/features/applications/components/manage-lanes-sheet.tsx
-#: src/features/assistant/translate-resume.tsx
 #: src/features/career/coach.tsx
 #: src/features/career/knowledge/facts.tsx
 #: src/features/career/knowledge/resume-facts.tsx
@@ -4094,7 +4076,7 @@ msgstr "切换以比较"
 
 #: src/features/career/workspace/practise.tsx
 msgid "Compared with your stories and the posting."
-msgstr "已与您的故事和职位公告对照。"
+msgstr "已与您的故事和招聘信息对照。"
 
 #: src/features/career/workspace/practise.tsx
 msgid "Compared with your stories."
@@ -4102,7 +4084,7 @@ msgstr "已与您的故事对照。"
 
 #: src/features/assistant/assistant-panel.tsx
 msgid "Compares your resume with the posting"
-msgstr "将您的简历与职位发布进行比较"
+msgstr "将您的简历与招聘信息进行比较"
 
 #. placeholder {0}: part.label
 #: src/features/career/knowledge/stories.tsx
@@ -4257,6 +4239,10 @@ msgstr "完整显示"
 msgid "Content"
 msgstr "内容"
 
+#: src/features/ats-checker/checker.tsx
+msgid "Content checks support English and Chinese resumes."
+msgstr "内容检查支持英文和中文简历。"
+
 #: src/dialogs/resume/template/data.ts
 msgctxt "Template style tag"
 msgid "Content creator"
@@ -4354,7 +4340,7 @@ msgstr "复制样式表"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Copy the entire job description from the posting and paste it below. We'll fill in the fields for you and keep the text with this application for a fit check and tailoring."
-msgstr "从职位公告中复制完整的职位描述并粘贴到下方。我们会为您填写各字段，并将文本与此申请一起保存，用于匹配度检查和定制。"
+msgstr "从招聘信息中复制完整的职位描述并粘贴到下方。我们会为您填写各字段，并将文本与此申请一起保存，用于匹配度检查和定制。"
 
 #: src/features/ats-checker/messages.ts
 msgid "Copy the text out of the exported file and read it through; fix anything that arrives in the wrong place."
@@ -4409,7 +4395,7 @@ msgstr "无法附加文件。请重试。"
 
 #: src/features/settings/account/profile.tsx
 msgid "Couldn't change the email. Try again."
-msgstr "无法更改电子邮件。再试一次。"
+msgstr "无法更改邮箱。再试一次。"
 
 #: src/features/career/workspace/prepare.tsx
 msgid "Couldn't change the schedule. Try again."
@@ -4752,7 +4738,7 @@ msgstr "无法阅读此页：{0}"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Couldn't read this page. Paste the posting text."
-msgstr "无法读取此页面。请粘贴职位公告文本。"
+msgstr "无法读取此页面。请粘贴招聘信息文本。"
 
 #: src/features/auth/pages/error.tsx
 msgid "Couldn't read your profile from the provider."
@@ -4865,7 +4851,7 @@ msgstr "无法保存备注。请重试。"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Couldn't save the posting. Try again."
-msgstr "无法保存职位发布。请重试。"
+msgstr "无法保存招聘信息。请重试。"
 
 #: src/features/career/knowledge/stories.tsx
 msgid "Couldn't save the story. Try again."
@@ -4924,7 +4910,7 @@ msgstr "无法安排面试。请重试。"
 
 #: src/features/settings/account/profile.tsx
 msgid "Couldn't send the email. Try again."
-msgstr "无法发送电子邮件。再试一次。"
+msgstr "无法发送邮箱。再试一次。"
 
 #: src/features/auth/pages/forgot-password.tsx
 msgid "Couldn't send the password reset email. Try again."
@@ -5024,7 +5010,7 @@ msgstr "无法更新申请。请重试。"
 #: src/features/applications/components/list-view.tsx
 #: src/features/applications/use-application-actions.ts
 msgid "Couldn't update the applications. Try again."
-msgstr "无法更新职位申请。再试一次。"
+msgstr "无法更新求职申请。再试一次。"
 
 #: src/features/applications/components/interview-dialog.tsx
 msgid "Couldn't update the interview. Try again."
@@ -5032,7 +5018,7 @@ msgstr "无法更新面试。请重试。"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Couldn't update the posting. Try again."
-msgstr "无法更新职位公告。请重试。"
+msgstr "无法更新招聘信息。请重试。"
 
 #: src/features/resume/preview/preview.browser.tsx
 msgid "Couldn't update the preview. The last working version is still shown. Edit anything to try again."
@@ -5113,10 +5099,6 @@ msgstr "创建账户后，您以访客身份创建的内容会迁移到其中。
 #: src/features/documents/new-document-dialog.tsx
 msgid "Create and open"
 msgstr "创建并打开"
-
-#: src/features/assistant/translate-resume.tsx
-msgid "Create language copy"
-msgstr "创建其他语言副本"
 
 #: src/features/auth/email-text.ts
 msgid "Create new password"
@@ -5471,8 +5453,8 @@ msgid "Delete the {0} application permanently?"
 msgstr "永久删除 {0} 申请？"
 
 #: src/features/applications/components/detail/activity.tsx
-msgid "Delete the {kind} interview on {date}?"
-msgstr "删除 {date} 的{kind}面试？"
+msgid "Delete the {kind} on {date}?"
+msgstr "删除{date}的{kind}？"
 
 #: src/features/career/workspace/coach-sheet.tsx
 msgid "Delete this conversation"
@@ -5721,10 +5703,6 @@ msgstr "下载与历史记录"
 msgid "Download and history"
 msgstr "下载和历史记录"
 
-#: src/features/applications/calendar.ts
-msgid "Download cancellation"
-msgstr "下载取消文件"
-
 #: src/features/applications/components/export-applications-sheet.tsx
 msgid "Download CSV"
 msgstr "下载 CSV"
@@ -5767,7 +5745,7 @@ msgstr "草稿"
 
 #: src/features/assistant/assistant-panel.tsx
 msgid "Draft a follow-up email"
-msgstr "起草后续电子邮件"
+msgstr "起草后续邮箱"
 
 #: src/features/career/today.tsx
 msgid "Draft a note"
@@ -5872,7 +5850,7 @@ msgstr "每个获得反馈的回答都保存在这里，最新的在前。"
 
 #: src/features/career/workspace/fit.tsx
 msgid "Each requirement in the posting is checked against the facts and stories in your Knowledge. Gaps show as missing evidence, never missing ability."
-msgstr "职位公告中的每项要求都会与您知识库中的事实和故事对照。差距显示为缺少证据，而绝不是缺少能力。"
+msgstr "招聘信息中的每项要求都会与您知识库中的事实和故事对照。差距显示为缺少证据，而绝不是缺少能力。"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Each requirement, with the evidence for it"
@@ -5976,7 +5954,7 @@ msgstr "先编辑"
 #: src/features/career/workspace/overview.tsx
 #: src/features/career/workspace/prepare.tsx
 msgid "Edit interview"
-msgstr "编辑采访"
+msgstr "编辑面试"
 
 #: src/features/applications/components/detail/activity.tsx
 msgid "Edit interview…"
@@ -6016,7 +5994,7 @@ msgstr "编辑故事"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "Edit the email"
-msgstr "编辑电子邮件"
+msgstr "编辑邮箱"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "Edit the link"
@@ -6024,7 +6002,7 @@ msgstr "编辑链接"
 
 #: src/features/applications/components/detail/next-step-card.tsx
 msgid "Edit this interview…"
-msgstr "编辑本次采访..."
+msgstr "编辑本次面试…"
 
 #: src/features/documents/documents-page.tsx
 msgid "Edited"
@@ -6094,7 +6072,7 @@ msgstr "高效"
 #: src/features/resume/editor/write/basics-card.tsx
 #: src/features/settings/account/profile.tsx
 msgid "Email"
-msgstr "电子邮件"
+msgstr "邮箱"
 
 #: src/features/applications/components/detail/contacts.tsx
 msgid "Email (optional)"
@@ -6109,7 +6087,7 @@ msgstr "电子邮箱地址"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "Email address won't be recognized"
-msgstr "电子邮件地址将无法被识别"
+msgstr "邮箱地址将无法被识别"
 
 #: src/features/career/schedule-sheet.tsx
 msgid "Email copies are unavailable on this server. In-app notifications still appear in Today."
@@ -6122,7 +6100,7 @@ msgstr "邮箱或用户名"
 
 #: src/features/applications/components/detail/next-step-card.tsx
 msgid "Email the recruiter"
-msgstr "给招聘人员发电子邮件"
+msgstr "给招聘人员发邮箱"
 
 #: src/features/ats-checker/messages.ts
 msgid "Embed all fonts when exporting, so characters map the way you intended."
@@ -6176,7 +6154,7 @@ msgstr "增强阅读不可用；使用内置阅读器。"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Enhanced reading was unavailable. The built-in reader retrieved this posting."
-msgstr "增强阅读不可用。内置阅读器检索到了该职位发布。"
+msgstr "增强阅读不可用。内置阅读器检索到了该招聘信息。"
 
 #: src/features/career/knowledge/preferences.tsx
 msgid "Enter a full amount, such as 95000. Your previous amount is unchanged."
@@ -6304,7 +6282,7 @@ msgstr "同一类型的每个部分"
 
 #: src/features/ats-checker/report/jd-coverage.tsx
 msgid "Every term the posting stresses is already there."
-msgstr "招聘启事强调的每个术语都已经存在。"
+msgstr "招聘信息强调的每个术语都已经存在。"
 
 #: src/features/career/schedule-sheet.tsx
 msgid "Every week"
@@ -6491,7 +6469,7 @@ msgstr "反馈"
 
 #: src/features/career/workspace/practise.tsx
 msgid "Feedback · compared with your stories and the posting"
-msgstr "反馈 · 与您的故事和职位公告对比"
+msgstr "反馈 · 与您的故事和招聘信息对比"
 
 #: src/features/career/workspace/practise.tsx
 msgid "Feedback on an answer needs AI."
@@ -6542,11 +6520,11 @@ msgstr "填充字段"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Filled in what we could from the posting."
-msgstr "已根据职位发布尽量填充。"
+msgstr "已根据招聘信息尽量填充。"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Filled the role and company from the posting's first line. Review them before saving."
-msgstr "已根据职位公告的第一行填写职位和公司。保存前请检查。"
+msgstr "已根据招聘信息的第一行填写职位和公司。保存前请检查。"
 
 #: src/features/documents/import/import-page.tsx
 msgid "Filling in entries"
@@ -6775,7 +6753,7 @@ msgstr "例如：改写之前"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/notes.tsx
 msgid "For example, where you sent this resume, or links to the postings."
-msgstr "例如，您把这份简历发给了哪里，或职位公告的链接。"
+msgstr "例如，您把这份简历发给了哪里，或招聘信息的链接。"
 
 #. placeholder {0}: requirement.text
 #: src/features/career/workspace/fit.tsx
@@ -6854,15 +6832,15 @@ msgstr "找到 {0, plural, other {# 个部分}}和 {1, plural, other {# 个条�
 #. placeholder {1}: stamp(row.discoverySource.checkedAt, now)
 #: src/features/career/today.tsx
 msgid "Found for “{0}” · posting checked {1}"
-msgstr "通过“{0}”找到 · 职位公告检查于 {1}"
+msgstr "通过“{0}”找到 · 招聘信息检查于 {1}"
 
 #: src/libs/orpc/ai-consent.ts
 msgid "Found posting links are read by 职页 and the sites being read."
-msgstr "找到的职位公告链接由职页及被读取的网站读取。"
+msgstr "找到的招聘信息链接由职页及被读取的网站读取。"
 
 #: src/libs/orpc/ai-consent.ts
 msgid "Found posting links are read by 职页 and, when needed, {reader} and the sites being read. The reader may charge."
-msgstr "找到的职位公告链接由职页读取，必要时还会由 {reader} 及被读取的网站读取。阅读器可能会收费。"
+msgstr "找到的招聘信息链接由职页读取，必要时还会由 {reader} 及被读取的网站读取。阅读器可能会收费。"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Found the role and company on the page. Review the details before saving."
@@ -6928,7 +6906,7 @@ msgstr "来自“{0}”"
 
 #: src/features/career/workspace/fit.tsx
 msgid "From <0>Preferences</0>. A question mark means the posting doesn't say."
-msgstr "来自<0>偏好</0>。问号表示职位公告未说明。"
+msgstr "来自<0>偏好</0>。问号表示招聘信息未说明。"
 
 #: src/features/career/knowledge/facts.tsx
 msgid "From a debrief"
@@ -7370,7 +7348,7 @@ msgstr "效果如何？"
 
 #: src/features/applications/components/insights-view.tsx
 msgid "How far applications get"
-msgstr "工作申请进展如何"
+msgstr "求职申请进展如何"
 
 #: src/features/career/knowledge/facts.tsx
 msgid "How it's used"
@@ -7697,12 +7675,6 @@ msgstr "实习"
 msgid "Interview"
 msgstr "面试"
 
-#. placeholder {0}: application.role
-#. placeholder {1}: application.company
-#: src/features/applications/calendar.ts
-msgid "Interview · {0}, {1}"
-msgstr "面试 · {0}, {1}"
-
 #: src/features/career/today.tsx
 msgid "Interview · {when} · {inDays}"
 msgstr "面试 · {when} · {inDays}"
@@ -7711,7 +7683,6 @@ msgstr "面试 · {when} · {inDays}"
 msgid "Interview {time}"
 msgstr "面试 {time}"
 
-#: src/features/applications/calendar.ts
 #: src/features/applications/components/interview-dialog.tsx
 msgid "Interview deleted"
 msgstr "面试已删除"
@@ -7808,6 +7779,10 @@ msgstr "问题{0}：{1}"
 msgid "Issue ignored"
 msgstr "问题被忽略"
 
+#: src/features/resume/editor/check/actions.ts
+msgid "Issue restored"
+msgstr "问题已恢复"
+
 #: src/features/resume/editor/write/entries.tsx
 msgid "Issuer"
 msgstr "签发机构"
@@ -7849,11 +7824,11 @@ msgstr "它可能已被移动，或已不存在。"
 
 #: src/features/career/workspace/coach-sheet.tsx
 msgid "It reads the posting, your notes and what you sent, and knows you are on {tabName}."
-msgstr "它会读取职位公告、您的笔记和您发送的内容，并知道您在{tabName}。"
+msgstr "它会读取招聘信息、您的笔记和您发送的内容，并知道您在{tabName}。"
 
 #: src/features/applications/components/interview-dialog.tsx
 msgid "It will show on the application's timeline and on the calendar."
-msgstr "它将显示在工作申请的时间表和日历上。"
+msgstr "它将显示在求职申请的时间表和日历上。"
 
 #: src/features/applications/components/application-detail-sheet.tsx
 msgid "It's optional. Leave it unselected if you didn't send one."
@@ -7866,10 +7841,6 @@ msgstr "此项可选。您选择的内容会按发送时的样子保留，永不
 #: src/features/applications/components/detail/activity.tsx
 msgid "It's removed from the timeline for good."
 msgstr "它已从时间线中永久删除。"
-
-#: src/features/applications/components/detail/activity.tsx
-msgid "It's removed from this application. Download a cancellation afterward to update your calendar."
-msgstr "面试将从此求职申请中移除。之后请下载取消文件以更新日历。"
 
 #: src/libs/locale.ts
 msgid "Italian"
@@ -7922,7 +7893,7 @@ msgstr "职位链接"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Job link or posting text"
-msgstr "职位链接或职位发布文本"
+msgstr "职位链接或招聘信息文本"
 
 #: src/features/ats-checker/checker.tsx
 #: src/features/resume/editor/check/check-panel.tsx
@@ -7932,15 +7903,15 @@ msgstr "职位匹配"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Job posting"
-msgstr "职位发布"
+msgstr "招聘信息"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Job posting (optional)"
-msgstr "职位公告（可选）"
+msgstr "招聘信息（可选）"
 
 #: src/features/ats-checker/checker.tsx
 msgid "Job posting <0>optional · adds a keyword match</0>"
-msgstr "职位公告 <0>可选 · 增加关键词匹配</0>"
+msgstr "招聘信息 <0>可选 · 增加关键词匹配</0>"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Job posting link"
@@ -7948,7 +7919,7 @@ msgstr "招聘信息链接"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Job search failed. Try again or paste a posting link."
-msgstr "职位搜索失败。请重试或粘贴职位发布链接。"
+msgstr "职位搜索失败。请重试或粘贴招聘信息链接。"
 
 #: src/features/applications/components/insights-view.tsx
 msgid "Job search pipeline"
@@ -8003,7 +7974,7 @@ msgstr "保留副本并重新加载"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Keep a copy of the posting in case it changes or is taken down."
-msgstr "保留职位公告的副本，以防内容更改或被移除。"
+msgstr "保留招聘信息的副本，以防内容更改或被移除。"
 
 #: src/features/ats-checker/messages.ts
 msgid "Keep a single address, so software does not have to guess which one to use."
@@ -8208,7 +8179,6 @@ msgstr "标签"
 msgid "Landscape"
 msgstr "横向"
 
-#: src/features/assistant/translate-resume.tsx
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/command-palette/pages/preferences/language.tsx
 #: src/features/resume/editor/write/entries.tsx
@@ -8225,6 +8195,10 @@ msgstr "语言和日期"
 #: src/features/settings/preferences.tsx
 msgid "Language and time"
 msgstr "语言和时间"
+
+#: src/features/ats-checker/checker.tsx
+msgid "Language-specific checks support English and Chinese resumes. This file was checked for readability, layout and contact details only."
+msgstr "语言相关检查支持英文和中文简历。此文件仅检查了可读性、版式和联系方式。"
 
 #: src/features/homepage/marketing-layout.tsx
 msgid "Language: {language}"
@@ -8297,7 +8271,7 @@ msgstr "页面四周至少留出半英寸的边距。"
 
 #: src/features/settings/ai/provider-fields.tsx
 msgid "Leave either field empty to use the model above. Fast handles resume import, Improve and reading job postings; capable handles the assistant and letter drafts."
-msgstr "任一字段留空则使用上方的模型。快速模型负责简历导入、提升和读取职位公告；强力模型负责助手和求职信草稿。"
+msgstr "任一字段留空则使用上方的模型。快速模型负责简历导入、提升和读取招聘信息；强力模型负责助手和求职信草稿。"
 
 #: src/features/settings/ai/provider-fields.tsx
 msgid "Leave empty to keep the saved key"
@@ -8380,7 +8354,7 @@ msgstr "允许教练通过您的网络搜索服务搜索公开网页"
 
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
 msgid "Letter"
-msgstr "Letter"
+msgstr "Letter（美式信纸）"
 
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
@@ -8439,15 +8413,15 @@ msgid "Light theme"
 msgstr "浅色主题"
 
 #. placeholder {0}: time.format(interview.at, { weekday: "long" })
-#. placeholder {1}: interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)
+#. placeholder {1}: interviewStepTitle(interview.kind).toLocaleLowerCase(time.locale)
 #. placeholder {2}: application.company
 #: src/features/career/workspace/practise.tsx
-msgid "Likely questions for {0}'s {1} interview. They are simulated, not from {2}."
-msgstr "{0}{1}面试的可能问题。这些是模拟的，并非来自 {2}。"
+msgid "Likely questions for {0}'s {1}. They are simulated, not from {2}."
+msgstr "{0}{1}的可能问题。这些是模拟的，并非来自 {2}。"
 
 #: src/features/assistant/assistant-panel.tsx
 msgid "Likely questions, from the posting and your resume"
-msgstr "招聘启事和简历中可能出现的问题"
+msgstr "招聘信息和简历中可能出现的问题"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/typography.tsx
 msgid "Line height"
@@ -8490,11 +8464,11 @@ msgstr "链接地址"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Link an application"
-msgstr "链接职位申请"
+msgstr "链接求职申请"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Link an application…"
-msgstr "链接工作申请..."
+msgstr "链接求职申请..."
 
 #: src/features/auth/pages/forgot-password.tsx
 msgid "Link expired"
@@ -8510,7 +8484,7 @@ msgstr "稍后关联"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Link or posting text"
-msgstr "链接或职位公告文本"
+msgstr "链接或招聘信息文本"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Link this resume"
@@ -8518,11 +8492,11 @@ msgstr "关联这份简历"
 
 #: src/features/documents/document-actions.tsx
 msgid "Link to application"
-msgstr "职位申请链接"
+msgstr "求职申请链接"
 
 #: src/features/documents/document-actions.tsx
 msgid "Link to application…"
-msgstr "职位申请链接..."
+msgstr "求职申请链接..."
 
 #: src/features/resume/editor/check/issues.ts
 msgid "Link updated"
@@ -8800,10 +8774,6 @@ msgstr "让可见文字和实际链接指向的地址保持一致。"
 msgid "Make them visibly larger, bolder or capitalized."
 msgstr "把它们改得明显更大、更粗或全部大写。"
 
-#: src/features/assistant/translate-resume.tsx
-msgid "Makes a copy named “{copyName}” and opens it with a request ready for the assistant. Nothing is sent until you send it."
-msgstr "创建名为“{copyName}”的副本，并打开它，附带已为助手准备好的请求。在您发送之前不会发送任何内容。"
-
 #: src/libs/locale.ts
 msgid "Malay"
 msgstr "马来语"
@@ -8931,7 +8901,7 @@ msgstr "匹配系统主题"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Match this posting"
-msgstr "匹配此职位发布"
+msgstr "匹配此招聘信息"
 
 #. placeholder {0}: resume.data.name
 #. placeholder {1}: sent ? t` (sent ${sent})` : ""
@@ -8946,7 +8916,7 @@ msgstr "匹配 {0}"
 
 #: src/features/career/today.tsx
 msgid "Matches are words your preferences share with the posting, not a checked salary, workplace or eligibility. Track it, then open Fit."
-msgstr "匹配项是您的偏好与职位公告共有的词语，并非经核实的薪资、工作方式或资格。先跟踪它，然后打开匹配度。"
+msgstr "匹配项是您的偏好与招聘信息共有的词语，并非经核实的薪资、工作方式或资格。先跟踪它，然后打开匹配度。"
 
 #: src/features/career/shared.tsx
 msgid "Matching your facts"
@@ -9100,7 +9070,7 @@ msgstr "更多选择"
 
 #: src/features/ats-checker/messages.ts
 msgid "More than one email address appears."
-msgstr "出现了不止一个电子邮件地址。"
+msgstr "出现了不止一个邮箱地址。"
 
 #: src/features/settings/ai/web-access.tsx
 msgid "More: Remove connection"
@@ -9126,7 +9096,7 @@ msgstr "大多数条目没有日期。"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "Most systems file candidates by email address."
-msgstr "大多数系统通过电子邮件地址对候选人进行归档。"
+msgstr "大多数系统通过邮箱地址对候选人进行归档。"
 
 #: src/features/ats-checker/checker.tsx
 msgid "Mostly readable"
@@ -9230,7 +9200,7 @@ msgstr "向上移动"
 
 #: src/features/ats-checker/messages.ts
 msgid "Move your email and phone number to the top of page one."
-msgstr "把您的电子邮件和电话号码移到第一页顶部。"
+msgstr "把您的邮箱和电话号码移到第一页顶部。"
 
 #. placeholder {0}: i18n.date(item.trashedAt, { day: "numeric", month: "short" })
 #: src/features/trash/trash-page.tsx
@@ -9282,18 +9252,34 @@ msgstr "柔和侧栏"
 
 #. Label for full name input on registration form
 #: src/dialogs/resume/index.tsx
-#: src/features/applications/components/detail/contacts.tsx
-#: src/features/applications/components/interview-dialog.tsx
 #: src/features/applications/components/manage-lanes-sheet.tsx
 #: src/features/auth/pages/register.tsx
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/documents/documents-page.tsx
 #: src/features/documents/inline-name-input.tsx
 #: src/features/documents/new-document-dialog.tsx
-#: src/features/resume/editor/check/parser-view.tsx
 #: src/features/resume/editor/write/entries.tsx
-#: src/features/settings/account/profile.tsx
 #: src/features/settings/ai/provider-fields.tsx
+msgid "Name"
+msgstr "名称"
+
+#: src/features/settings/account/profile.tsx
+msgctxt "Account holder's name"
+msgid "Name"
+msgstr "姓名"
+
+#: src/features/resume/editor/check/parser-view.tsx
+msgctxt "Contact name in parsed resume"
+msgid "Name"
+msgstr "姓名"
+
+#: src/features/applications/components/detail/contacts.tsx
+msgctxt "Contact's name"
+msgid "Name"
+msgstr "姓名"
+
+#: src/features/applications/components/interview-dialog.tsx
+msgctxt "Interview participant's name"
 msgid "Name"
 msgstr "姓名"
 
@@ -9340,7 +9326,7 @@ msgstr "姓名、邮箱、密码、通行密钥、您的数据"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "Name, email, phone and location are found, and links are full addresses."
-msgstr "找到姓名、电子邮件、电话和位置，链接是完整地址。"
+msgstr "找到姓名、邮箱、电话和位置，链接是完整地址。"
 
 #: src/features/resume/editor/write/section-view.tsx
 msgid "Name, level and keywords run on one row. Uses 1 column."
@@ -9554,7 +9540,7 @@ msgstr "还没有账户？请先创建一个，文件会等着您。"
 
 #: src/features/applications/components/interview-dialog.tsx
 msgid "No active applications."
-msgstr "没有有效的工作申请。"
+msgstr "没有有效的求职申请。"
 
 #: src/libs/orpc/ai-consent.ts
 msgid "No AI provider is used for this operation."
@@ -9567,11 +9553,11 @@ msgstr "本周未记录 AI 请求尝试。"
 #. placeholder {0}: query.trim()
 #: src/routes/dashboard/applications/index.tsx
 msgid "No applications match “{0}”."
-msgstr "没有与“{0}”匹配的职位申请。"
+msgstr "没有与“{0}”匹配的求职申请。"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "No applications yet"
-msgstr "还没有工作申请"
+msgstr "还没有求职申请"
 
 #: src/features/documents/document-actions.tsx
 #: src/features/settings/ai/next-steps.tsx
@@ -9634,11 +9620,11 @@ msgstr "未找到教育经历部分。"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "No email address"
-msgstr "没有电子邮件地址"
+msgstr "没有邮箱地址"
 
 #: src/features/ats-checker/messages.ts
 msgid "No email address was found."
-msgstr "未找到电子邮件地址。"
+msgstr "未找到邮箱地址。"
 
 #: src/features/resume/editor/write/section-view.tsx
 msgid "No entries yet"
@@ -9826,7 +9812,7 @@ msgstr "没有符合筛选条件的模板。"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "No terms stood out in this posting."
-msgstr "这份招聘启事中没有任何突出的条款。"
+msgstr "这份招聘信息中没有任何突出的条款。"
 
 #: src/features/ats-checker/checker.tsx
 #: src/features/ats-checker/messages.ts
@@ -9949,7 +9935,7 @@ msgstr "未关联职位"
 
 #: src/features/applications/components/application-detail-sheet.tsx
 msgid "Not listed in the posting"
-msgstr "职位公告中未列出"
+msgstr "招聘信息中未列出"
 
 #: src/features/career/shared.tsx
 msgid "Not now"
@@ -10388,6 +10374,10 @@ msgstr "如果网页访问服务拒绝密钥或配额已用尽，只会向此 AI
 msgid "Onsite"
 msgstr "现场面试"
 
+#: src/features/applications/next-step.ts
+msgid "Onsite interview"
+msgstr "现场面试"
+
 #. placeholder {0}: Math.round(color.a * 100)
 #: src/components/input/color-picker.tsx
 msgid "Opacity {0}%"
@@ -10447,7 +10437,7 @@ msgstr "打开面试准备"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Open it, or update only its posting details from this link."
-msgstr "打开它，或仅通过此链接更新其职位公告详情。"
+msgstr "打开它，或仅通过此链接更新其招聘信息详情。"
 
 #: src/features/career/workspace/overview.tsx
 msgid "Open Library"
@@ -10546,7 +10536,7 @@ msgstr "或"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Or <0>paste the posting text</0>"
-msgstr "或<0>粘贴职位公告文本</0>"
+msgstr "或<0>粘贴招聘信息文本</0>"
 
 #: src/features/ats-checker/checker.tsx
 msgid "or drop it here · up to 25 MB"
@@ -10590,11 +10580,11 @@ msgstr "整理"
 
 #: src/features/applications/components/application-detail-sheet.tsx
 msgid "Original posting (PDF)"
-msgstr "原始职位公告（PDF）"
+msgstr "原始招聘信息（PDF）"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Original posting PDF"
-msgstr "原始职位公告 PDF"
+msgstr "原始招聘信息 PDF"
 
 #: src/features/resume/editor/write/rich-text-editor-field.tsx
 #: src/features/resume/editor/write/rich-text-editor.tsx
@@ -10610,6 +10600,10 @@ msgstr "其他"
 #: src/features/assistant/assistant-panel.tsx
 msgid "Other documents · {0}"
 msgstr "其他文件·{0}"
+
+#: src/features/applications/next-step.ts
+msgid "Other interview"
+msgstr "其他面试"
 
 #: src/features/auth/pages/forgot-password.tsx
 msgid "Other ways back in"
@@ -10819,7 +10813,7 @@ msgstr "密码已设置。现在您也可以用它登录。"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Paste a job link or posting, then check the role and company."
-msgstr "粘贴职位链接或职位发布，然后检查职位和公司。"
+msgstr "粘贴职位链接或招聘信息，然后检查职位和公司。"
 
 #: src/features/career/today.tsx
 msgid "Paste a job link, and this page tracks it from the first stage to the offer."
@@ -10828,7 +10822,7 @@ msgstr "粘贴一个职位链接，这里会从第一阶段一直跟踪到录用
 #: src/features/career/today.tsx
 #: src/routes/dashboard/applications/index.tsx
 msgid "Paste a job link. The posting is kept, so Check, the assistant and your letter can use it."
-msgstr "粘贴职位链接。职位公告会被保留，供检查、助手和您的求职信使用。"
+msgstr "粘贴职位链接。招聘信息会被保留，供检查、助手和您的求职信使用。"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Paste a job posting…"
@@ -10844,7 +10838,7 @@ msgstr "在此粘贴完整的职位描述…"
 
 #: src/features/settings/ai/web-access.tsx
 msgid "Paste the posting text or a public link to continue. The built-in reader remains available."
-msgstr "粘贴职位公告文本或公开链接以继续。内置阅读器仍然可用。"
+msgstr "粘贴招聘信息文本或公开链接以继续。内置阅读器仍然可用。"
 
 #: src/features/ats-checker/checker.tsx
 msgid "Paste the posting to see which of its terms your resume already has."
@@ -11063,29 +11057,29 @@ msgstr "职位在前"
 
 #: src/features/career/workspace/saved.tsx
 msgid "posting"
-msgstr "职位公告"
+msgstr "招聘信息"
 
 #: src/features/applications/components/application-detail-sheet.tsx
 #: src/features/career/workspace/fit.tsx
 #: src/features/career/workspace/overview.tsx
 msgid "Posting"
-msgstr "职位公告"
+msgstr "招聘信息"
 
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Posting source"
-msgstr "职位发布来源"
+msgstr "招聘信息来源"
 
 #: src/features/career/workspace/fit-local.tsx
 msgid "posting terms appear in your resume"
-msgstr "职位公告术语出现在您的简历中"
+msgstr "招聘信息术语出现在您的简历中"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Posting terms in your resume"
-msgstr "简历中的职位发布条款"
+msgstr "简历中的招聘信息条款"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Posting text"
-msgstr "职位公告文本"
+msgstr "招聘信息文本"
 
 #: src/features/ai/usage.tsx
 #: src/features/career/workspace/practise.tsx
@@ -11125,10 +11119,6 @@ msgstr "为 {0} 练习。问题是模拟的，并非来自 {1}。"
 msgid "Practice for which interview?"
 msgstr "要为哪场面试练习？"
 
-#: src/features/career/workspace/debrief.tsx
-msgid "Practice for your {company} interviews."
-msgstr "为您在 {company} 的面试做练习。"
-
 #: src/features/career/workspace/practise.tsx
 msgid "Practice general questions"
 msgstr "练习一般问题"
@@ -11155,7 +11145,7 @@ msgstr "练习此故事"
 
 #: src/features/career/workspace/practise.tsx
 msgid "Practice without an application"
-msgstr "无需职位申请即可练习"
+msgstr "无需求职申请即可练习"
 
 #. placeholder {0}: time.date(practice.createdAt)
 #: src/features/career/workspace/overview.tsx
@@ -11168,11 +11158,11 @@ msgstr "今天已练习"
 
 #. placeholder {0}: selectedStory.data.title
 #. placeholder {1}: time.format(interview.at, { weekday: "long" })
-#. placeholder {2}: interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)
+#. placeholder {2}: interviewStepTitle(interview.kind).toLocaleLowerCase(time.locale)
 #. placeholder {3}: application.company
 #: src/features/career/workspace/practise.tsx
-msgid "Practicing your story “{0}” for {1}'s {2} interview. The question is simulated, not from {3}."
-msgstr "正在为{1}的{2}面试练习您的故事“{0}”。问题是模拟的，并非来自 {3}。"
+msgid "Practicing your story “{0}” for {1}'s {2}. The question is simulated, not from {3}."
+msgstr "正在为{1}的{2}练习您的故事“{0}”。问题是模拟的，并非来自 {3}。"
 
 #. placeholder {0}: selectedStory.data.title
 #. placeholder {1}: application.company
@@ -11436,7 +11426,7 @@ msgstr "紫色"
 
 #: src/features/ats-checker/messages.ts
 msgid "Put a plain email address near the top of the first page. It is what most systems file you under."
-msgstr "在第一页顶部附近放一个纯文本的电子邮件地址。大多数系统正是用它来归档您的资料。"
+msgstr "在第一页顶部附近放一个纯文本的邮箱地址。大多数系统正是用它来归档您的资料。"
 
 #: src/features/resume/editor/write/rich-text-editor-field.tsx
 msgid "Put the caret in a line to improve it"
@@ -11542,7 +11532,7 @@ msgstr "读取"
 #. placeholder {1}: readAI.model
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Read it sends this posting to {0} · {1}. Public links also go to the reader and the site being read."
-msgstr "读取会将此职位公告发送到 {0} · {1}。公开链接还会发送给阅读器和被读取的网站。"
+msgstr "读取会将此招聘信息发送到 {0} · {1}。公开链接还会发送给阅读器和被读取的网站。"
 
 #: src/features/documents/import/import-page.tsx
 msgid "Read on this device"
@@ -11551,7 +11541,7 @@ msgstr "在此设备上读取"
 #: src/features/ai/usage.tsx
 #: src/features/career/today.tsx
 msgid "Read posting"
-msgstr "阅读职位发布"
+msgstr "阅读招聘信息"
 
 #: src/features/career/workspace/practise.tsx
 msgid "Read questions with"
@@ -11587,7 +11577,7 @@ msgstr "可读性"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Reading a posting needs AI."
-msgstr "读取职位公告需要 AI。"
+msgstr "读取招聘信息需要 AI。"
 
 #: src/features/settings/ai/web-access.tsx
 msgid "Reading failed"
@@ -11619,7 +11609,7 @@ msgstr "正在阅读 PDF..."
 
 #: src/features/career/shared.tsx
 msgid "Reading the posting"
-msgstr "正在阅读职位公告"
+msgstr "正在阅读招聘信息"
 
 #: src/features/applications/components/add-application-dialog.tsx
 #: src/features/applications/components/application-form-sheet.tsx
@@ -11714,7 +11704,7 @@ msgstr "重新录音"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Record application"
-msgstr "记录工作申请"
+msgstr "记录求职申请"
 
 #: src/features/career/workspace/practise.tsx
 msgid "Record your answer"
@@ -12080,7 +12070,7 @@ msgstr "重新排序 {title}。拖动，或按 Option 和方向键"
 #. placeholder {0}: jd.stuffedTerms.join(", ")
 #: src/features/ats-checker/report/jd-coverage.tsx
 msgid "Repeated far more often than the posting itself uses them: {0}. Recruiters notice."
-msgstr "这些词出现的频率远高于招聘启事本身：{0}。招聘人员会注意到这一点。"
+msgstr "这些词出现的频率远高于招聘信息本身：{0}。招聘人员会注意到这一点。"
 
 #: src/features/applications/components/import-applications-sheet.tsx
 #: src/features/resume/editor/write/improve.tsx
@@ -12699,7 +12689,6 @@ msgid "Save this fact: {0}"
 msgstr "保存此事实：{0}"
 
 #: src/features/assistant/accept-on-copy.ts
-#: src/features/assistant/translate-resume.tsx
 #: src/features/resume/editor/check/job-match.tsx
 #: src/routes/builder/$resumeId/-components/document-menu.tsx
 msgid "Save this resume's changes before copying it."
@@ -12719,7 +12708,7 @@ msgstr "保存到笔记"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Save to the application"
-msgstr "保存到职位申请表"
+msgstr "保存到求职申请表"
 
 #: src/features/resume/share/history-tab.tsx
 msgid "Save version"
@@ -12990,7 +12979,7 @@ msgstr "搜索和读取 · {connectedProvider}"
 
 #: src/features/command-palette/pages/navigation.tsx
 msgid "Search applications"
-msgstr "搜索职位申请"
+msgstr "搜索求职申请"
 
 #: src/features/command-palette/pages/navigation.tsx
 msgid "Search assistant conversations"
@@ -13041,7 +13030,7 @@ msgstr "搜索或跳转到…"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Search postings"
-msgstr "搜索职位公告"
+msgstr "搜索招聘信息"
 
 #: src/features/settings/ai/web-access.tsx
 msgid "Search provider"
@@ -13115,11 +13104,11 @@ msgstr "使用服务器的搜索进行搜索，并使用 {connectedProvider} 读
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Searching job postings…"
-msgstr "正在搜索职位发布..."
+msgstr "正在搜索招聘信息..."
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Searching postings needs a web search service."
-msgstr "搜索职位公告需要网络搜索服务。"
+msgstr "搜索招聘信息需要网络搜索服务。"
 
 #: src/features/career/coach-chat.tsx
 msgid "Searching the web"
@@ -13929,7 +13918,7 @@ msgstr "柔和强调色"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "Some application systems ask for one before you can apply."
-msgstr "有些职位申请系统要求先填写电话号码才能申请。"
+msgstr "有些求职申请系统要求先填写电话号码才能申请。"
 
 #: src/features/ats-checker/messages.ts
 msgid "Some bullets run long."
@@ -14357,7 +14346,7 @@ msgstr "建议目标职位"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Suggested from the resume and the job. The copy is linked to the application, so Check and the assistant use its posting."
-msgstr "根据简历和职位建议。副本关联到该申请，因此检查和助手会使用其职位公告。"
+msgstr "根据简历和职位建议。副本关联到该申请，因此检查和助手会使用其招聘信息。"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Suggested from the resume. Change it anytime."
@@ -14504,7 +14493,7 @@ msgstr "根据此职位定制简历"
 #. placeholder {0}: document.posting.company
 #: src/features/assistant/assistant-panel.tsx
 msgid "Tailor to the {0} posting"
-msgstr "适应{0}职位发布"
+msgstr "适应{0}招聘信息"
 
 #: src/features/applications/components/insights-view.tsx
 msgid "tailored applications got a reply"
@@ -14565,6 +14554,10 @@ msgctxt "Template style tag"
 msgid "Technical"
 msgstr "技术"
 
+#: src/features/applications/next-step.ts
+msgid "Technical interview"
+msgstr "技术面试"
+
 #: src/dialogs/resume/template/data.ts
 msgctxt "Template style tag"
 msgid "Technical PM"
@@ -14609,7 +14602,7 @@ msgstr "模板"
 
 #: src/features/ats-checker/report/jd-coverage.tsx
 msgid "Terms the pasted posting stresses, looked for in your file's text."
-msgstr "粘贴的职位公告所强调的术语，在您文件的文本中查找。"
+msgstr "粘贴的招聘信息所强调的术语，在您文件的文本中查找。"
 
 #: src/features/settings/ai/providers.tsx
 #: src/features/settings/ai/web-access.tsx
@@ -14714,6 +14707,10 @@ msgstr "泰语"
 msgid "That account's password changed and it's signed out everywhere. This browser is still signed in as {0}."
 msgstr "该账户的密码已更改，并已在所有设备上退出登录。此浏览器仍以 {0} 的身份登录。"
 
+#: src/libs/error-message.ts
+msgid "That briefing time has already passed. Choose a later lead, or turn refresh off."
+msgstr "简报时间已过。请选择更晚的提前时间，或关闭自动刷新。"
+
 #: src/features/ai/set-up-ai.tsx
 #: src/features/settings/ai/providers.tsx
 msgid "That connection isn't valid. Check the base URL."
@@ -14771,19 +14768,19 @@ msgstr "无法生成 {0} 文件。"
 #. placeholder {0}: application.company
 #: src/features/career/workspace/fit.tsx
 msgid "The {0} posting, checked against {factWords} · {checked}"
-msgstr "{0} 的职位公告，已对照 {factWords} 检查 · {checked}"
+msgstr "{0} 的招聘信息，已对照 {factWords} 检查 · {checked}"
 
 #. placeholder {0}: application.company
 #. placeholder {1}: resume.name
 #. placeholder {2}: sent ? t` (sent ${sent})` : ""
 #: src/features/career/workspace/fit.tsx
 msgid "The {0} posting, checked against <0>{1}</0>{2} and {factWords} · {checked}"
-msgstr "{0} 的职位公告，已对照 <0>{1}</0>{2} 和 {factWords} 检查 · {checked}"
+msgstr "{0} 的招聘信息，已对照 <0>{1}</0>{2} 和 {factWords} 检查 · {checked}"
 
 #. placeholder {0}: interview.application.company
 #: src/features/career/schedule-sheet.tsx
 msgid "The {0} posting, your notes and the documents linked to it"
-msgstr "{0} 的职位公告、您的笔记及其关联的文档"
+msgstr "{0} 的招聘信息、您的笔记及其关联的文档"
 
 #: src/features/resume/share/download-tab.tsx
 msgid "The {label} file couldn't be generated. Try again, or download PDF instead."
@@ -14827,7 +14824,7 @@ msgstr "此文档对应的申请。"
 
 #: src/features/career/schedule-sheet.tsx
 msgid "The application's posting, your notes and the documents linked to it"
-msgstr "该申请的职位公告、您的笔记及其关联的文档"
+msgstr "该申请的招聘信息、您的笔记及其关联的文档"
 
 #: src/features/assistant/conversation.tsx
 msgid "The assistant can search facts and stories you share with all applications. It can't change them."
@@ -14937,6 +14934,10 @@ msgstr "LinkedIn 发送给您的数据存档。在此设备上读取。"
 msgid "The details"
 msgstr "详情"
 
+#: src/features/assistant/accept-on-copy.ts
+msgid "The edits were applied to the copy. This conversation stays on the original."
+msgstr "修改已应用到副本；此对话仍保留在原简历。"
+
 #: src/features/applications/next-step.ts
 #: src/features/career/today.tsx
 msgid "The employer is waiting for your answer"
@@ -15018,10 +15019,6 @@ msgstr "原始链接保留在该作业中。"
 msgid "The original stays in the fact's history. Stories that use it are marked to review."
 msgstr "原始内容保留在该事实的历史记录中。使用它的故事会被标记为待审阅。"
 
-#: src/features/assistant/translate-resume.tsx
-msgid "The original stays unchanged. Hidden content stays untranslated."
-msgstr "原件保持不变。隐藏的内容不会被翻译。"
-
 #: src/features/resume/editor/check/parser-view.tsx
 msgid "The page's PDF couldn't be read. Edit anything to render it again."
 msgstr "无法读取页面的 PDF。编辑任何内容以再次渲染它。"
@@ -15032,11 +15029,11 @@ msgstr "这些页面是图片，背后没有文字。"
 
 #: src/features/career/workspace/fit-local.tsx
 msgid "The posting"
-msgstr "职位公告"
+msgstr "招聘信息"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "The posting asks for “{label}”. If it's true for me, work it into my resume where it fits. Ask me first."
-msgstr "招聘启事要求“{label}”。如果这对我来说是正确的，请将其写入我的简历中合适的位置。先问我吧。"
+msgstr "招聘信息要求“{label}”。如果这对我来说是正确的，请将其写入我的简历中合适的位置。先问我吧。"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "The posting couldn't be read. Fill in the role and company."
@@ -15049,20 +15046,20 @@ msgstr "招聘信息页面"
 
 #: src/features/applications/components/application-detail-sheet.tsx
 msgid "The posting saved with this application."
-msgstr "职位发布与此职位申请一起保存。"
+msgstr "招聘信息与此求职申请一起保存。"
 
 #: src/libs/orpc/ai-consent.ts
 msgid "The posting text or retrieved page. Links also go to the reader and the site being read."
-msgstr "职位公告文本或获取到的页面。链接还会发送给阅读器和被读取的网站。"
+msgstr "招聘信息文本或获取到的页面。链接还会发送给阅读器和被读取的网站。"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "The posting:"
-msgstr "职位公告："
+msgstr "招聘信息："
 
 #: src/features/career/workspace/fit-local.tsx
 #: src/features/career/workspace/fit.tsx
 msgid "The posting's terms, your resume and your Knowledge work without it."
-msgstr "职位公告的术语、您的简历和知识库无需它也能使用。"
+msgstr "招聘信息的术语、您的简历和知识库无需它也能使用。"
 
 #: src/features/resume/editor/design/fit.ts
 msgid "The preview took too long to update, so Fit stopped. Check the pages, and use Undo to take its changes back."
@@ -15243,11 +15240,11 @@ msgstr "这些是尝试次数，不是账单、token 或费用；以您的服务
 
 #: src/features/assistant/conversation.tsx
 msgid "These edits are from before the assistant recorded which job posting they use, so they can't be applied. Ask again on the resume you want to change."
-msgstr "这些编辑产生于助手记录所用职位公告之前，因此无法应用。请在您想更改的简历上重新提问。"
+msgstr "这些编辑产生于助手记录所用招聘信息之前，因此无法应用。请在您想更改的简历上重新提问。"
 
 #: src/features/assistant/conversation.tsx
 msgid "These edits use a job posting, so they go to a copy of this resume made for that job. Copy it for the job and ask again there; this resume stays unchanged."
-msgstr "这些编辑使用了职位公告，因此会应用到为该职位创建的简历副本中。请为该职位复制一份，并在那里重新提问；这份简历保持不变。"
+msgstr "这些编辑使用了招聘信息，因此会应用到为该职位创建的简历副本中。请为该职位复制一份，并在那里重新提问；这份简历保持不变。"
 
 #: src/features/resume/editor/write/entries.tsx
 msgid "Thesis, honors, relevant courses."
@@ -15295,7 +15292,7 @@ msgstr "无法打开此申请。"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "This application has no posting saved yet. Paste it to match against it."
-msgstr "此职位申请尚未保存职位发布。粘贴它以匹配它。"
+msgstr "此求职申请尚未保存招聘信息。粘贴它以匹配它。"
 
 #: src/libs/error-message.ts
 msgid "This application keeps the documents you submitted. Choose an application without a submitted letter, or duplicate the letter for another job."
@@ -15432,6 +15429,10 @@ msgstr "这是一个 XFA 表单，大多数软件只能读取到空壳。"
 msgid "This is not a common resume page size."
 msgstr "这不是简历常用的页面尺寸。"
 
+#: src/features/resume/editor/check/actions.ts
+msgid "This issue changed. Review it again."
+msgstr "此问题已变化。请重新查看。"
+
 #: src/features/documents/import/use-resume-import.ts
 msgid "This JSON isn't a 职页 or JSON Resume file."
 msgstr "此 JSON 不是职页或 JSON Resume 文件。"
@@ -15550,6 +15551,11 @@ msgstr "这份简历已锁定。解锁后才能进行更改。"
 msgid "This resume is long."
 msgstr "这份简历比较长。"
 
+#. placeholder {0}: check.data.metadata.page.locale
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "This resume is set to {0}. Change its language to English or Chinese to run the checks."
+msgstr "此简历设为 {0}。将语言改为英文或中文后即可运行检查。"
+
 #: src/features/resume/editor/check/job-match.tsx
 msgid "This resume isn't linked to an application yet. Pick one to make a copy for it."
 msgstr "这份简历尚未关联到申请。请选择一个申请，为其创建副本。"
@@ -15600,7 +15606,7 @@ msgstr "此服务器无法发送邮件，因此无法在此更改地址。请联
 
 #: src/libs/orpc/ai-consent.ts
 msgid "This server cannot confirm reading without AI. Save the posting manually or update the server."
-msgstr "此服务器无法确认不使用 AI 进行读取。请手动保存职位公告，或更新服务器。"
+msgstr "此服务器无法确认不使用 AI 进行读取。请手动保存招聘信息，或更新服务器。"
 
 #: src/features/applications/components/manage-lanes-sheet.tsx
 msgid "This server doesn't support custom stages yet. Your applications use the standard ones."
@@ -15869,18 +15875,9 @@ msgstr "正在使用 {model} 转写…"
 msgid "Transcript copied"
 msgstr "复制成绩单"
 
-#: src/features/assistant/assistant-panel.tsx
-msgid "Translate into another language…"
-msgstr "翻译成其他语言…"
-
-#: src/features/assistant/translate-resume.tsx
-#: src/routes/builder/$resumeId/-components/document-menu.tsx
-msgid "Translate into…"
-msgstr "翻译为…"
-
-#: src/features/assistant/translate-resume.tsx
-msgid "Translate this resume into {language}. Keep names, dates and numbers as they are."
-msgstr "将这份简历翻译成{language}。保持姓名、日期和数字不变。"
+#: src/features/resume/editor/proposals/proposal-list.tsx
+msgid "Translate every visible field; names and numbers stay unchanged."
+msgstr "翻译所有可见字段；姓名和数字保持不变。"
 
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/documents/documents-page.tsx
@@ -16137,7 +16134,7 @@ msgstr "取消链接"
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Unlink this application"
-msgstr "取消此职位申请的链接"
+msgstr "取消此求职申请的链接"
 
 #: src/features/assistant/assistant-panel.tsx
 #: src/features/resume/editor/write/write-panel.tsx
@@ -16198,7 +16195,7 @@ msgstr "在知识库中更新“{0}”？"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Update posting details"
-msgstr "更新职位公告详情"
+msgstr "更新招聘信息详情"
 
 #: src/features/assistant/tool-approvals.tsx
 msgid "Update story"
@@ -16215,10 +16212,6 @@ msgstr "批准 AI 目标前，请先更新此服务器。"
 #: src/features/assistant/tool-approvals.tsx
 msgid "Update this story in Knowledge?"
 msgstr "在知识库中更新此故事？"
-
-#: src/features/applications/calendar.ts
-msgid "Update your calendar"
-msgstr "更新日历"
 
 #: src/features/applications/components/list-view.tsx
 msgid "Updated"
@@ -16377,7 +16370,7 @@ msgstr "使用简单明了的标题，例如“工作经历”、“教育经历
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Use posting"
-msgstr "使用职位发布"
+msgstr "使用招聘信息"
 
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Use sample"
@@ -16474,7 +16467,7 @@ msgstr "使用强调色"
 
 #: src/features/assistant/assistant-panel.tsx
 msgid "Uses the linked application"
-msgstr "使用链接的职位申请"
+msgstr "使用链接的求职申请"
 
 #: src/features/career/career-page.tsx
 msgid "Uses your briefing and stories"
@@ -16573,7 +16566,7 @@ msgstr "查看大图"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "View posting on {host}"
-msgstr "在 {host} 上查看职位公告"
+msgstr "在 {host} 上查看招聘信息"
 
 #: src/features/settings/account/profile.tsx
 msgid "Visible to nobody but you; used to sign in."
@@ -17018,7 +17011,7 @@ msgstr "哪些机会最符合我的优先事项？"
 #: src/features/assistant/assistant-panel.tsx
 #: src/features/resume/editor/check/writing-tab.tsx
 msgid "Which terms from a posting appear in it"
-msgstr "职位公告中的哪些术语出现在其中"
+msgstr "招聘信息中的哪些术语出现在其中"
 
 #: src/dialogs/resume/template/data.ts
 msgctxt "Template style tag"
@@ -17411,7 +17404,7 @@ msgstr "在加载已保存的版本之前，您的编辑会作为一份单独的
 
 #: src/features/ats-checker/messages.ts
 msgid "Your email address is broken across pieces of text."
-msgstr "您的电子邮件地址被拆分到了不同的文字片段中。"
+msgstr "您的邮箱地址被拆分到了不同的文字片段中。"
 
 #: src/features/auth/pages/error.tsx
 msgid "Your email address isn't verified with the provider."
@@ -17503,7 +17496,7 @@ msgstr "您的服务提供商可能会对此次运行收费。"
 
 #: src/libs/orpc/ai-consent.ts
 msgid "Your request and the relevant document, posting, notes, selected Knowledge, conversation history and attachments enabled for this action."
-msgstr "您的请求，以及为此操作启用的相关文档、职位公告、备注、所选知识库内容、对话历史和附件。"
+msgstr "您的请求，以及为此操作启用的相关文档、招聘信息、备注、所选知识库内容、对话历史和附件。"
 
 #: src/features/auth/layout.tsx
 msgid "Your resume and your job search, in one place."

@@ -19,7 +19,6 @@ import { toast } from "@zhiye/ui/components/toast";
 import { generateId } from "@zhiye/utils/string";
 import { cn } from "@zhiye/utils/style";
 import { fromZonedDateTime } from "@zhiye/utils/timezone";
-import { interviewCalendarAction, showInterviewCancellation } from "../calendar";
 import { dayKey, interviewTypeLabel } from "../interviews";
 import { applicationDetailQueryOptions, applicationsListQueryKey } from "../queries";
 import { DateField } from "./date-field";
@@ -283,19 +282,8 @@ export function InterviewDialog({
 			(item) => item.kind === "prepare" && item.interviewId === editing?.id && item.enabled,
 		);
 		if (generation !== getAccountGeneration()) return;
-		const savedApplication = application ?? applications.find((item) => item.id === draft.applicationId);
 		toast.add({
 			type: "success",
-			...(editing && savedApplication
-				? {
-						actionProps: interviewCalendarAction(
-							savedApplication,
-							{ ...editing, ...details.data, at },
-							"PUBLISH",
-							generation,
-						),
-					}
-				: {}),
 			description: schedule ? t`Interview saved · briefing moves to ${when(schedule.nextRunAt)}` : t`Interview saved`,
 		});
 	};
@@ -305,8 +293,6 @@ export function InterviewDialog({
 		if (!editing) return;
 		const form = activeForm.current;
 		const applicationId = draft.applicationId;
-		const generation = getAccountGeneration();
-		const savedApplication = application ?? applications.find((item) => item.id === applicationId);
 		const drop = <T extends Pick<ApplicationSummary, "id" | "activity">>(item: T) =>
 			item.id === applicationId
 				? { ...item, activity: item.activity.filter((entry) => entry.id !== editing.id) }
@@ -325,11 +311,7 @@ export function InterviewDialog({
 				});
 				return {
 					cancel: request.cancel,
-					send: () =>
-						request.send().then((saved) => {
-							if (savedApplication) showInterviewCancellation(savedApplication, editing, generation);
-							return saved;
-						}),
+					send: () => request.send(),
 				};
 			},
 			hide: () => {
@@ -492,7 +474,7 @@ export function InterviewDialog({
 						<div key={participant.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_28px_28px] gap-2">
 							<Input
 								aria-label={t`Name of person ${i18n.number(index + 1)}`}
-								placeholder={t`Name`}
+								placeholder={t({ message: "Name", context: "Interview participant's name" })}
 								value={participant.name}
 								maxLength={200}
 								onChange={(event) => setParticipant(participant.id, { name: event.target.value })}

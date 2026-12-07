@@ -26,9 +26,9 @@ import { Input } from "@zhiye/ui/components/input";
 import { Textarea } from "@zhiye/ui/components/textarea";
 import { toast } from "@zhiye/ui/components/toast";
 import { cn } from "@zhiye/utils/style";
-import { showInterviewCancellation } from "../../calendar";
-import { dayKey, interviewKindOf, interviewTypeLabel } from "../../interviews";
+import { dayKey, interviewKindOf } from "../../interviews";
 import { getCategoryLane, getLaneLabel, isCurrentLaneEvent } from "../../lanes";
+import { interviewStepTitle } from "../../next-step";
 import { useInvalidateApplications } from "../../use-application-actions";
 import { useApplicationLanes } from "../../use-application-lanes";
 import { DateColumn } from "@/components/calm/list-row";
@@ -154,7 +154,7 @@ export function Activity({
 			dot:
 				getCategoryLane(lanes, entry.kind === "screening" ? "screening" : "interview").color ??
 				(entry.kind === "screening" ? "var(--stage-screening)" : "var(--stage-interview)"),
-			text: [t`${kind?.label ?? entry.kind} interview`, plainTime(entry.at), upcoming].filter(Boolean).join(" · "),
+			text: [kind?.label ?? interviewStepTitle(entry.kind), plainTime(entry.at), upcoming].filter(Boolean).join(" · "),
 		};
 	};
 
@@ -303,29 +303,19 @@ export function Activity({
 										variant="destructive"
 										disabled={entry.id === anchorId}
 										onClick={async () => {
-											// An interview is named, and leaving the calendar too.
 											const interview = entry.type === "interview" ? entry : null;
-											const kind = interview ? interviewTypeLabel(interview.kind) : "";
+											const kind = interview ? interviewStepTitle(interview.kind) : "";
 											const date = interview ? day(new Date(interview.at)) : "";
 											const generation = getAccountGeneration();
 											const confirmed = await confirm(
-												interview ? t`Delete the ${kind} interview on ${date}?` : t`Delete this entry?`,
+												interview ? t`Delete the ${kind} on ${date}?` : t`Delete this entry?`,
 												{
-													description: interview
-														? t`It's removed from this application. Download a cancellation afterward to update your calendar.`
-														: t`It's removed from the timeline for good.`,
+													description: t`It's removed from the timeline for good.`,
 													confirmText: interview ? t`Delete interview` : t`Delete entry`,
 												},
 											);
 											if (confirmed && generation === getAccountGeneration())
-												deleteEntry.mutate(
-													{ id: application.id, entryId: entry.id },
-													{
-														onSuccess: () => {
-															if (interview) showInterviewCancellation(application, interview, generation);
-														},
-													},
-												);
+												deleteEntry.mutate({ id: application.id, entryId: entry.id });
 										}}
 									>
 										<Icon name="trash" />

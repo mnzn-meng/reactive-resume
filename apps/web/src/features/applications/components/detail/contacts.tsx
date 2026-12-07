@@ -286,7 +286,7 @@ function ContactList({
 					}}
 				>
 					<div className="grid grid-cols-2 gap-2">
-						{field("name", t`Name`)}
+						{field("name", t({ message: "Name", context: "Contact's name" }))}
 						{field("role", t`Role (optional)`)}
 					</div>
 					<fieldset className="grid gap-1.5">

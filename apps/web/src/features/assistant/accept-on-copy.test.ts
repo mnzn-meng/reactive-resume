@@ -4,6 +4,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { Proposal } from "@zhiye/resume/proposals";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
+import { ORPCError } from "@orpc/client";
 import { defaultResumeData } from "@zhiye/schema/resume/default";
 
 const mocks = vi.hoisted(() => ({
@@ -62,6 +63,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	useResumeStore.getState().initialize(resume("base"));
+	mocks.getThread.mockResolvedValue({ thread: { sourceResumeId: "base", workingResumeId: "base" } });
 	mocks.saveResume.mockImplementation(async (input: { id: string }) => ({
 		...resume(input.id),
 		updatedAt: new Date(),
@@ -90,6 +92,56 @@ it("makes the copy and moves the conversation before applying the first accepted
 	expect(useResumeStore.getState().resume?.id).toBe("copy");
 	expect(summary()).toBe(AFTER);
 	expect(useResumeStore.getState().proposalApplications).toMatchObject({ "edit-1": AFTER });
+});
+
+it("applies to the copy when an earlier attempt already moved the conversation", async () => {
+	mocks.getThread.mockResolvedValue({ thread: { sourceResumeId: "base", workingResumeId: "copy" } });
+	const open = vi.fn(async () => useResumeStore.getState().initialize(resume("copy")));
+
+	await acceptOnCopy({ threadId: "thread", resumeId: "base", posting: null, proposals: [edit], queryClient, open });
+
+	expect(mocks.copyForJob).not.toHaveBeenCalled();
+	expect(mocks.updateThread).not.toHaveBeenCalled();
+	expect(open).toHaveBeenCalledWith("copy");
+	expect(summary()).toBe(AFTER);
+});
+
+it("makes a translation copy in the target language and reports the applied edit", async () => {
+	mocks.copyForJob.mockResolvedValue("copy");
+	mocks.updateThread.mockResolvedValue({});
+	const onAccepted = vi.fn();
+	const open = vi.fn(async () => useResumeStore.getState().initialize(resume("copy")));
+
+	await acceptOnCopy({
+		threadId: "thread",
+		resumeId: "base",
+		posting: null,
+		proposals: [{ ...edit, locale: "de-DE" }],
+		onAccepted,
+		queryClient,
+		open,
+	});
+
+	expect(mocks.copyForJob).toHaveBeenCalledWith(expect.objectContaining({ pageLocale: "de-DE" }));
+	expect(summary()).toBe(AFTER);
+	expect(onAccepted).toHaveBeenCalledWith([expect.objectContaining({ after: AFTER })]);
+});
+
+it("applies to the copy when the conversation cannot move there", async () => {
+	mocks.copyForJob.mockResolvedValue("copy");
+	mocks.updateThread.mockRejectedValue(new ORPCError("CONFLICT", { message: "Refused" }));
+	mocks.getThread.mockResolvedValue({ thread: { sourceResumeId: "base", workingResumeId: "base" } });
+	const open = vi.fn(async () => useResumeStore.getState().initialize(resume("copy")));
+
+	await acceptOnCopy({ threadId: "thread", resumeId: "base", posting: null, proposals: [edit], queryClient, open });
+
+	expect(open).toHaveBeenCalledWith("copy");
+	expect(summary()).toBe(AFTER);
+	expect(mocks.toast).toHaveBeenCalledWith(
+		expect.objectContaining({
+			description: "The edits were applied to the copy. This conversation stays on the original.",
+		}),
+	);
 });
 
 it("applies nothing and keeps the edit pending when the copy can't be made", async () => {

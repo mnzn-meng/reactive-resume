@@ -44,7 +44,7 @@ import {
 } from "./recorder";
 import { PageHeader } from "@/components/calm/page";
 import { SectionHeading } from "@/components/calm/section-heading";
-import { interviewTypeLabel } from "@/features/applications/components/interview-dialog";
+import { interviewStepTitle } from "@/features/applications/next-step";
 import { useInvalidateApplications } from "@/features/applications/use-application-actions";
 import { SetUpAi } from "@/features/assistant/provider-setup";
 import { AiProviderLoadState } from "@/features/settings/integrations/ai-provider-load-state";
@@ -259,12 +259,12 @@ export function PractiseTab({ application, version, interview, speak, story, war
 					selectedStory
 						? application
 							? interview
-								? t`Practicing your story “${selectedStory.data.title}” for ${time.format(interview.at, { weekday: "long" })}'s ${interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)} interview. The question is simulated, not from ${application.company}.`
+								? t`Practicing your story “${selectedStory.data.title}” for ${time.format(interview.at, { weekday: "long" })}'s ${interviewStepTitle(interview.kind).toLocaleLowerCase(time.locale)}. The question is simulated, not from ${application.company}.`
 								: t`Practicing your story “${selectedStory.data.title}”. The question is simulated, not from ${application.company}.`
 							: t`Practicing your story “${selectedStory.data.title}”. The question is simulated.`
 						: application
 							? interview
-								? t`Likely questions for ${time.format(interview.at, { weekday: "long" })}'s ${interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)} interview. They are simulated, not from ${application.company}.`
+								? t`Likely questions for ${time.format(interview.at, { weekday: "long" })}'s ${interviewStepTitle(interview.kind).toLocaleLowerCase(time.locale)}. They are simulated, not from ${application.company}.`
 								: t`Practice for ${application.company}. Questions are simulated, not from ${application.company}.`
 							: undefined
 				}

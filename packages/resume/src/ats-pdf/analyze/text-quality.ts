@@ -63,6 +63,8 @@ export function analyzeTextQuality(input: TextQualityInput): TextQuality {
 	const puaCount = countCharsIn(fullText, isPrivateUse);
 	const ligatureCount = countCharsIn(fullText, isLigature);
 	const latinCount = (fullText.match(/[A-Za-z]/g) ?? []).length;
+	const hanCount = (fullText.match(/\p{Script=Han}/gu) ?? []).length;
+	const kanaCount = (fullText.match(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu) ?? []).length;
 
 	const tokens = fullText.split(/[^\p{L}\p{N}'-]+/u).filter(Boolean);
 	const alphabetic = tokens.filter((token) => ALPHABETIC_TOKEN.test(token));
@@ -78,6 +80,9 @@ export function analyzeTextQuality(input: TextQualityInput): TextQuality {
 
 	const declaresEnglish = (input.languageTag ?? "").toLowerCase().startsWith("en");
 	const looksLatin = charCount === 0 ? false : latinCount / charCount > 0.4 || LATIN.test(fullText);
+	const declaresChinese = (input.languageTag ?? "").toLowerCase().startsWith("zh");
+	// Kana separates a Japanese resume from a Chinese one; both use Han characters.
+	const looksChinese = charCount > 0 && kanaCount === 0 && hanCount / charCount >= 0.1;
 
 	return {
 		tokenCount: tokens.length,
@@ -87,6 +92,7 @@ export function analyzeTextQuality(input: TextQualityInput): TextQuality {
 		vowellessRatio: alphabetic.length === 0 ? 0 : vowelless / alphabetic.length,
 		lexiconHitRatio,
 		isEnglish: declaresEnglish || (looksLatin && lexiconHitRatio >= ENGLISH_LEXICON_THRESHOLD),
+		isChinese: declaresChinese || looksChinese,
 		runOnTokenRatio: alphabetic.length === 0 ? 0 : runOn / alphabetic.length,
 		singleCharItemRatio: input.singleCharItemRatio,
 	};

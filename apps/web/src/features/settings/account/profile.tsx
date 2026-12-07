@@ -257,7 +257,7 @@ export function ProfileSection({ session }: ProfileSectionProps) {
 		<SettingsSection id="account-details" title={<Trans>Account</Trans>}>
 			<ProfilePhoto name={user.name} image={user.image ?? null} onChange={(image) => updateUser({ image })} />
 			<EditableRow
-				label={t`Name`}
+				label={t({ message: "Name", context: "Account holder's name" })}
 				value={user.name}
 				action={t`Edit`}
 				autoComplete="name"

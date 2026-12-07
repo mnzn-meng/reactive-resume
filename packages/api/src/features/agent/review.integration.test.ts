@@ -1214,6 +1214,26 @@ describe.skipIf(!databaseUrl)("document assistant review on PostgreSQL", () => {
 		expect(await read()).toBe("<p>Anchor</p>");
 	});
 
+	it("moves a conversation to a translation copy whose page language differs", async () => {
+		const { ids } = await proposalsOn([{ id: "translated", after: "<p>Anchor, übersetzt</p>" }]);
+		const baseId = (await agent.threads.get({ id: ids.threadId, userId })).thread.sourceResumeId;
+		if (!baseId) throw new Error("Missing base resume");
+		const copy = await documents.copyForJob({ userId, resumeId: baseId, pageLocale: "de-DE" });
+		const baseData = (await resumes.getById({ userId, id: baseId })).data;
+		const copyData = (await resumes.getById({ userId, id: copy })).data;
+		expect(copyData.metadata.page.locale).toBe("de-DE");
+		const withoutLocale = (data: typeof baseData) => {
+			const next = structuredClone(data);
+			delete (next.metadata.page as { locale?: string }).locale;
+			return next;
+		};
+		expect(withoutLocale(copyData)).toEqual(withoutLocale(baseData));
+		expect(await agent.threads.update({ id: ids.threadId, userId, workingResumeId: copy })).toMatchObject({
+			sourceResumeId: baseId,
+			workingResumeId: copy,
+		});
+	});
+
 	it("refuses a current app's acceptance of tailoring this resume can't take, writing nothing", async () => {
 		// Tailored for the job, on a resume that isn't that job's copy.
 		const tailored = await proposalsOn([{ id: "tailored", after: "<p>Tailored for Northwind</p>" }], "job-a");

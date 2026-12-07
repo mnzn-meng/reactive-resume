@@ -29,6 +29,8 @@ export type AtsCategoryScore = {
 };
 
 export type AtsReport = {
+	/** Whether the resume's language has checks: English and Chinese do; others don't run. */
+	languageSupported: boolean;
 	/** Open findings, most severe first. */
 	findings: readonly AtsFinding[];
 	/** Findings the author chose to ignore (`metadata.check.ignored`). They don't count against the score. */

@@ -6,6 +6,7 @@ import { db } from "@zhiye/db/client";
 import * as tables from "@zhiye/db/schema";
 import { sendCareerNotification } from "@zhiye/email/transport";
 import { env } from "@zhiye/env/server";
+import { BRIEFING_TIME_PASSED, SCHEDULE_TIME_REQUIRED } from "@zhiye/schema/career-schedule";
 import { generateId } from "@zhiye/utils/string";
 import { STALE_AGENT_RUN_TTL_MS } from "../agent/runs";
 import { aiProvidersService } from "../ai-providers/service";
@@ -185,6 +186,7 @@ export const careerJobs = {
 				else if (input.enabled && ran)
 					throw new ORPCError("BAD_REQUEST", {
 						message: "Choose a new run time when rescheduling completed or canceled work.",
+						data: { reason: SCHEDULE_TIME_REQUIRED },
 					});
 				await tx
 					.update(tables.careerJob)
@@ -200,6 +202,7 @@ export const careerJobs = {
 			if (input.enabled && input.kind === "prepare" && input.nextRunAt.getTime() <= Date.now())
 				throw new ORPCError("BAD_REQUEST", {
 					message: "That briefing time has already passed. Choose a later lead, or turn refresh off.",
+					data: { reason: BRIEFING_TIME_PASSED },
 				});
 			const [row] = id
 				? await tx

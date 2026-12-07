@@ -59,7 +59,9 @@ describe("parseability checks", () => {
 			{ metadata: { language: "ja" } },
 		);
 
+		expect(report(japanese).languageSupported).toBe(false);
 		expect(skipReasonOf(report(japanese), "GARBLED_TEXT")).toBe("not-english");
+		expect(skipReasonOf(report(japanese), "NO_EXPERIENCE_SECTION")).toBe("unsupported-language");
 	});
 
 	it("skips operator-dependent checks when the operator pass did not run", () => {
@@ -180,7 +182,30 @@ describe("section checks", () => {
 			{ metadata: { language: "de" } },
 		);
 
-		expect(skipReasonOf(report(german), "NO_EXPERIENCE_SECTION")).toBe("not-english");
+		expect(report(german).languageSupported).toBe(false);
+		expect(skipReasonOf(report(german), "NO_EXPERIENCE_SECTION")).toBe("unsupported-language");
+	});
+
+	it("checks headings on a Chinese resume", () => {
+		const chinese = withLines(
+			[
+				"张伟",
+				"zhang.wei@example.test · 138 0000 0000 · 上海",
+				"工作经历",
+				"示例科技 高级工程师 2020 - 至今",
+				"负责核心服务的架构与交付，性能提升 40%。",
+				"教育背景",
+				"示例大学 计算机科学 2016 - 2020",
+				"技能",
+				"TypeScript, Node.js, PostgreSQL",
+			],
+			{ metadata: { language: "zh-CN" } },
+		);
+
+		const result = report(chinese);
+		expect(result.languageSupported).toBe(true);
+		expect(statusOf(result, "NO_EXPERIENCE_SECTION")).toBe("pass");
+		expect(statusOf(result, "NO_RECOGNIZED_HEADINGS")).toBe("pass");
 	});
 
 	/**
@@ -373,7 +398,7 @@ describe("date checks", () => {
 		},
 	);
 
-	it("preserves localized months beside role titles", () => {
+	it("skips date checks outside English and Chinese", () => {
 		const result = report(
 			withLines(
 				[
@@ -384,8 +409,8 @@ describe("date checks", () => {
 			),
 		);
 
-		expect(statusOf(result, "NO_DATES_FOUND")).toBe("pass");
-		expect(statusOf(result, "UNPARSEABLE_DATE_RANGE")).toBe("pass");
-		expect(statusOf(result, "NO_CURRENT_ROLE_MARKER")).toBe("fail");
+		expect(skipReasonOf(result, "NO_DATES_FOUND")).toBe("unsupported-language");
+		expect(skipReasonOf(result, "UNPARSEABLE_DATE_RANGE")).toBe("unsupported-language");
+		expect(skipReasonOf(result, "NO_CURRENT_ROLE_MARKER")).toBe("unsupported-language");
 	});
 });

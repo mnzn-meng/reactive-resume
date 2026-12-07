@@ -24,10 +24,8 @@ import { Icon } from "@zhiye/ui/components/icon";
 import { Input } from "@zhiye/ui/components/input";
 import { Label } from "@zhiye/ui/components/label";
 import { toast } from "@zhiye/ui/components/toast";
-import { downloadWithAnchor } from "@zhiye/utils/file";
 import { cn } from "@zhiye/utils/style";
 import { fromZonedDateTime } from "@zhiye/utils/timezone";
-import { buildIcs } from "../../ics";
 import { dayKey } from "../../interviews";
 import { describeNextStep, getNextStep } from "../../next-step";
 import { useInvalidateApplications } from "../../use-application-actions";
@@ -41,45 +39,14 @@ type NextStepCardProps = {
 };
 
 /**
- * NEXT STEP: what the application needs, with Edit (schedule an interview or set the follow-up). Dated steps can go
- * to a calendar as an .ics file. Overdue steps are in warn.
+ * NEXT STEP: what the application needs, with Edit (schedule an interview or set the follow-up). Overdue steps are in
+ * warn.
  */
 export function NextStepCard({ application, onScheduleInterview }: NextStepCardProps) {
 	const { locale, timeZone } = useCareerTime();
 	const [followUpOpen, setFollowUpOpen] = useState(false);
 	const step = getNextStep(application, undefined, timeZone);
 	const text = describeNextStep(step, application, locale, timeZone);
-	const dated = step.kind === "interview" || step.kind === "follow-up" ? step.at : null;
-
-	const addToCalendar = () => {
-		if (!dated) return;
-		const start = dated;
-		const minutes = step.kind === "interview" ? step.interview.durationMinutes : 30;
-		const ics = buildIcs({
-			uid: step.kind === "interview" ? step.interview.id : `follow-up-${application.id}`,
-			title: `${text.title} · ${application.role}, ${application.company}`,
-			start,
-			end: new Date(start.getTime() + minutes * 60_000),
-			...(step.kind === "interview" && step.interview.location ? { location: step.interview.location } : {}),
-			// Who you'll meet, then the notes, as the workspace's Add to calendar writes them; a reminder an hour before.
-			...(step.kind === "interview"
-				? {
-						alarmMinutes: 60,
-						description: [
-							step.interview.participants
-								.map((person) => [person.name, person.role].filter(Boolean).join(", "))
-								.join("\n"),
-							step.interview.notes,
-						]
-							.filter(Boolean)
-							.join("\n\n"),
-					}
-				: {}),
-		});
-		const blob = new Blob([ics], { type: "text/calendar" });
-		const date = dayKey(start, timeZone);
-		downloadWithAnchor(blob, `${application.company}-${date}.ics`.replace(/[^\w.-]+/g, "-"));
-	};
 
 	return (
 		<section aria-labelledby="application-next-step" className="grid gap-2">
@@ -122,12 +89,6 @@ export function NextStepCard({ application, onScheduleInterview }: NextStepCardP
 						</DropdownMenu>
 					)}
 				</div>
-				{dated && (
-					<Button size="sm" variant="ghost" className="ms-7 w-fit" onClick={addToCalendar}>
-						<Icon name="calendar-dots" size={16} />
-						<Trans>Add to calendar</Trans>
-					</Button>
-				)}
 			</div>
 
 			<FollowUpDialog application={application} open={followUpOpen} onOpenChange={setFollowUpOpen} />

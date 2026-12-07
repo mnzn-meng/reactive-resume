@@ -16,7 +16,6 @@ import { Label } from "@zhiye/ui/components/label";
 import { Skeleton } from "@zhiye/ui/components/skeleton";
 import { Textarea } from "@zhiye/ui/components/textarea";
 import { toast } from "@zhiye/ui/components/toast";
-import { downloadWithAnchor } from "@zhiye/utils/file";
 import { cn } from "@zhiye/utils/style";
 import { latest, useDefaultProvider, useGenerate, useSavedItems, useTicks } from "../hooks";
 import { FilterChip, MemoryProposal, tabLabel, useCareerTime, GenerateNotice, Working, workingSteps } from "../shared";
@@ -24,7 +23,6 @@ import { AiNotice } from "./fit";
 import { List, ListRow } from "@/components/calm/list-row";
 import { PageHeader } from "@/components/calm/page";
 import { SectionHeading } from "@/components/calm/section-heading";
-import { buildIcs } from "@/features/applications/ics";
 import { interviewTypeLabel, isInterview } from "@/features/applications/interviews";
 import { useInvalidateApplications } from "@/features/applications/use-application-actions";
 import { toastError } from "@/libs/error-message";
@@ -564,23 +562,6 @@ function WeekPlan({ application, review, now, readOnly }: WeekPlanProps) {
 	const done = rows.filter((row) => ticks.ticked.includes(row.key)).length;
 	const count = rows.length;
 	const minutes = rows.reduce((sum, row) => sum + row.minutes, 0);
-	const company = application.company;
-
-	const addToCalendar = () => {
-		const ics = buildIcs(
-			rows.map((row) => ({
-				uid: `${review.id}-${row.key}`,
-				title: row.task,
-				start: row.start,
-				end: new Date(row.start.getTime() + row.minutes * 60_000),
-				description: t`Practice for your ${company} interviews.`,
-			})),
-		);
-		downloadWithAnchor(
-			new Blob([ics], { type: "text/calendar" }),
-			`${company}-practice-week.ics`.replace(/[^\w.-]+/g, "-"),
-		);
-	};
 
 	return (
 		<aside className="grid gap-0">
@@ -625,12 +606,6 @@ function WeekPlan({ application, review, now, readOnly }: WeekPlanProps) {
 					);
 				})}
 			</ul>
-			{rows.length > 0 && (
-				<Button size="sm" variant="secondary" className="mt-3 w-fit" onClick={addToCalendar}>
-					<Icon name="calendar-plus" size={16} />
-					<Trans>Add to calendar</Trans>
-				</Button>
-			)}
 		</aside>
 	);
 }

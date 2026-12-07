@@ -18,7 +18,7 @@ import { useCareerTime, withQueryUndo } from "./shared";
 import { IconTile, List, ListRow, rowLinkClassName } from "@/components/calm/list-row";
 import { Page, PageBody, PageHeader } from "@/components/calm/page";
 import { PhoneHeaderActions } from "@/components/layout/phone-header-actions";
-import { interviewKindOf } from "@/features/applications/interviews";
+import { interviewStepTitle } from "@/features/applications/next-step";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { toastError } from "@/libs/error-message";
 import { client, orpc, prepareRpc } from "@/libs/orpc/client";
@@ -92,8 +92,8 @@ export function useSchedules() {
 		const application = applications?.find((item) => item.id === row.applicationId);
 		if (row.kind === "discovery") return row.query;
 		const interview = application?.activity.find((entry) => entry.type === "interview" && entry.id === row.interviewId);
-		const kind = interview?.type === "interview" ? (interviewKindOf(interview.kind)?.label ?? interview.kind) : null;
-		return [application?.company, kind ? t`${kind} interview` : null].filter(Boolean).join(" · ");
+		const kind = interview?.type === "interview" ? interviewStepTitle(interview.kind) : null;
+		return [application?.company, kind].filter(Boolean).join(" · ");
 	};
 
 	/** When it runs next, or how its one run went. */

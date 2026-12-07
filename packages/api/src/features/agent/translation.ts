@@ -131,8 +131,6 @@ export function proposeTranslation(
 	input: { locale: string; fields: { id: string; before: string; text: string }[]; why: string },
 	title: string,
 ): ProposeEditsOutput {
-	if (input.locale !== data.metadata.page.locale)
-		throw new Error("Choose Translate into… to create a copy in that language first.");
 	const fields = translationFields(data);
 	if (tooLarge(fields) || tooLarge(input.fields))
 		throw new Error("This resume is too large to translate in one review. Translate a smaller copy instead.");
@@ -191,6 +189,7 @@ export function proposeTranslation(
 						after: after.join("\n\n"),
 						why: input.why,
 						status: "pending",
+						locale: input.locale,
 						snapshot: { before: translationSnapshot(data), after: translationSnapshot(next) },
 						...(unsupported.length ? { unsupported, addsClaims: true } : {}),
 					},

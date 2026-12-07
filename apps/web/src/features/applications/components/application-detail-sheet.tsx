@@ -31,7 +31,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@
 import { toast } from "@zhiye/ui/components/toast";
 import { useBreakpoint } from "@zhiye/ui/hooks/use-breakpoint";
 import { cn } from "@zhiye/utils/style";
-import { isInterview, interviewKindOf } from "../interviews";
+import { isInterview } from "../interviews";
 import {
 	getCategoryLane,
 	getDisplayLane,
@@ -41,6 +41,7 @@ import {
 	laneDotColor,
 	laneMoveInput,
 } from "../lanes";
+import { interviewStepTitle } from "../next-step";
 import { daysInLane } from "../next-step";
 import { applicationDetailQueryOptions, getInitialApplicationDetail } from "../queries";
 import { getClosedReasonLabel } from "../stages";
@@ -374,11 +375,7 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 							<List cap className="mt-3.5">
 								<ListRow
 									className="min-h-[46px] py-1.5 sm:min-h-[46px]"
-									title={
-										<span className="block truncate text-sm/5">
-											{t`${interviewKindOf(upcoming.kind)?.label ?? ""} interview`}
-										</span>
-									}
+									title={<span className="block truncate text-sm/5">{interviewStepTitle(upcoming.kind)}</span>}
 									subtitle={[
 										time.when(upcoming.at),
 										`${upcoming.durationMinutes} ${t`min`}`,

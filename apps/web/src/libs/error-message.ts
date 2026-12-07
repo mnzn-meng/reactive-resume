@@ -3,6 +3,7 @@ import { plural, t } from "@lingui/core/macro";
 import { ORPCError } from "@orpc/client";
 import { agentReplyError } from "@zhiye/ai/tools/agent-tool-contracts";
 import { SUBMITTED_DOCUMENT_LOCKED } from "@zhiye/schema/applications/errors";
+import { BRIEFING_TIME_PASSED, SCHEDULE_TIME_REQUIRED } from "@zhiye/schema/career-schedule";
 import { toast } from "@zhiye/ui/components/toast";
 import { isNetworkError } from "@zhiye/utils/http";
 
@@ -67,6 +68,10 @@ export function getOrpcErrorMessage(
 	if (!(error instanceof ORPCError)) return getReadableErrorMessage(error, options.fallback);
 	if (error.data?.reason === SUBMITTED_DOCUMENT_LOCKED)
 		return t`This application keeps the documents you submitted. Choose an application without a submitted letter, or duplicate the letter for another job.`;
+	if (error.data?.reason === BRIEFING_TIME_PASSED)
+		return t`That briefing time has already passed. Choose a later lead, or turn refresh off.`;
+	if (error.data?.reason === SCHEDULE_TIME_REQUIRED)
+		return t`Choose a new run time when rescheduling completed or canceled work.`;
 	if (error.code === "AI_CREDENTIAL_DECRYPTION_FAILED")
 		return t`The saved provider key can't be decrypted. Enter the key again in Settings → AI & developer.`;
 

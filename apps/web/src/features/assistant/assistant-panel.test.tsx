@@ -135,14 +135,34 @@ it("keeps task titles and shows the original message in history, with old-server
 	expect(screen.getByText(thread.title)).toBeDefined();
 });
 
-it("states what an accepted edit changes before sending, and offers translation", () => {
+it("does not keep a conversation that moved to a copy open on the original", () => {
+	mocks.selected = "moved";
+	mocks.threads = [
+		{
+			id: "moved",
+			workingResumeId: "copy-1",
+			sourceResumeId: document.id,
+			aiProviderId: "provider-1",
+			title: "Translated copy",
+			lastMessageAt: new Date("2026-12-07T09:00:00Z"),
+		},
+	];
+	render(
+		<I18nProvider i18n={i18n}>
+			<AssistantPanel document={document} onClose={() => {}} />
+		</I18nProvider>,
+	);
+	expect(screen.getByText("What should we work on?")).toBeDefined();
+});
+
+it("states what an accepted edit changes before sending", () => {
 	render(
 		<I18nProvider i18n={i18n}>
 			<AssistantPanel document={document} onClose={vi.fn()} />
 		</I18nProvider>,
 	);
 	expect(screen.getByText(/Edits go to a copy, never to this resume|Working on a copy made for/)).toBeDefined();
-	expect(screen.getByRole("button", { name: "Translate into another language…" })).toBeDefined();
+	expect(screen.queryByRole("button", { name: "Translate into another language…" })).toBeNull();
 	expect(mocks.start).not.toHaveBeenCalled();
 });
 

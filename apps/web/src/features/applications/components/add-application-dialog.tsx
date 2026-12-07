@@ -1044,19 +1044,6 @@ function AddApplicationForm({ onClose, onAdded, initialCapture }: AddApplication
 							</ol>
 						</div>
 					)}
-
-					<p className="flex items-center gap-1.5 text-xs/4 text-ink-3">
-						<Icon name="puzzle-piece" size={16} className="shrink-0" />
-						<span>
-							<Trans>
-								Already on a posting's page? The{" "}
-								<a href="/capture-helper.zip" download className="font-medium text-accent-text hover:underline">
-									browser helper
-								</a>{" "}
-								saves it from there.
-							</Trans>
-						</span>
-					</p>
 				</TabsContent>
 			</Tabs>
 

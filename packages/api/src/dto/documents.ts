@@ -122,6 +122,12 @@ export const documentsDto = {
 				.optional()
 				.describe("A new job to save with the copy: both are saved together, or neither is. Not with `applicationId`."),
 			name: z.string().trim().min(1).max(100).optional().describe("Defaults to “{source} — {company}”."),
+			pageLocale: z
+				.string()
+				.min(2)
+				.max(20)
+				.optional()
+				.describe("The copy's page language; everything else copies unchanged."),
 			newId: z
 				.uuid()
 				.optional()

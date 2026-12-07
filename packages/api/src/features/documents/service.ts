@@ -299,32 +299,40 @@ export const documentsService = {
 		applicationId?: string | undefined;
 		application?: (EditableFields & { company: string; role: string }) | undefined;
 		name?: string | undefined;
+		/** The copy's page language, when accepting a translation: everything else copies unchanged. */
+		pageLocale?: string | undefined;
 		newId?: string | undefined;
 	}) => {
 		if (input.applicationId && input.application)
 			throw new ORPCError("BAD_REQUEST", { message: "Give an existing job or a new one, not both." });
 
 		const application = input.applicationId ? await assertOwnedApplication(input.userId, input.applicationId) : null;
-		const { userId, resumeId, applicationId, application: newJob, name, newId } = input;
+		const { userId, resumeId, applicationId, application: newJob, name, pageLocale, newId } = input;
 		// What this copy is for: a retry must ask for the same, so a reused ID never returns or links another resume.
 		const created = newId && {
 			table: "resume" as const,
 			id: newId,
 			userId,
-			request: { operation: "documents.copyForJob", resumeId, applicationId, application: newJob, name },
+			request: { operation: "documents.copyForJob", resumeId, applicationId, application: newJob, name, pageLocale },
 		};
 		let retried = Boolean(created && (await isRetriedCreate(db, created)));
 		let id = retried && created ? created.id : undefined;
 		if (!id) {
 			const source = await resumeService.getById({ id: resumeId, userId });
+			const data = pageLocale
+				? {
+						...source.data,
+						metadata: { ...source.data.metadata, page: { ...source.data.metadata.page, locale: pageLocale } },
+					}
+				: source.data;
 			try {
 				id = await resumeService.create({
 					...(created ? { id: created.id } : {}),
 					userId,
 					name: name ?? suggestCopyName(source.name, application?.company ?? newJob?.company),
 					tags: source.tags,
-					locale: source.data.metadata.page.locale as never,
-					data: source.data,
+					locale: (pageLocale ?? source.data.metadata.page.locale) as never,
+					data,
 					aiOperationIds: source.aiOperationIds,
 					...(created || newJob
 						? {

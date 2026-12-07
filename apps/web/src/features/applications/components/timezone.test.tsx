@@ -11,12 +11,7 @@ import { createDefaultApplicationLanes } from "@zhiye/schema/applications/lanes"
 const account = vi.hoisted(() => ({
 	timeZone: "UTC",
 	saveInterview: vi.fn(),
-	download: vi.fn(),
 	offers: [] as unknown[],
-}));
-vi.mock("@zhiye/utils/file", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@zhiye/utils/file")>()),
-	downloadWithAnchor: account.download,
 }));
 vi.mock("@tanstack/react-router", () => ({
 	useRouteContext: () => ({ session: { user: { timezone: account.timeZone } } }),
@@ -113,7 +108,6 @@ function show(children: ReactNode) {
 }
 
 beforeEach(() => {
-	account.download.mockClear();
 	account.offers = [];
 	i18n.load("en-GB", {});
 	i18n.activate("en-GB");
@@ -123,28 +117,6 @@ beforeEach(() => {
 afterEach(() => {
 	cleanup();
 	vi.useRealTimers();
-});
-
-it.each([
-	["UTC", "2026-10-31"],
-	["Europe/Berlin", "2026-11-01"],
-])("names the interview calendar download on the %s account date", (timeZone, date) => {
-	account.timeZone = timeZone;
-	show(<NextStepCard application={application("2026-10-31T23:30:00Z")} onScheduleInterview={vi.fn()} />);
-	fireEvent.click(screen.getByRole("button", { name: "Add to calendar" }));
-	expect(account.download).toHaveBeenCalledWith(expect.any(Blob), `Northstar-${date}.ics`);
-});
-
-it("names follow-up calendar downloads on the account date used by Today", () => {
-	account.timeZone = "Pacific/Honolulu";
-	const followUp = {
-		...application("2026-10-31T23:30:00Z"),
-		activity: [],
-		followUpAt: new Date("2026-10-30T09:00:00Z"),
-	};
-	show(<NextStepCard application={followUp} onScheduleInterview={vi.fn()} />);
-	fireEvent.click(screen.getByRole("button", { name: "Add to calendar" }));
-	expect(account.download).toHaveBeenCalledWith(expect.any(Blob), "Northstar-2026-10-29.ics");
 });
 
 it.each([

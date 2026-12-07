@@ -34,7 +34,6 @@ import { DateColumn, IconTile, List, ListRow, rowLinkClassName } from "@/compone
 import { Columns } from "@/components/calm/page";
 import { SectionHeading } from "@/components/calm/section-heading";
 import { StageDot } from "@/components/calm/stage-dot";
-import { interviewCalendarAction } from "@/features/applications/calendar";
 import { AddApplicationDialog } from "@/features/applications/components/add-application-dialog";
 import { interviewStepTitle } from "@/features/applications/next-step";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
@@ -45,7 +44,6 @@ import { formatEdited } from "@/features/documents/filter";
 import { useStartDocument } from "@/features/documents/use-start-document";
 import { useShortcutsPage } from "@/features/keyboard-shortcuts/store";
 import { useSaveTimezone } from "@/features/settings/use-save-timezone";
-import { getAccountGeneration } from "@/libs/auth/account-scope";
 import { toastError } from "@/libs/error-message";
 import { client, orpc, prepareRpc } from "@/libs/orpc/client";
 
@@ -286,7 +284,6 @@ function InterviewHero({ now }: { now: Date }) {
 	const days = distance(at, now);
 	const when = `${format(at, { weekday: "long", day: "numeric", month: "short" })}, ${plainTime(at)}`;
 	const inDays = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day");
-	const calendar = interviewCalendarAction(application, interview, "PUBLISH", getAccountGeneration());
 	// Isolated, so a name keeps its own direction and punctuation inside a translated sentence (Arabic: "Parcel & Co.").
 	const company = isolate(application.company);
 	const kind = interviewStepTitle(interview.kind);
@@ -316,10 +313,6 @@ function InterviewHero({ now }: { now: Date }) {
 						}
 					>
 						{hasBriefing ? <Trans>Open briefing</Trans> : <Trans>Prepare</Trans>}
-					</Button>
-					<Button size="lg" variant="ghost" className={LG} onClick={calendar.onClick}>
-						<Icon name="calendar-plus" />
-						<Trans>Add to calendar</Trans>
 					</Button>
 				</>
 			}

@@ -238,6 +238,9 @@ function Idle({ error, posting, onPosting, onFile }: IdleProps) {
 					order, and how to fix it. Free, no account needed.
 				</Trans>
 			</p>
+			<p className="pt-1.5 t-small text-ink-3">
+				<Trans>Content checks support English and Chinese resumes.</Trans>
+			</p>
 
 			{/* The card is the drop area; its button takes the keyboard. */}
 			{/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- dropping is pointer-only; "Choose a PDF" is the keyboard path. */}
@@ -436,6 +439,18 @@ function Result({ result, file, signedIn, importError, onFix, onFile, onReset }:
 							<Trans>Check another</Trans>
 						</Button>
 					</div>
+
+					{!report.languageSupported && (
+						<div className="mt-4 flex items-start gap-2 rounded-lg bg-warn-soft px-3 py-2.5 text-[13px]/[19px] text-warn-text">
+							<Icon name="warning-circle" size={18} className="mt-px shrink-0" />
+							<span>
+								<Trans>
+									Language-specific checks support English and Chinese resumes. This file was checked for readability,
+									layout and contact details only.
+								</Trans>
+							</span>
+						</div>
+					)}
 
 					<h1 className="mt-[22px] t-page-title">
 						{unreadable || issues.length === 0

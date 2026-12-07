@@ -138,9 +138,13 @@ export function useJobMatch(data: ResumeData | undefined, selectedId?: string): 
 /** The first spelling of a term the posting uses, as it writes it ("Figma", not "figma"). */
 function termAsWritten(forms: readonly string[], posting: string): string | undefined {
 	for (const form of forms) {
-		const escaped = form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-		const found = posting.match(new RegExp(escaped, "i"))?.[0];
-		if (found) return found;
+		// Chinese words are matched token by token; the posting writes them without spaces.
+		const candidates = /\p{Script=Han}/u.test(form) ? [form, form.replace(/\s+/g, "")] : [form];
+		for (const candidate of candidates) {
+			const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			const found = posting.match(new RegExp(escaped, "i"))?.[0];
+			if (found) return found;
+		}
 	}
 }
 

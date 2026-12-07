@@ -47,13 +47,30 @@ export function CheckPanel() {
 	const navigate = route.useNavigate();
 	const check = useCheck();
 	const tab = useEditorStore((state) => state.checkTab);
-	const match = useJobMatch(check?.data, applicationId);
+	const match = useJobMatch(check?.report.languageSupported ? check.data : undefined, applicationId);
 
 	if (!check) return null;
+	if (!check.report.languageSupported)
+		return (
+			<PanelBody className="gap-5 pb-6">
+				<div className="grid gap-2 py-3">
+					<h2 className="t-page-title">
+						<Trans>Check supports English and Chinese</Trans>
+					</h2>
+					<p className="t-small text-ink-3">
+						<Trans>
+							This resume is set to {check.data.metadata.page.locale}. Change its language to English or Chinese to run
+							the checks.
+						</Trans>
+					</p>
+				</div>
+			</PanelBody>
+		);
 
 	return (
 		<PanelBody className={cn("gap-5", tab === "match" ? "pb-0" : "pb-6")}>
 			<ScoreSummary report={check.report} count={check.issues.length} />
+			<DeepCheck data={check.data} />
 
 			<Tabs
 				value={tab}
@@ -92,6 +109,7 @@ export function CheckPanel() {
 }
 
 function ScoreSummary({ report, count }: { report: AtsReport; count: number }) {
+	const counts = report.counts;
 	return (
 		<header>
 			<h2 className="t-page-title">
@@ -107,6 +125,25 @@ function ScoreSummary({ report, count }: { report: AtsReport; count: number }) {
 					pass · updates as you edit
 				</Trans>
 			</p>
+			{(counts.error > 0 || counts.warning > 0 || counts.info > 0) && (
+				<div className="flex flex-wrap gap-x-3 gap-y-1 pt-2 t-caption">
+					{counts.error > 0 && (
+						<span className="text-danger-text">
+							<Plural value={counts.error} one="# error" other="# errors" />
+						</span>
+					)}
+					{counts.warning > 0 && (
+						<span className="text-warn-text">
+							<Plural value={counts.warning} one="# warning" other="# warnings" />
+						</span>
+					)}
+					{counts.info > 0 && (
+						<span className="text-info-text">
+							<Plural value={counts.info} one="# tip" other="# tips" />
+						</span>
+					)}
+				</div>
+			)}
 		</header>
 	);
 }
@@ -116,6 +153,7 @@ function IssuesTab({ check }: { check: CheckResult }) {
 	const selected = useEditorStore((state) => state.checkIssue);
 	const { restoreIgnored } = useCheckActions();
 	const locked = useIsResumeLocked();
+	const ignored = report.ignored.length ? buildIssues({ ...report, findings: report.ignored }, data) : [];
 
 	return (
 		<div className="grid">
@@ -138,24 +176,29 @@ function IssuesTab({ check }: { check: CheckResult }) {
 
 			<CategoryRows report={report} />
 
-			{report.ignored.length > 0 && (
+			{ignored.length > 0 && (
 				<List>
-					<ListRow
-						leading={<Icon name="eye-slash" className="text-ink-3" />}
-						title={<Plural value={report.ignored.length} one="# issue is ignored" other="# issues are ignored" />}
-						subtitle={buildIssues({ ...report, findings: report.ignored }, data)
-							.map((issue) => t`“${issue.title}”`)
-							.join(" · ")}
-						trailing={
-							<Button variant="link" size="sm" className="text-sm/5" disabled={locked} onClick={restoreIgnored}>
-								<Trans>Show it again</Trans>
-							</Button>
-						}
-					/>
+					{ignored.map((issue) => (
+						<ListRow
+							key={issue.key}
+							leading={<Icon name="eye-slash" className="text-ink-3" />}
+							title={issue.title}
+							subtitle={issue.body}
+							trailing={
+								<Button
+									variant="link"
+									size="sm"
+									className="text-sm/5"
+									disabled={locked}
+									onClick={() => restoreIgnored(issue.key)}
+								>
+									<Trans>Show it again</Trans>
+								</Button>
+							}
+						/>
+					))}
 				</List>
 			)}
-
-			<DeepCheck data={data} />
 		</div>
 	);
 }
@@ -167,6 +210,12 @@ function IssueCard({ issue, selected, locked }: IssueCardProps) {
 	const { fix, ignore, showOnPage } = useCheckActions();
 	const titleId = `issue-${issue.number}-title`;
 	const applies = issue.fix.kind === "apply";
+	const tone =
+		issue.finding.severity === "error"
+			? "bg-danger text-bg"
+			: issue.finding.severity === "warning"
+				? "bg-warn text-warn-ink"
+				: "bg-info-text text-bg";
 
 	return (
 		// Clicking a card picks it, outlining its line on the page; Show on page does the same from the keyboard.
@@ -180,7 +229,10 @@ function IssueCard({ issue, selected, locked }: IssueCardProps) {
 			<div className="flex items-start gap-3">
 				<span
 					aria-hidden="true"
-					className="mt-px grid size-5 shrink-0 place-items-center rounded-xs bg-warn font-mono text-[11px]/5 font-semibold text-warn-ink"
+					className={cn(
+						"mt-px grid size-5 shrink-0 place-items-center rounded-xs font-mono text-[11px]/5 font-semibold",
+						tone,
+					)}
 				>
 					{i18n.number(issue.number)}
 				</span>

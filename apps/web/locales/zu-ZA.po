@@ -40,11 +40,6 @@ msgstr ""
 msgid ", with {0}"
 msgstr ""
 
-#. placeholder {0}: issue.title
-#: src/features/resume/editor/check/check-panel.tsx
-msgid "“{0}”"
-msgstr ""
-
 #. placeholder {0}: view.resumeName
 #: src/features/feedback/review-page.tsx
 msgid "“{0}” as saved on {sharedOn}."
@@ -233,6 +228,11 @@ msgstr ""
 msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr ""
 
+#. placeholder {0}: counts.error
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "{0, plural, one {# error} other {# errors}}"
+msgstr ""
+
 #. placeholder {0}: backing.length
 #. placeholder {0}: knowledge.facts.length
 #. placeholder {0}: knowledge.kept
@@ -252,11 +252,6 @@ msgstr ""
 #. placeholder {0}: Number(hiddenCount)
 #: src/features/resume/editor/write/outline.tsx
 msgid "{0, plural, one {# hidden} other {# hidden}}"
-msgstr ""
-
-#. placeholder {0}: report.ignored.length
-#: src/features/resume/editor/check/check-panel.tsx
-msgid "{0, plural, one {# issue is ignored} other {# issues are ignored}}"
 msgstr ""
 
 #. placeholder {0}: review.notImported.length
@@ -389,9 +384,19 @@ msgstr ""
 msgid "{0, plural, one {# thing to review} other {# things to review}}"
 msgstr ""
 
+#. placeholder {0}: counts.info
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "{0, plural, one {# tip} other {# tips}}"
+msgstr ""
+
 #. placeholder {0}: undone.length
 #: src/features/documents/document-actions.tsx
 msgid "{0, plural, one {# unlocked} other {# unlocked}}"
+msgstr ""
+
+#. placeholder {0}: counts.warning
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "{0, plural, one {# warning} other {# warnings}}"
 msgstr ""
 
 #. placeholder {0}: answer.trim() ? answer.trim().split(/\s+/).length : 0
@@ -559,11 +564,8 @@ msgstr ""
 msgid "{0, plural, one {Your selected font can't display {list}. It shows as “?”. In Design, choose a font that has it.} other {Your selected font can't display {list}. They show as “?”. In Design, choose a font that has them.}}"
 msgstr ""
 
-#. placeholder {0}: application.company
 #. placeholder {0}: getStageLabel(application.status)
-#. placeholder {1}: application.role
 #. placeholder {1}: new Intl.DateTimeFormat(i18n.locale, { weekday: "short", day: "numeric", month: "short" }).format(new Date(interview.at))
-#: src/features/career/workspace/overview.tsx
 #: src/features/career/workspace/shell.tsx
 msgid "{0} · {1}"
 msgstr ""
@@ -653,9 +655,23 @@ msgstr ""
 msgid "{0} are deleted for good now, with their history and timelines, instead of after 30 days. This can't be undone."
 msgstr ""
 
+#. placeholder {0}: interviewStepTitle(interview.kind)
+#. placeholder {1}: application.company
+#. placeholder {2}: time.when(interview.at)
+#. placeholder {3}: interview.participants.map((person) => person.name).join(t` and `)
+#: src/features/career/workspace/prepare.tsx
+msgid "{0} at {1} · {2} · with {3}"
+msgstr ""
+
 #. placeholder {0}: i18n.number(closed)
 #: src/features/applications/components/insights-view.tsx
 msgid "{0} closed"
+msgstr ""
+
+#. placeholder {0}: interviewStepTitle(debriefed.kind)
+#. placeholder {1}: time.date(debrief.createdAt)
+#: src/features/career/workspace/overview.tsx
+msgid "{0} debriefed {1}"
 msgstr ""
 
 #. placeholder {0}: props.providerLabel
@@ -709,30 +725,6 @@ msgstr ""
 #. placeholder {2}: when(at)
 #: src/features/applications/components/interview-dialog.tsx
 msgid "{0} in {1} is {2} in your timezone ({preferredZone})."
-msgstr ""
-
-#. placeholder {0}: interviewKindOf(heroInterview.kind)?.label ?? ""
-#. placeholder {0}: interviewKindOf(upcoming.kind)?.label ?? ""
-#. placeholder {0}: interviewTypeLabel(interview.kind)
-#: src/features/applications/components/application-detail-sheet.tsx
-#: src/features/applications/components/detail/activity.tsx
-#: src/features/career/workspace/overview.tsx
-#: src/features/career/workspace/prepare.tsx
-msgid "{0} interview"
-msgstr ""
-
-#. placeholder {0}: interviewTypeLabel(interview.kind)
-#. placeholder {1}: application.company
-#. placeholder {2}: time.when(interview.at)
-#. placeholder {3}: interview.participants.map((person) => person.name).join(t` and `)
-#: src/features/career/workspace/prepare.tsx
-msgid "{0} interview at {1} · {2} · with {3}"
-msgstr ""
-
-#. placeholder {0}: interviewKindOf(debriefed.kind)?.label ?? ""
-#. placeholder {1}: time.date(debrief.createdAt)
-#: src/features/career/workspace/overview.tsx
-msgid "{0} interview debriefed {1}"
 msgstr ""
 
 #. placeholder {0}: job.company
@@ -898,7 +890,7 @@ msgstr ""
 msgid "{0}, {1, plural, one {#} other {#}}"
 msgstr ""
 
-#. placeholder {0}: issue.fix.done
+#. placeholder {0}: current.fix.done
 #: src/features/resume/editor/check/actions.ts
 msgid "{0}. Issue resolved."
 msgstr ""
@@ -1235,17 +1227,8 @@ msgstr ""
 msgid "{kind} at {company}"
 msgstr ""
 
-#: src/features/applications/next-step.ts
-#: src/features/career/schedules.tsx
-msgid "{kind} interview"
-msgstr ""
-
 #: src/features/career/coach-thread.tsx
 msgid "{label} connection"
-msgstr ""
-
-#: src/features/applications/next-step.ts
-msgid "{label} interview"
 msgstr ""
 
 #: src/features/assistant/connection-notice.tsx
@@ -2224,13 +2207,6 @@ msgid "Add this to my resume where it fits. Propose the edits for me to review:\
 "{text}"
 msgstr ""
 
-#: src/features/applications/components/detail/next-step-card.tsx
-#: src/features/career/today.tsx
-#: src/features/career/workspace/debrief.tsx
-#: src/features/career/workspace/overview.tsx
-msgid "Add to calendar"
-msgstr ""
-
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Add to pipeline"
 msgstr ""
@@ -2504,10 +2480,6 @@ msgstr ""
 
 #: src/features/resume/editor/write/add-section.tsx
 msgid "Already in this resume"
-msgstr ""
-
-#: src/features/applications/components/add-application-dialog.tsx
-msgid "Already on a posting's page? The <0>browser helper</0> saves it from there."
 msgstr ""
 
 #: src/features/resume/editor/check/check-panel.tsx
@@ -3138,6 +3110,10 @@ msgstr ""
 msgid "Behavioral"
 msgstr ""
 
+#: src/features/applications/next-step.ts
+msgid "Behavioral interview"
+msgstr ""
+
 #: src/libs/locale.ts
 msgid "Bengali"
 msgstr ""
@@ -3353,7 +3329,6 @@ msgstr ""
 #: src/features/applications/components/manage-lanes-sheet.tsx
 #: src/features/assistant/remember-message.tsx
 #: src/features/assistant/save-posting.tsx
-#: src/features/assistant/translate-resume.tsx
 #: src/features/career/knowledge/facts.tsx
 #: src/features/career/knowledge/resume-facts.tsx
 #: src/features/career/knowledge/stories.tsx
@@ -3552,6 +3527,10 @@ msgstr ""
 msgid "check numbers and names before using it"
 msgstr ""
 
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "Check supports English and Chinese"
+msgstr ""
+
 #: src/features/assistant/tool-approvals.tsx
 msgid "Check that these facts support what the story claims before saving."
 msgstr ""
@@ -3683,6 +3662,10 @@ msgstr ""
 
 #: src/features/auth/pages/reset-password.tsx
 msgid "Choose a new password"
+msgstr ""
+
+#: src/libs/error-message.ts
+msgid "Choose a new run time when rescheduling completed or canceled work."
 msgstr ""
 
 #: src/dialogs/auth/change-password.tsx
@@ -3871,7 +3854,6 @@ msgstr ""
 #: src/features/applications/components/import-applications-sheet.tsx
 #: src/features/applications/components/interview-dialog.tsx
 #: src/features/applications/components/manage-lanes-sheet.tsx
-#: src/features/assistant/translate-resume.tsx
 #: src/features/career/coach.tsx
 #: src/features/career/knowledge/facts.tsx
 #: src/features/career/knowledge/resume-facts.tsx
@@ -4253,6 +4235,10 @@ msgstr ""
 #: src/routes/builder/$resumeId/-components/editor-pending.tsx
 #: src/routes/builder/$resumeId/-components/editor-shell.tsx
 msgid "Content"
+msgstr ""
+
+#: src/features/ats-checker/checker.tsx
+msgid "Content checks support English and Chinese resumes."
 msgstr ""
 
 #: src/dialogs/resume/template/data.ts
@@ -5112,10 +5098,6 @@ msgstr ""
 msgid "Create and open"
 msgstr ""
 
-#: src/features/assistant/translate-resume.tsx
-msgid "Create language copy"
-msgstr ""
-
 #: src/features/auth/email-text.ts
 msgid "Create new password"
 msgstr ""
@@ -5469,7 +5451,7 @@ msgid "Delete the {0} application permanently?"
 msgstr ""
 
 #: src/features/applications/components/detail/activity.tsx
-msgid "Delete the {kind} interview on {date}?"
+msgid "Delete the {kind} on {date}?"
 msgstr ""
 
 #: src/features/career/workspace/coach-sheet.tsx
@@ -5717,10 +5699,6 @@ msgstr ""
 
 #: src/routes/builder/$resumeId/-components/use-editor-hotkeys.ts
 msgid "Download and history"
-msgstr ""
-
-#: src/features/applications/calendar.ts
-msgid "Download cancellation"
 msgstr ""
 
 #: src/features/applications/components/export-applications-sheet.tsx
@@ -7694,12 +7672,6 @@ msgstr ""
 msgid "Interview"
 msgstr ""
 
-#. placeholder {0}: application.role
-#. placeholder {1}: application.company
-#: src/features/applications/calendar.ts
-msgid "Interview · {0}, {1}"
-msgstr ""
-
 #: src/features/career/today.tsx
 msgid "Interview · {when} · {inDays}"
 msgstr ""
@@ -7708,7 +7680,6 @@ msgstr ""
 msgid "Interview {time}"
 msgstr ""
 
-#: src/features/applications/calendar.ts
 #: src/features/applications/components/interview-dialog.tsx
 msgid "Interview deleted"
 msgstr ""
@@ -7805,6 +7776,10 @@ msgstr ""
 msgid "Issue ignored"
 msgstr ""
 
+#: src/features/resume/editor/check/actions.ts
+msgid "Issue restored"
+msgstr ""
+
 #: src/features/resume/editor/write/entries.tsx
 msgid "Issuer"
 msgstr ""
@@ -7862,10 +7837,6 @@ msgstr ""
 
 #: src/features/applications/components/detail/activity.tsx
 msgid "It's removed from the timeline for good."
-msgstr ""
-
-#: src/features/applications/components/detail/activity.tsx
-msgid "It's removed from this application. Download a cancellation afterward to update your calendar."
 msgstr ""
 
 #: src/libs/locale.ts
@@ -8205,7 +8176,6 @@ msgstr ""
 msgid "Landscape"
 msgstr ""
 
-#: src/features/assistant/translate-resume.tsx
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/command-palette/pages/preferences/language.tsx
 #: src/features/resume/editor/write/entries.tsx
@@ -8221,6 +8191,10 @@ msgstr ""
 
 #: src/features/settings/preferences.tsx
 msgid "Language and time"
+msgstr ""
+
+#: src/features/ats-checker/checker.tsx
+msgid "Language-specific checks support English and Chinese resumes. This file was checked for readability, layout and contact details only."
 msgstr ""
 
 #: src/features/homepage/marketing-layout.tsx
@@ -8436,10 +8410,10 @@ msgid "Light theme"
 msgstr ""
 
 #. placeholder {0}: time.format(interview.at, { weekday: "long" })
-#. placeholder {1}: interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)
+#. placeholder {1}: interviewStepTitle(interview.kind).toLocaleLowerCase(time.locale)
 #. placeholder {2}: application.company
 #: src/features/career/workspace/practise.tsx
-msgid "Likely questions for {0}'s {1} interview. They are simulated, not from {2}."
+msgid "Likely questions for {0}'s {1}. They are simulated, not from {2}."
 msgstr ""
 
 #: src/features/assistant/assistant-panel.tsx
@@ -8795,10 +8769,6 @@ msgstr ""
 
 #: src/features/ats-checker/messages.ts
 msgid "Make them visibly larger, bolder or capitalized."
-msgstr ""
-
-#: src/features/assistant/translate-resume.tsx
-msgid "Makes a copy named “{copyName}” and opens it with a request ready for the assistant. Nothing is sent until you send it."
 msgstr ""
 
 #: src/libs/locale.ts
@@ -9279,18 +9249,34 @@ msgstr ""
 
 #. Label for full name input on registration form
 #: src/dialogs/resume/index.tsx
-#: src/features/applications/components/detail/contacts.tsx
-#: src/features/applications/components/interview-dialog.tsx
 #: src/features/applications/components/manage-lanes-sheet.tsx
 #: src/features/auth/pages/register.tsx
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/documents/documents-page.tsx
 #: src/features/documents/inline-name-input.tsx
 #: src/features/documents/new-document-dialog.tsx
-#: src/features/resume/editor/check/parser-view.tsx
 #: src/features/resume/editor/write/entries.tsx
-#: src/features/settings/account/profile.tsx
 #: src/features/settings/ai/provider-fields.tsx
+msgid "Name"
+msgstr ""
+
+#: src/features/settings/account/profile.tsx
+msgctxt "Account holder's name"
+msgid "Name"
+msgstr ""
+
+#: src/features/resume/editor/check/parser-view.tsx
+msgctxt "Contact name in parsed resume"
+msgid "Name"
+msgstr ""
+
+#: src/features/applications/components/detail/contacts.tsx
+msgctxt "Contact's name"
+msgid "Name"
+msgstr ""
+
+#: src/features/applications/components/interview-dialog.tsx
+msgctxt "Interview participant's name"
 msgid "Name"
 msgstr ""
 
@@ -10385,6 +10371,10 @@ msgstr ""
 msgid "Onsite"
 msgstr ""
 
+#: src/features/applications/next-step.ts
+msgid "Onsite interview"
+msgstr ""
+
 #. placeholder {0}: Math.round(color.a * 100)
 #: src/components/input/color-picker.tsx
 msgid "Opacity {0}%"
@@ -10606,6 +10596,10 @@ msgstr ""
 #. placeholder {0}: i18n.number(others.length)
 #: src/features/assistant/assistant-panel.tsx
 msgid "Other documents · {0}"
+msgstr ""
+
+#: src/features/applications/next-step.ts
+msgid "Other interview"
 msgstr ""
 
 #: src/features/auth/pages/forgot-password.tsx
@@ -11122,10 +11116,6 @@ msgstr ""
 msgid "Practice for which interview?"
 msgstr ""
 
-#: src/features/career/workspace/debrief.tsx
-msgid "Practice for your {company} interviews."
-msgstr ""
-
 #: src/features/career/workspace/practise.tsx
 msgid "Practice general questions"
 msgstr ""
@@ -11165,10 +11155,10 @@ msgstr ""
 
 #. placeholder {0}: selectedStory.data.title
 #. placeholder {1}: time.format(interview.at, { weekday: "long" })
-#. placeholder {2}: interviewTypeLabel(interview.kind).toLocaleLowerCase(time.locale)
+#. placeholder {2}: interviewStepTitle(interview.kind).toLocaleLowerCase(time.locale)
 #. placeholder {3}: application.company
 #: src/features/career/workspace/practise.tsx
-msgid "Practicing your story “{0}” for {1}'s {2} interview. The question is simulated, not from {3}."
+msgid "Practicing your story “{0}” for {1}'s {2}. The question is simulated, not from {3}."
 msgstr ""
 
 #. placeholder {0}: selectedStory.data.title
@@ -12696,7 +12686,6 @@ msgid "Save this fact: {0}"
 msgstr ""
 
 #: src/features/assistant/accept-on-copy.ts
-#: src/features/assistant/translate-resume.tsx
 #: src/features/resume/editor/check/job-match.tsx
 #: src/routes/builder/$resumeId/-components/document-menu.tsx
 msgid "Save this resume's changes before copying it."
@@ -14562,6 +14551,10 @@ msgctxt "Template style tag"
 msgid "Technical"
 msgstr ""
 
+#: src/features/applications/next-step.ts
+msgid "Technical interview"
+msgstr ""
+
 #: src/dialogs/resume/template/data.ts
 msgctxt "Template style tag"
 msgid "Technical PM"
@@ -14709,6 +14702,10 @@ msgstr ""
 #. placeholder {0}: still.user.email
 #: src/features/auth/pages/reset-password.tsx
 msgid "That account's password changed and it's signed out everywhere. This browser is still signed in as {0}."
+msgstr ""
+
+#: src/libs/error-message.ts
+msgid "That briefing time has already passed. Choose a later lead, or turn refresh off."
 msgstr ""
 
 #: src/features/ai/set-up-ai.tsx
@@ -14934,6 +14931,10 @@ msgstr ""
 msgid "The details"
 msgstr ""
 
+#: src/features/assistant/accept-on-copy.ts
+msgid "The edits were applied to the copy. This conversation stays on the original."
+msgstr ""
+
 #: src/features/applications/next-step.ts
 #: src/features/career/today.tsx
 msgid "The employer is waiting for your answer"
@@ -15013,10 +15014,6 @@ msgstr ""
 
 #: src/features/career/knowledge/facts.tsx
 msgid "The original stays in the fact's history. Stories that use it are marked to review."
-msgstr ""
-
-#: src/features/assistant/translate-resume.tsx
-msgid "The original stays unchanged. Hidden content stays untranslated."
 msgstr ""
 
 #: src/features/resume/editor/check/parser-view.tsx
@@ -15429,6 +15426,10 @@ msgstr ""
 msgid "This is not a common resume page size."
 msgstr ""
 
+#: src/features/resume/editor/check/actions.ts
+msgid "This issue changed. Review it again."
+msgstr ""
+
 #: src/features/documents/import/use-resume-import.ts
 msgid "This JSON isn't a 职页 or JSON Resume file."
 msgstr ""
@@ -15545,6 +15546,11 @@ msgstr ""
 
 #: src/features/ats-checker/messages.ts
 msgid "This resume is long."
+msgstr ""
+
+#. placeholder {0}: check.data.metadata.page.locale
+#: src/features/resume/editor/check/check-panel.tsx
+msgid "This resume is set to {0}. Change its language to English or Chinese to run the checks."
 msgstr ""
 
 #: src/features/resume/editor/check/job-match.tsx
@@ -15866,17 +15872,8 @@ msgstr ""
 msgid "Transcript copied"
 msgstr ""
 
-#: src/features/assistant/assistant-panel.tsx
-msgid "Translate into another language…"
-msgstr ""
-
-#: src/features/assistant/translate-resume.tsx
-#: src/routes/builder/$resumeId/-components/document-menu.tsx
-msgid "Translate into…"
-msgstr ""
-
-#: src/features/assistant/translate-resume.tsx
-msgid "Translate this resume into {language}. Keep names, dates and numbers as they are."
+#: src/features/resume/editor/proposals/proposal-list.tsx
+msgid "Translate every visible field; names and numbers stay unchanged."
 msgstr ""
 
 #: src/features/command-palette/pages/navigation.tsx
@@ -16211,10 +16208,6 @@ msgstr ""
 
 #: src/features/assistant/tool-approvals.tsx
 msgid "Update this story in Knowledge?"
-msgstr ""
-
-#: src/features/applications/calendar.ts
-msgid "Update your calendar"
 msgstr ""
 
 #: src/features/applications/components/list-view.tsx

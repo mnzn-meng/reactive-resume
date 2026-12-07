@@ -37,6 +37,7 @@ import { List, ListRow } from "@/components/calm/list-row";
 import { PageHeader } from "@/components/calm/page";
 import { SectionHeading } from "@/components/calm/section-heading";
 import { interviewTypeLabel } from "@/features/applications/components/interview-dialog";
+import { interviewStepTitle } from "@/features/applications/next-step";
 import { SetUpAi } from "@/features/assistant/provider-setup";
 import { AiProviderLoadState } from "@/features/settings/integrations/ai-provider-load-state";
 import { toastError } from "@/libs/error-message";
@@ -165,7 +166,7 @@ function InterviewLine({ interview, now, go }: InterviewLineProps) {
 	const time = useCareerTime();
 	return (
 		<>
-			{t`${interviewTypeLabel(interview.kind)} interview`} ·{" "}
+			{interviewStepTitle(interview.kind)} ·{" "}
 			{time.format(interview.at, { weekday: "long", day: "numeric", month: "short" })}, {time.time(interview.at)} ·{" "}
 			{t`${interview.durationMinutes} min`} · {midSentence(interview.location)} ·{" "}
 			{time.relative(interview.at, now).toLocaleLowerCase(time.locale)}
@@ -776,7 +777,7 @@ function BriefingDialog({ application, interview, briefing, open, onOpenChange }
 						<Trans>10-minute briefing</Trans>
 					</DialogTitle>
 					{interview && (
-						<p className="t-small text-ink-3">{t`${interviewTypeLabel(interview.kind)} interview at ${application.company} · ${time.when(interview.at)} · with ${interview.participants.map((person) => person.name).join(t` and `)}`}</p>
+						<p className="t-small text-ink-3">{t`${interviewStepTitle(interview.kind)} at ${application.company} · ${time.when(interview.at)} · with ${interview.participants.map((person) => person.name).join(t` and `)}`}</p>
 					)}
 				</DialogHeader>
 				<div className="grid">

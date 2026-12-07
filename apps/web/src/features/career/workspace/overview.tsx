@@ -8,7 +8,6 @@ import { Link } from "@tanstack/react-router";
 import { WORKSPACE_TABS } from "@zhiye/schema/career";
 import { Button } from "@zhiye/ui/components/button";
 import { Icon } from "@zhiye/ui/components/icon";
-import { downloadWithAnchor } from "@zhiye/utils/file";
 import { isolate } from "@zhiye/utils/string";
 import { latest } from "../hooks";
 import { midSentence, tabLabel, useCareerTime } from "../shared";
@@ -19,10 +18,8 @@ import { SectionHeading } from "@/components/calm/section-heading";
 import { StageDot } from "@/components/calm/stage-dot";
 import { StageStepper } from "@/components/calm/stage-stepper";
 import { ApplicationActionsMenu } from "@/features/applications/components/application-actions-menu";
-import { buildIcs } from "@/features/applications/ics";
-import { interviewKindOf } from "@/features/applications/interviews";
 import { getDisplayLane, getLaneLabel, isCurrentLaneEvent } from "@/features/applications/lanes";
-import { describeNextStep, getNextStep } from "@/features/applications/next-step";
+import { describeNextStep, getNextStep, interviewStepTitle } from "@/features/applications/next-step";
 import { getStageLabel, PIPELINE } from "@/features/applications/stages";
 import { useApplicationLanes } from "@/features/applications/use-application-lanes";
 
@@ -82,7 +79,7 @@ export function ApplicationOverview({ application, interview, now, saved, go, on
 				? t`Debrief saved ${time.date(debrief.createdAt)}`
 				: debriefed.kind === "screening"
 					? t`Screening call debriefed ${time.date(debrief.createdAt)}`
-					: t`${interviewKindOf(debriefed.kind)?.label ?? ""} interview debriefed ${time.date(debrief.createdAt)}`,
+					: t`${interviewStepTitle(debriefed.kind)} debriefed ${time.date(debrief.createdAt)}`,
 		saved: t`Saved briefings, fit results and drafts`,
 	};
 	const action =
@@ -95,28 +92,6 @@ export function ApplicationOverview({ application, interview, now, saved, go, on
 					: heroInterview
 						? () => go("prepare")
 						: () => go("saved");
-	const addToCalendar = () => {
-		if (!heroInterview) return;
-		const start = new Date(heroInterview.at);
-		const ics = buildIcs({
-			uid: heroInterview.id,
-			title: t`${application.company} · ${application.role}`,
-			start,
-			end: new Date(+start + heroInterview.durationMinutes * 60_000),
-			...(heroInterview.location ? { location: heroInterview.location } : {}),
-			description: [
-				heroInterview.participants.map((person) => [person.name, person.role].filter(Boolean).join(", ")).join("\n"),
-				heroInterview.notes,
-			]
-				.filter(Boolean)
-				.join("\n\n"),
-			alarmMinutes: 60,
-		});
-		downloadWithAnchor(
-			new Blob([ics], { type: "text/calendar" }),
-			`${application.company}-interview.ics`.replace(/[^\w.-]+/g, "-"),
-		);
-	};
 	return (
 		<>
 			<header className="flex flex-wrap items-start justify-between gap-4">
@@ -167,7 +142,7 @@ export function ApplicationOverview({ application, interview, now, saved, go, on
 						? t`Next · ${time.format(heroInterview.at, { weekday: "long", day: "numeric", month: "short" })}, ${time.time(heroInterview.at)} · ${time.relative(heroInterview.at, now).toLocaleLowerCase(time.locale)}`
 						: t`Next step`
 				}
-				title={heroInterview ? t`${interviewKindOf(heroInterview.kind)?.label ?? ""} interview` : text.title}
+				title={heroInterview ? interviewStepTitle(heroInterview.kind) : text.title}
 				actions={
 					<>
 						{action ? (
@@ -188,10 +163,6 @@ export function ApplicationOverview({ application, interview, now, saved, go, on
 								<Button size="lg" className="leading-5" variant="ghost" onClick={onEdit}>
 									<Icon name="pencil-simple" />
 									<Trans>Edit interview</Trans>
-								</Button>
-								<Button size="lg" className="leading-5" variant="ghost" onClick={addToCalendar}>
-									<Icon name="calendar-plus" />
-									<Trans>Add to calendar</Trans>
 								</Button>
 							</>
 						)}

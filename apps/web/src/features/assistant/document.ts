@@ -5,7 +5,7 @@ import { useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { collectPassages, getProposalState } from "@zhiye/resume/proposals";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
-import { useCurrentResume, useResumeStore } from "@/features/resume/builder/draft";
+import { savePendingChanges, useCurrentResume, useResumeStore } from "@/features/resume/builder/draft";
 import { getSectionName } from "@/features/resume/editor/check/issues";
 import { acceptResumeProposals } from "@/features/resume/editor/proposals/proposals";
 import { describeEntry } from "@/features/resume/editor/write/model";
@@ -30,6 +30,11 @@ export type AssistantDocument = {
 	stateOf: (proposal: Proposal) => ProposalState;
 	/** Applies proposals as one undo step, with Undo in the toast. */
 	accept: (proposals: readonly Proposal[]) => ProposalApplicationResult;
+	/** The copy-first variant: applies later and reports what landed so the decision can be recorded. */
+	acceptCopy?: (
+		proposals: readonly Proposal[],
+		onAccepted: (accepted: readonly Proposal[]) => void,
+	) => ProposalApplicationResult;
 	/** Where a proposal lands, in the app's language, when its passage is still there. */
 	locationOf: (proposal: Pick<Proposal, "before" | "target"> & { location?: string }) => string | undefined;
 };
@@ -97,10 +102,13 @@ export function useResumeAssistantDocument(): AssistantDocument {
 			madeFor: resume.applicationId ?? null,
 			stateOf: (proposal) => getProposalState(resume.data, proposal, applicationsOfProposals),
 			// Synchronous with the click: the document is checked and changed in the same turn, never after a wait.
-			accept: (proposals) =>
-				useResumeStore.getState().resume?.id === resume.id
-					? acceptResumeProposals(proposals)
-					: { applied: [], stale: [] },
+			accept: (proposals) => {
+				if (useResumeStore.getState().resume?.id !== resume.id) return { applied: [], stale: [] };
+				const result = acceptResumeProposals(proposals);
+				// Persist now so a refresh sees the acceptance, not just the pending proposal.
+				if (result.applied.length > 0) void savePendingChanges(resume.id);
+				return result;
+			},
 			locationOf: (proposal) => locate(passages, proposal),
 		};
 	}, [

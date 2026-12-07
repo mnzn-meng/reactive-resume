@@ -60,11 +60,17 @@ describe("lintResumeForAts", () => {
 		expect(report.categories.contact).toEqual({ total: 7, passed: 6 });
 	});
 
-	it("leaves the English heading rule out of the score for other languages", () => {
+	it("runs no checks for languages other than English and Chinese", () => {
 		const english = lint(makeResume());
 		const german = lint(makeResume((data) => (data.metadata.page.locale = "de-DE")));
-		expect(german.totalRules).toBe(english.totalRules - 1);
-		expect(german.categories.headings.total).toBe(english.categories.headings.total - 1);
+		const chinese = lint(makeResume((data) => (data.metadata.page.locale = "zh-CN")));
+
+		expect(english.languageSupported).toBe(true);
+		expect(chinese.languageSupported).toBe(true);
+		expect(chinese.totalRules).toBe(english.totalRules);
+		expect(german.languageSupported).toBe(false);
+		expect(german.findings).toEqual([]);
+		expect(german.totalRules).toBe(0);
 	});
 
 	it("keys findings by entry id, so reordering entries keeps the key", () => {
@@ -394,6 +400,24 @@ describe("title rules", () => {
 			resume.metadata.page.locale = "de-DE";
 		});
 		expect(codesOf(data)).not.toContain("NON_STANDARD_SECTION_TITLE");
+	});
+
+	it("accepts conventional Chinese headings, with or without a trailing colon", () => {
+		const plain = makeResume((resume) => {
+			resume.sections.experience.title = "工作经历";
+			resume.metadata.page.locale = "zh-CN";
+		});
+		const punctuated = makeResume((resume) => {
+			resume.sections.experience.title = "工作经历：";
+			resume.metadata.page.locale = "zh-CN";
+		});
+		const odd = makeResume((resume) => {
+			resume.sections.experience.title = "我的经历";
+			resume.metadata.page.locale = "zh-CN";
+		});
+		expect(codesOf(plain)).not.toContain("NON_STANDARD_SECTION_TITLE");
+		expect(codesOf(punctuated)).not.toContain("NON_STANDARD_SECTION_TITLE");
+		expect(codesOf(odd)).toContain("NON_STANDARD_SECTION_TITLE");
 	});
 });
 

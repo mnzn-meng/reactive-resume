@@ -82,6 +82,7 @@ export function analyzePdfResume(raw: RawExtraction, options: AnalyzePdfOptions 
 
 	const doc = buildExtractedDocument(raw);
 	const semantics = buildResumeSemantics(raw, doc, { now });
+	const languageSupported = semantics.quality.isEnglish || semantics.quality.isChinese;
 
 	const context: PdfCheckContext = { raw, doc, semantics, now };
 	const checks = PDF_CHECKS.map((check) => runCheck(check, context));
@@ -104,6 +105,7 @@ export function analyzePdfResume(raw: RawExtraction, options: AnalyzePdfOptions 
 
 	return {
 		version: 1,
+		languageSupported,
 		score: breakdown.score,
 		cappedBy: breakdown.cappedBy,
 		categories: breakdown.categories,
@@ -114,13 +116,14 @@ export function analyzePdfResume(raw: RawExtraction, options: AnalyzePdfOptions 
 		applicableChecks: breakdown.applicableChecks,
 		passedChecks: breakdown.passedChecks,
 		skippedChecks: breakdown.skippedChecks,
-		jd: jobDescription
-			? matchJobDescription({
-					jobDescription,
-					resumeText: doc.fullText,
-					documentHasHiddenText: hiddenTextPresent(raw),
-				})
-			: null,
+		jd:
+			languageSupported && jobDescription
+				? matchJobDescription({
+						jobDescription,
+						resumeText: doc.fullText,
+						documentHasHiddenText: hiddenTextPresent(raw),
+					})
+				: null,
 		file: raw.file,
 		document: {
 			pageCount: raw.pageCount,

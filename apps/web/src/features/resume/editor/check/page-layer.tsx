@@ -246,7 +246,7 @@ export function PageViewToggle() {
 			{writing && (
 				<span
 					data-check-writing-caption
-					className="pointer-events-none absolute inset-x-0 top-3.5 text-center t-mono text-ink-3"
+					className="pointer-events-none absolute inset-x-0 top-3.5 text-center t-mono text-ink-3 max-sm:top-10"
 				>
 					<Plural
 						value={pending}
@@ -278,7 +278,6 @@ export function PageViewToggle() {
 					className={cn(
 						"absolute end-[calc(50%-310px)] top-3 z-10 h-5 gap-1.5 p-0 text-[13px]/5 text-accent-text max-sm:end-4",
 						view === "parser" && "end-[calc(50%-350px)]",
-						tab === "writing" && view === "page" && "top-10",
 					)}
 					onClick={() => useEditorStore.setState({ pageView: view === "page" ? "parser" : "page" })}
 				>

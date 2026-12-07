@@ -28,6 +28,7 @@ export const checkResume = protectedProcedure
 	.input(z.object({ id: z.string().min(1) }))
 	.output(
 		z.object({
+			languageSupported: z.boolean(),
 			findings: z.array(finding).readonly(),
 			ignored: z.array(finding).readonly(),
 			counts: z.object({ error: z.number(), warning: z.number(), info: z.number() }),

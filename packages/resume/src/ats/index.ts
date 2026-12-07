@@ -85,6 +85,22 @@ export function lintResumeForAts(data: ResumeData, options: AtsLintOptions = {})
 		now: options.now ?? new Date(),
 	};
 
+	if (!checksSectionTitles(context.locale)) {
+		return {
+			languageSupported: false,
+			findings: [],
+			ignored: [],
+			counts: { error: 0, warning: 0, info: 0 },
+			totalRules: 0,
+			passedRules: 0,
+			score: 0,
+			categories: Object.fromEntries(ATS_CATEGORIES.map((category) => [category, { total: 0, passed: 0 }])) as Record<
+				AtsCategory,
+				AtsCategoryScore
+			>,
+		};
+	}
+
 	const ignoredKeys = new Set(data.metadata.check?.ignored ?? []);
 	const all = ATS_RULES.flatMap((rule) => rule(context))
 		.map((item: AtsRuleFinding): AtsFinding => ({ ...item, key: atsFindingKey(item, data) }))
@@ -115,6 +131,7 @@ export function lintResumeForAts(data: ResumeData, options: AtsLintOptions = {})
 	) as Record<AtsCategory, AtsCategoryScore>;
 
 	return {
+		languageSupported: true,
 		findings,
 		ignored: all.filter((item) => ignoredKeys.has(item.key)),
 		counts,

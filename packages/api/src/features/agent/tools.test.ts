@@ -133,8 +133,7 @@ describe("assistant web tools", () => {
 			searchTool: null,
 			canReadPage: true,
 		});
-		expect(instructions).toContain("Translate into…");
-		expect(instructions).toContain("leaving the original untouched");
+		expect(instructions).toContain("The app makes the language copy when the user accepts");
 		expect(instructions).toContain("EVERY field");
 		expect(instructions).toContain("Never claim completion before review/acceptance");
 		expect(instructions).toContain("For mixed requests, propose each supported change");

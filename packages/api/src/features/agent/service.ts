@@ -1160,19 +1160,21 @@ const REPOINT_REFUSED =
 	"This conversation can move only once, from the resume it started on to a copy of it that reads the same.";
 
 /**
- * When a resume conversation may move to `targetId`, in SQL over the thread row: it is still on the resume it started on
+ * When a document or application conversation may move to `targetId`, in SQL over the thread row: it is still on the
+ * resume it started on
  * (working = source, so it moves once), and the target is another of this account's resumes, not in Trash, whose
- * content is the same as the source's. Same content keeps every pending edit valid on the target: each one's passage
- * reads there as it did when it was proposed.
+ * content is the same as the source's apart from its page language. Same content keeps every pending edit valid on the
+ * target: each one's passage reads there as it did when it was proposed.
  */
 function repointableTo(targetId: string, userId: string) {
-	return sql`${schema.agentThread.scope} = 'document'
+	return sql`${schema.agentThread.scope} <> 'career'
 		and ${schema.agentThread.workingResumeId} = ${schema.agentThread.sourceResumeId}
 		and exists (
 			select 1 from ${schema.resume} target, ${schema.resume} source
 			where target.id = ${targetId} and target.user_id = ${userId} and target.trashed_at is null
 				and source.id = ${schema.agentThread.sourceResumeId} and source.user_id = ${userId}
-				and target.id <> source.id and target.data = source.data
+				and target.id <> source.id
+				and (target.data #- '{metadata,page,locale}') = (source.data #- '{metadata,page,locale}')
 		)`;
 }
 
