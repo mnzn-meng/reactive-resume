@@ -21,14 +21,7 @@ type ApplicationCardProps = {
 export function ApplicationCard({ application, withMenu = false, dragging = false }: ApplicationCardProps) {
 	const { locale, timeZone } = useCareerTime();
 	const now = useNow();
-	const next = describeNextStepLine(
-		getNextStep(application, now, timeZone),
-		application,
-		locale,
-		timeZone,
-		now,
-		"short",
-	);
+	const next = describeNextStepLine(getNextStep(application, now, timeZone), application, locale, timeZone, "short");
 	// "Lisbon · Hybrid" has room in the list; a card names the place only.
 	const place = application.location?.split(/\s*[·,]\s*/)[0];
 	const title = (

@@ -158,7 +158,7 @@ it("offers a non-keyboard entry and persists the off switch without disabling mo
 	key(trigger, { key: "k", code: "KeyK", shiftKey: false, metaKey: true });
 	expect(run).toHaveBeenCalledOnce();
 	fireEvent.click(trigger);
-	expect(await screen.findByRole("dialog")).toBeTruthy();
+	expect(await screen.findByRole("dialog")).toBeVisible();
 });
 
 it("names the page, orders lead, page, app-wide and document keys, lists row keys under On a row and folds digit runs", async () => {

@@ -57,6 +57,6 @@ describe("FontFamilyCombobox", () => {
 
 		await act(async () => fireEvent.change(input, { target: { value: "bb" } }));
 
-		expect(screen.getByText("No results found.")).toBeTruthy();
+		expect(screen.getByText("No results found.")).toBeVisible();
 	});
 });

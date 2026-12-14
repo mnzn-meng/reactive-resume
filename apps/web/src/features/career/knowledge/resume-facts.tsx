@@ -167,7 +167,6 @@ function ReviewResumeFacts({ onClose }: ReviewResumeFactsProps) {
 				<div role="alert" className="grid justify-items-start gap-2 text-sm text-danger-text">
 					{getOrpcErrorMessage(error, {
 						fallback: t`Couldn't load or save resume facts. Try again.`,
-						allowServerMessage: true,
 					})}
 					{preview.isError && resumeId && (
 						<Button variant="secondary" size="sm" onClick={() => choose(resumeId)}>

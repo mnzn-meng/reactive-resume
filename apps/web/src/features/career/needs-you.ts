@@ -4,7 +4,7 @@ import { compareNextStepSortKeys, getNextStep, needsYou, nextStepSortKey } from 
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 
 /**
- * Applications whose next step you owe now, most urgent first: due follow-ups and late replies. The
+ * Applications whose next step you owe now, most urgent first: late replies and offers to decide. The
  * same rule as Applications' "Needs you"; interviews this week are on Today's Coming up instead.
  */
 export function useApplicationsNeedingAttention(now: Date) {
@@ -13,7 +13,7 @@ export function useApplicationsNeedingAttention(now: Date) {
 	const attention = (query.data ?? [])
 		.flatMap((application) => {
 			const step = getNextStep(application, now, timeZone);
-			return needsYou(step, now) ? [{ application, step, key: nextStepSortKey(application, now, timeZone) }] : [];
+			return needsYou(step) ? [{ application, step, key: nextStepSortKey(application, now, timeZone) }] : [];
 		})
 		.sort((a, b) => compareNextStepSortKeys(a.key, b.key, a.application.id, b.application.id));
 	return { query, attention };

@@ -241,7 +241,7 @@ export function ScheduleSheet({ schedule, onScheduleChange, onDelete }: Schedule
 					close();
 					toast.add({ description: t`Schedule saved` });
 				},
-				onError: (error) => toastError(error, t`Couldn't save this schedule. Try again.`, { allowServerMessage: true }),
+				onError: (error) => toastError(error, t`Couldn't save this schedule. Try again.`),
 			},
 		);
 	};

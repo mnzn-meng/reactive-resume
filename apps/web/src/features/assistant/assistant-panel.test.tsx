@@ -132,7 +132,7 @@ it("keeps task titles and shows the original message in history, with old-server
 	mocks.threads = [{ ...thread, firstMessage: undefined }];
 	rerender(panel());
 	expect(screen.queryByText(thread.firstMessage)).toBeNull();
-	expect(screen.getByText(thread.title)).toBeDefined();
+	expect(screen.getByText(thread.title)).toBeVisible();
 });
 
 it("does not keep a conversation that moved to a copy open on the original", () => {
@@ -152,7 +152,8 @@ it("does not keep a conversation that moved to a copy open on the original", () 
 			<AssistantPanel document={document} onClose={() => {}} />
 		</I18nProvider>,
 	);
-	expect(screen.getByText("What should we work on?")).toBeDefined();
+	expect(screen.getByText("What should we work on?")).toBeVisible();
+	expect(screen.queryByText("Translated copy")).toBeNull();
 });
 
 it("states what an accepted edit changes before sending", () => {
@@ -161,7 +162,7 @@ it("states what an accepted edit changes before sending", () => {
 			<AssistantPanel document={document} onClose={vi.fn()} />
 		</I18nProvider>,
 	);
-	expect(screen.getByText(/Edits go to a copy, never to this resume|Working on a copy made for/)).toBeDefined();
+	expect(screen.getByText(/Edits go to a copy, never to this resume|Working on a copy made for/)).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Translate into another language…" })).toBeNull();
 	expect(mocks.start).not.toHaveBeenCalled();
 });
@@ -201,7 +202,7 @@ it("keeps first-message text and attachments when the draft appears in a backgro
 	const input = container.querySelector('input[type="file"]');
 	if (!input) throw new Error("First-message attachment picker missing");
 	fireEvent.change(input, { target: { files: [new File(["foo"], "posting.txt", { type: "text/plain" })] } });
-	await waitFor(() => expect(screen.getByText("posting.txt")).toBeDefined());
+	await waitFor(() => expect(screen.getByText("posting.txt")).toBeVisible());
 	mocks.threads = [{ id: "draft-thread", workingResumeId: "resume-1", aiProviderId: "provider-1" }];
 	rerender(
 		<I18nProvider i18n={i18n}>
@@ -209,7 +210,7 @@ it("keeps first-message text and attachments when the draft appears in a backgro
 		</I18nProvider>,
 	);
 	expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Keep my first message");
-	expect(screen.getByText("posting.txt")).toBeDefined();
+	expect(screen.getByText("posting.txt")).toBeVisible();
 	expect(mocks.setState).toHaveBeenCalledWith({ assistantThread: "new" });
 });
 
@@ -229,7 +230,7 @@ it("keeps a stranded conversation readable with one notice and a disabled compos
 			<AssistantPanel document={document} onClose={() => {}} />
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("button", { name: "Connection: Choose a connection" })).toBeDefined();
+	expect(screen.getByRole("button", { name: "Connection: Choose a connection" })).toBeVisible();
 	expect(screen.getAllByRole("status")).toHaveLength(1);
 	expect(screen.getByRole("status").textContent).toContain("Home Ollama is off or was removed");
 	expect(screen.queryByRole("button", { name: "Set up AI" })).toBeNull();

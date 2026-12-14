@@ -58,11 +58,13 @@ it("shows citations as unverified, flags what nothing backs, and keeps requireme
 	renderSet();
 
 	expect(screen.queryByText(/Backed by/)).toBeNull();
-	expect(screen.getByText("The assistant cites 2 sources · check they say this")).toBeTruthy();
-	expect(screen.getByText("A fact that's no longer in Knowledge")).toBeTruthy();
-	expect(screen.getByText("Not in your resume: Kubernetes")).toBeTruthy();
-	expect(screen.getByText("Accessibility audits")).toBeTruthy();
-	expect(screen.getByText("No evidence found · left as a gap")).toBeTruthy();
+	expect(screen.getByText("The assistant cites 2 sources · check they say this")).toBeVisible();
+	expect(screen.getByText("A fact that's no longer in Knowledge")).toHaveTextContent(
+		"A fact that's no longer in Knowledge",
+	);
+	expect(screen.getByText("Not in your resume: Kubernetes")).toHaveTextContent("Not in your resume: Kubernetes");
+	expect(screen.getByText("Accessibility audits")).toHaveTextContent("Accessibility audits");
+	expect(screen.getByText("No evidence found · left as a gap")).toHaveTextContent("No evidence found · left as a gap");
 });
 
 it("disables both decision buttons as soon as one is sent", () => {
@@ -80,7 +82,7 @@ it("shows a localized translation summary instead of the model's why", () => {
 	renderSet({}, { locale: "de-DE", why: "Translate all visible text into English." });
 
 	expect(screen.queryByText("Translate all visible text into English.")).toBeNull();
-	expect(screen.getByText("Translate every visible field; names and numbers stay unchanged.")).toBeTruthy();
+	expect(screen.getByText("Translate every visible field; names and numbers stay unchanged.")).toBeVisible();
 });
 
 it("saves the user's wording without accepting, and typing it never triggers a shortcut", () => {
@@ -123,7 +125,7 @@ it("keeps an edit whose wording is open, saving or unsaved out of Accept all and
 			/>
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("button", { name: "Accept all" })).toBeTruthy();
+	expect(screen.getByRole("button", { name: "Accept all" })).toBeVisible();
 
 	const [first] = screen.getAllByRole("button", { name: "Edit" });
 	if (!first) throw new Error("Expected Edit");
@@ -165,8 +167,8 @@ it("offers no Edit for a structural change, which is reviewed and applied whole"
 			/>
 		</I18nProvider>,
 	);
-	expect(screen.getByText(/Design lead/)).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Accept" })).toBeTruthy();
+	expect(screen.getByText(/Design lead/)).toBeVisible();
+	expect(screen.getByRole("button", { name: "Accept" })).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
 });
 
@@ -190,8 +192,8 @@ it("leaves edits that add a detail out of Accept all and labels a replaced sugge
 			/>
 		</I18nProvider>,
 	);
-	expect(screen.getByText("New detail: check it's true")).toBeTruthy();
-	expect(screen.getByText("Replaced by a newer suggestion")).toBeTruthy();
+	expect(screen.getByText("New detail: check it's true")).toBeVisible();
+	expect(screen.getByText("Replaced by a newer suggestion")).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Accept the others" }));
 	expect(onAccept).toHaveBeenCalledWith([expect.objectContaining({ id: "a" }), expect.objectContaining({ id: "b" })]);
 });

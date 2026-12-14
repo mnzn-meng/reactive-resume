@@ -113,7 +113,7 @@ it("still saves notes when the browser refuses a recovery copy", async () => {
 		mocks.update.mockResolvedValue({});
 		open("denied-storage");
 		type("Save despite denied recovery");
-		expect(screen.getByText(/could not keep a recovery copy/)).toBeTruthy();
+		expect(screen.getByText(/could not keep a recovery copy/)).toBeVisible();
 		await waitFor(() =>
 			expect(mocks.update).toHaveBeenCalledWith(
 				{ id: "denied-storage", notes: "Save despite denied recovery" },

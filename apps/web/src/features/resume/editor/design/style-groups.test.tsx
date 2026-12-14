@@ -21,7 +21,7 @@ it("checks the printed contrast of transparent accents and leaves opaque presets
 			</DesignSourceProvider>
 		</I18nProvider>,
 	);
-	expect(screen.getByText(/Too light for headings on white/)).toBeTruthy();
+	expect(screen.getByText(/Too light for headings on white/)).toBeVisible();
 	const preset = screen.getByRole("radio", { name: "Ink blue" });
 	expect(preset.getAttribute("aria-checked")).toBe("false");
 	expect(preset.querySelector("[data-slot=icon]")).toBeNull();

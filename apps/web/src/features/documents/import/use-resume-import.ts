@@ -183,7 +183,6 @@ export function useResumeImport({ initialFile, applicationId, locale }: ResumeIm
 							BAD_GATEWAY: t`Couldn't reach the AI provider. Try again in a moment.`,
 						},
 						// The server says why a file couldn't be read ("The AI returned resume data in the wrong format…").
-						allowServerMessage: true,
 						fallback: t`The file couldn't be read as a resume.`,
 					});
 		setStep({ name: "failed", file, message });

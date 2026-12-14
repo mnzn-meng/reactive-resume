@@ -25,6 +25,6 @@ it("stays a link when it renders one", () => {
 			Go somewhere
 		</Button>,
 	);
-	expect(screen.getByRole("link", { name: "Go somewhere" })).toBeTruthy();
+	expect(screen.getByRole("link", { name: "Go somewhere" })).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Go somewhere" })).toBeNull();
 });

@@ -40,8 +40,8 @@ it("shows the app's error screen when something outside every page fails, as a d
 
 	render(<RouterProvider router={router} />);
 
-	expect(await screen.findByText("This page didn't load")).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy();
+	expect(await screen.findByText("This page didn't load")).toBeVisible();
+	expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
 	expect(document.body.textContent).not.toContain("renderers-secret");
 	expect(document.body.textContent).not.toContain("Something went wrong");
 });

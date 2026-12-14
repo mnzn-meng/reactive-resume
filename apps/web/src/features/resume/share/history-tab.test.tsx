@@ -127,7 +127,7 @@ it("shows an immutable banner when History opens on a sent version, then returns
 			<HistoryVersionBar source={source} showingNow={false} onCompare={() => {}} />
 		</I18nProvider>,
 	);
-	expect(await screen.findByText(/The version sent to Example.*it never changes/)).toBeTruthy();
+	expect(await screen.findByText(/The version sent to Example.*it never changes/)).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Restore this version" })).toBeNull();
 	fireEvent.click(screen.getByRole("button", { name: "Edit current draft" }));
 	expect(useEditorStore.getState().historyVersionId).toBeNull();

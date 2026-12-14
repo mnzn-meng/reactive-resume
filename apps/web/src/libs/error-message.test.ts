@@ -17,33 +17,17 @@ beforeEach(() => {
 });
 
 describe("getReadableErrorMessage", () => {
-	it("shows the upload size validation message instead of the generic oRPC error", () => {
+	it("hides validation-issue text behind the caller's localized fallback", () => {
 		const error = new ORPCError("BAD_REQUEST", {
 			message: "Input validation failed",
 			data: { issues: [{ message: "File size must be less than 10MB", path: [] }] },
 		});
-		expect(getReadableErrorMessage(error, "Failed to upload picture.")).toBe("File size must be less than 10MB");
+		expect(getReadableErrorMessage(error, "Failed to upload picture.")).toBe("Failed to upload picture.");
 	});
 
-	it("limits validation messages, removes duplicates, and ignores malformed issues", () => {
-		const error = new ORPCError("BAD_REQUEST", {
-			message: "Input validation failed",
-			data: {
-				issues: [
-					null,
-					{},
-					{ message: 42 },
-					{ message: " " },
-					...["First", "First", "Second", "Third", "Fourth"].map((message) => ({ message })),
-				],
-			},
-		});
-		expect(getReadableErrorMessage(error, "fallback")).toBe("First Second Third");
-	});
-
-	it("returns the message of a plain error object (Better Auth client errors)", () => {
+	it("never exposes a plain error object's message", () => {
 		expect(getReadableErrorMessage({ code: "SESSION_NOT_FRESH", message: "Session is not fresh" }, "fallback")).toBe(
-			"Session is not fresh",
+			"fallback",
 		);
 	});
 });
@@ -53,10 +37,8 @@ describe("connection and reply failures", () => {
 
 	it("names a lost connection in every browser's words, but not other type errors", () => {
 		for (const message of ["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource."])
-			expect(getOrpcErrorMessage(new TypeError(message), { fallback: "x", allowServerMessage: true })).toBe(offline);
-		expect(getReadableErrorMessage(new TypeError("undefined is not a function"), "fallback")).toBe(
-			"undefined is not a function",
-		);
+			expect(getOrpcErrorMessage(new TypeError(message), { fallback: "x" })).toBe(offline);
+		expect(getReadableErrorMessage(new TypeError("undefined is not a function"), "fallback")).toBe("fallback");
 		expect(isProviderFailure(new TypeError("Failed to fetch"))).toBe(false);
 	});
 
@@ -64,11 +46,9 @@ describe("connection and reply failures", () => {
 		expect(getReadableErrorMessage(new Error(AGENT_REPLY_ERRORS.providerLimit), "fallback")).toContain("rate limit");
 		expect(isProviderFailure(new Error(AGENT_REPLY_ERRORS.providerKey))).toBe(true);
 		expect(isProviderFailure(new Error(AGENT_REPLY_ERRORS.failed))).toBe(false);
-		// The server's own safe reasons pass through unchanged.
+		// Unmapped server messages use the caller's localized fallback, even when a legacy call opts in.
 		const conflict = new ORPCError("CONFLICT", { message: "This conversation is still replying." });
-		expect(getOrpcErrorMessage(conflict, { fallback: "x", allowServerMessage: true })).toBe(
-			"This conversation is still replying.",
-		);
+		expect(getOrpcErrorMessage(conflict, { fallback: "localized fallback" })).toBe("localized fallback");
 		expect(isProviderFailure(conflict)).toBe(false);
 	});
 });

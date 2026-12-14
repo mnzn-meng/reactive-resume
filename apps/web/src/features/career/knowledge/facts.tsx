@@ -99,7 +99,7 @@ export function FactsPage({ highlight }: FactsPageProps) {
 	});
 	const { mutateAsync: correctFact } = useMutation({
 		...orpc.career.correctFact.mutationOptions(),
-		onError: (error) => toastError(error, t`Couldn't save that change. Try again.`, { allowServerMessage: true }),
+		onError: (error) => toastError(error, t`Couldn't save that change. Try again.`),
 		onSettled: refresh,
 	});
 

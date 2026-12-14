@@ -4,9 +4,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Icon } from "@zhiye/ui/components/icon";
 import { cn } from "@zhiye/utils/style";
 
-/** A UI label: section kickers, scene numbers, small caps metadata. */
-export const labelClass = "font-martian font-medium text-[13px] leading-[1.4]";
-
 type CtaLinkProps = { size: "header" | "hero" | "closing"; className?: string };
 
 // Build-time prerender has no route matches; live routes carry the existing root session.

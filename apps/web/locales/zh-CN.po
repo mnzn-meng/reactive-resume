@@ -375,11 +375,6 @@ msgid "{0, plural, one {# thing to review · {1} of {2} checks pass} other {# th
 msgstr "{0, plural, one {# 项待检查 · {1}/{2} 项检查通过} other {# 项待检查 · {3}/{4} 项检查通过}}"
 
 #. placeholder {0}: issues.length
-#: src/features/resume/editor/check/writing-tab.tsx
-msgid "{0, plural, one {# thing to review, each with one fix} other {# things to review, each with one fix}}"
-msgstr "{0, plural, other {# 项待检查，每项一个修复}}"
-
-#. placeholder {0}: issues.length
 #: src/features/ats-checker/checker.tsx
 msgid "{0, plural, one {# thing to review} other {# things to review}}"
 msgstr "{0, plural, other {# 项待检查}}"
@@ -523,11 +518,6 @@ msgstr "{0, plural, other {再显示 # 个申请}}"
 #: src/features/career/knowledge/stories.tsx
 msgid "{0, plural, one {Show # more fact} other {Show # more facts}}"
 msgstr "{0, plural, other {再显示 # 条事实}}"
-
-#. placeholder {0}: filtered.length
-#: src/routes/dashboard/applications/index.tsx
-msgid "{0, plural, one {Showing # application that needs a follow-up.} other {Showing # applications that need a follow-up.}}"
-msgstr "{0, plural, other {正在显示 # 个需要跟进的申请。}}"
 
 #. placeholder {0}: -minutes
 #: src/features/career/workspace/prepare.tsx
@@ -2514,6 +2504,10 @@ msgstr "始终浅色"
 msgid "Amharic"
 msgstr "阿姆哈拉语"
 
+#: src/features/auth/error.ts
+msgid "An account already uses that email or username. Use another one, or sign in."
+msgstr "该邮箱或用户名已被占用。请换一个，或直接登录。"
+
 #: src/features/career/workspace/practise.tsx
 msgid "An answer you keep is saved to this application's notes, with its question."
 msgstr "您保留的回答会连同问题一起保存到此申请的笔记中。"
@@ -3344,7 +3338,6 @@ msgstr "软件可以读取您的简历吗？"
 #: src/features/resume/editor/check/job-match.tsx
 #: src/features/resume/editor/proposals/proposal-list.tsx
 #: src/features/resume/editor/write/picture-settings.tsx
-#: src/features/settings/account/data.tsx
 #: src/features/settings/account/profile.tsx
 #: src/features/settings/ai/providers.tsx
 #: src/features/settings/ai/web-access.tsx
@@ -4512,10 +4505,6 @@ msgstr "无法复制文档。请重试。"
 msgid "Couldn't empty Trash. Try again."
 msgstr "无法清空垃圾箱。请重试。"
 
-#: src/features/settings/account/data.tsx
-msgid "Couldn't export your data. Try again."
-msgstr "无法导出您的数据。请重试。"
-
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Couldn't fill in the fields. Try again, or fill them in yourself."
 msgstr "无法填写这些字段。请重试，或自行填写。"
@@ -5641,10 +5630,6 @@ msgstr "文档和申请会在此保留 30 天，然后永久删除。"
 msgid "Documents and applications you move here stay for 30 days, then are deleted for good."
 msgstr "您移到这里的文档和申请会保留 30 天，然后永久删除。"
 
-#: src/features/settings/account/data.tsx
-msgid "Documents, applications and Knowledge in one zip file"
-msgstr "文档、申请和知识库，打包为一个 zip 文件"
-
 #: src/features/resume/editor/write/improve.tsx
 msgid "Does it start with what you did?"
 msgstr "是否以您做的事开头？"
@@ -5682,7 +5667,6 @@ msgstr "已完成 · {0}"
 #: src/features/career/workspace/practise.tsx
 #: src/features/resume/editor/chrome/bar.tsx
 #: src/features/resume/share/download-menu.tsx
-#: src/features/settings/account/data.tsx
 #: src/routes/builder/$resumeId/-components/download-sheet.tsx
 msgid "Download"
 msgstr "下载"
@@ -6348,14 +6332,6 @@ msgstr "导出 CSV…"
 msgid "Export data"
 msgstr "导出数据"
 
-#: src/features/settings/account/data.tsx
-msgid "Export everything"
-msgstr "导出所有内容"
-
-#: src/features/settings/account/data.tsx
-msgid "Export everything first"
-msgstr "先导出全部内容"
-
 #: src/features/ats-checker/messages.ts
 msgid "Export from the original document instead of scanning or screenshotting it."
 msgstr "从原始文档导出，而不是扫描或截图。"
@@ -6384,10 +6360,6 @@ msgstr "导出 PDF：{0}"
 #: src/features/applications/components/insights-view.tsx
 msgid "Exported pipeline-flow.png"
 msgstr "已导出 pipeline-flow.png"
-
-#: src/features/settings/account/data.tsx
-msgid "Exporting…"
-msgstr "正在导出…"
 
 #: src/features/resume/import/read-file.ts
 msgid "Extract this account archive, then import a JSON file from its resumes or letters folder."
@@ -7789,7 +7761,6 @@ msgstr "签发机构"
 
 #: src/features/ats-checker/checker.tsx
 #: src/features/resume/editor/check/check-panel.tsx
-#: src/features/resume/editor/check/writing-tab.tsx
 msgid "Issues"
 msgstr "问题"
 
@@ -7897,7 +7868,6 @@ msgstr "职位链接或招聘信息文本"
 
 #: src/features/ats-checker/checker.tsx
 #: src/features/resume/editor/check/check-panel.tsx
-#: src/features/resume/editor/check/writing-tab.tsx
 msgid "Job match"
 msgstr "职位匹配"
 
@@ -10117,10 +10087,6 @@ msgstr "这里没有需要修复的内容。"
 #: src/features/ats-checker/messages.ts
 msgid "Nothing to fix. The remaining pages were simply not covered by this report."
 msgstr "没有需要修复的内容。其余页面只是没有被本报告覆盖。"
-
-#: src/features/resume/editor/check/writing-tab.tsx
-msgid "Nothing to review"
-msgstr "无需检查"
 
 #: src/features/ats-checker/checker.tsx
 #: src/features/ats-checker/report/report-view.tsx
@@ -13552,7 +13518,6 @@ msgid "Show again"
 msgstr "再次显示"
 
 #: src/features/career/coach-chat.tsx
-#: src/routes/dashboard/applications/index.tsx
 msgid "Show all"
 msgstr "显示全部"
 
@@ -13967,10 +13932,6 @@ msgstr "有些文字落在页面之外。"
 #: src/features/ats-checker/messages.ts
 msgid "Some text is rotated."
 msgstr "有些文字被旋转了。"
-
-#: src/features/settings/account/data.tsx
-msgid "Some uploaded files were skipped. Check upload-manifest.json in the archive."
-msgstr "部分上传的文件已跳过。请查看压缩包中的 upload-manifest.json。"
 
 #. Email change approval. appName: 职页; previousEmail and newEmail are email addresses
 #: src/features/auth/email-text.ts
@@ -14740,6 +14701,10 @@ msgstr "无法将该文件读取为 PDF。请选择 PDF 文件后重试。"
 msgid "That file is too large to check. PDFs up to 25 MB work."
 msgstr "该文件太大，无法检查。 PDFs 最多可与 25 个 MB 一起工作。"
 
+#: src/libs/error-message.ts
+msgid "That link is a list of jobs. Open one posting and paste its link, or paste the posting text below."
+msgstr "这个链接是职位列表。请打开其中一个职位粘贴链接，或在下方粘贴职位描述。"
+
 #: src/features/auth/pages/error.tsx
 msgid "That provider account is already linked to another account."
 msgstr "该服务提供商账户已关联到另一个账户。"
@@ -15278,10 +15243,6 @@ msgstr "正在思考"
 msgid "Thinking…"
 msgstr "思维…"
 
-#: src/features/settings/account/data.tsx
-msgid "This account is too large for one archive. Individual exports omit other account records."
-msgstr "此账户的数据过多，无法打包为一个压缩包。 单独导出文档不会包含其他账户记录。"
-
 #: src/libs/orpc/ai-consent.ts
 msgid "This allows recurring processing until you turn the schedule off."
 msgstr "这将允许定期处理，直到您关闭该计划。"
@@ -15611,10 +15572,6 @@ msgstr "此服务器无法确认不使用 AI 进行读取。请手动保存招�
 #: src/features/applications/components/manage-lanes-sheet.tsx
 msgid "This server doesn't support custom stages yet. Your applications use the standard ones."
 msgstr "此服务器尚不支持自定义阶段。您的申请使用标准阶段。"
-
-#: src/features/settings/account/data.tsx
-msgid "This server exports file references only. Update it to include uploaded files."
-msgstr "此服务器仅导出文件引用。请更新服务器以包含上传的文件。"
 
 #: src/features/auth/pages/error.tsx
 msgid "This server isn't accepting new accounts."
@@ -17009,7 +16966,6 @@ msgid "Which opportunities best match my priorities?"
 msgstr "哪些机会最符合我的优先事项？"
 
 #: src/features/assistant/assistant-panel.tsx
-#: src/features/resume/editor/check/writing-tab.tsx
 msgid "Which terms from a posting appear in it"
 msgstr "招聘信息中的哪些术语出现在其中"
 

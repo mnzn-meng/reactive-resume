@@ -277,7 +277,6 @@ export function ChatView(props: ChatViewProps) {
 						<span>
 							{getOrpcErrorMessage(error, {
 								fallback: t`${connection} didn't respond.`,
-								allowServerMessage: true,
 							})}
 						</span>
 					</span>
@@ -844,7 +843,7 @@ function Proposal({ items, knowledge, company }: ProposalProps) {
 			void queryClient.invalidateQueries({ queryKey: orpc.career.facts.key() });
 		} catch (error) {
 			// The server's reason (the quote isn't in the message, it's gone) says more than "try again".
-			toastError(error, t`Couldn't remember that. Try again.`, { allowServerMessage: true });
+			toastError(error, t`Couldn't remember that. Try again.`);
 		} finally {
 			setBusy(false);
 		}
@@ -938,7 +937,7 @@ function AutoRemembered({ id, text, knowledge, company }: AutoRememberedProps) {
 			await client.career.updateFact({ id, share: true });
 			await queryClient.invalidateQueries({ queryKey: orpc.career.facts.key() });
 		} catch (error) {
-			toastError(error, t`Couldn't share that fact. Try again.`, { allowServerMessage: true });
+			toastError(error, t`Couldn't share that fact. Try again.`);
 		} finally {
 			setSharing(false);
 		}

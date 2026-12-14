@@ -57,6 +57,6 @@ it("previews a chosen template without saving, keeps the original on Escape, and
 it("filters by style tags as well as template names", () => {
 	mount();
 	fireEvent.change(screen.getByRole("searchbox", { name: "Filter templates" }), { target: { value: "Finance" } });
-	expect(screen.getByRole("button", { name: "Preview Editorial" })).toBeTruthy();
+	expect(screen.getByRole("button", { name: "Preview Editorial" })).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Preview Standard" })).toBeNull();
 });

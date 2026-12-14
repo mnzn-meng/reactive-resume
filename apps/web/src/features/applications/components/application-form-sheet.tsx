@@ -153,11 +153,7 @@ function JobDescriptionAutofill({ value, onChange, onFill }: JobDescriptionAutof
 				onFill(result);
 				toast.add({ type: "success", description: t`Filled in what we could from the posting.` });
 			},
-			onError: (error) =>
-				toast.add({
-					type: "error",
-					description: error.message || t`Couldn't fill in the fields. Try again, or fill them in yourself.`,
-				}),
+			onError: (error) => toastError(error, t`Couldn't fill in the fields. Try again, or fill them in yourself.`),
 		}),
 	);
 

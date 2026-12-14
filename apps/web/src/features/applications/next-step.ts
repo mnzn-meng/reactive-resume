@@ -5,7 +5,6 @@ import type { InterviewKind } from "@zhiye/schema/applications/data";
 import type { IconName } from "@zhiye/ui/components/icon";
 import { plural, t } from "@lingui/core/macro";
 import { hasApplicationSubmission } from "@zhiye/schema/applications/data";
-import { needsAttention } from "@zhiye/schema/applications/next-step";
 import { applicationSentAt } from "@zhiye/schema/applications/outcomes";
 import { isCurrentLaneEvent } from "./lanes";
 import { getClosedReasonLabel } from "./stages";
@@ -14,13 +13,7 @@ type StageSource = ApplicationStageSource & {
 	laneId?: string | null | undefined;
 };
 
-export {
-	getNextStep,
-	needsAttention,
-	needsFollowUp,
-	nextStepSortKey,
-	compareNextStepSortKeys,
-} from "@zhiye/schema/applications/next-step";
+export { getNextStep, nextStepSortKey, compareNextStepSortKeys } from "@zhiye/schema/applications/next-step";
 
 /** Whole days in the current lane, including lane-only moves. */
 export const daysInLane = (application: StageSource, now = new Date()) => {
@@ -142,10 +135,10 @@ export function describeNextStep(
 }
 
 /**
- * "Needs you" on Applications: a step the user owes (a due follow-up, a late reply, an offer to answer). An interview
- * this week is on the calendar; it is not something owed.
+ * "Needs you" on Applications: a late reply or an offer to answer. A scheduled follow-up is not part of this
+ * filter, and an interview this week is on the calendar rather than something owed.
  */
-export const needsYou = (step: NextStep, now = new Date()) => step.kind !== "interview" && needsAttention(step, now);
+export const needsYou = (step: NextStep) => step.kind === "no-reply" || step.kind === "offer";
 
 export type NextStepLine = {
 	title: string;
@@ -187,71 +180,54 @@ export function describeNextStepLine(
 	application: LineSource,
 	locale: string,
 	timeZone: string,
-	now = new Date(),
 	weekday: "short" | "long" = "long",
 ): NextStepLine {
 	const day = (date: Date | string, withWeekday = false) =>
 		stepDate(date, locale, timeZone, withWeekday ? weekday : undefined);
-	const owed = needsYou(step, now);
+	const owed = needsYou(step);
 	const sentAt = applicationSentAt({ ...application, resumeId: null });
 	const sent = sentAt ? day(sentAt) : "";
+	const text = describeNextStep(step, application, locale, timeZone);
+	const line = { title: text.title, sub: text.sub, needsYou: owed, muted: text.tone === "muted" };
 
 	switch (step.kind) {
 		case "interview":
 			return {
-				title: interviewStepTitle(step.interview.kind),
+				...line,
 				sub: `${day(step.at, true)}, ${stepTime(step.at, locale, timeZone)}`,
 				needsYou: false,
-				muted: false,
 			};
 		case "follow-up": {
 			const due = day(step.at, true);
 			return {
+				...line,
 				title: step.note || t`Send a follow-up`,
 				sub: step.overdue ? (sent ? t`Overdue · applied ${sent}` : t`Overdue · was due ${due}`) : due,
-				needsYou: owed,
-				muted: false,
 			};
 		}
 		case "no-reply":
 			return {
+				...line,
 				title: t`Send a follow-up`,
 				sub:
 					step.after === "interview"
 						? plural(step.days, { one: "No word for # day", other: "No word for # days" })
 						: plural(step.days, { one: "No reply in # day", other: "No reply in # days" }),
-				needsYou: true,
-				muted: false,
-			};
-		case "offer":
-			return {
-				title: t`Decide on the offer`,
-				sub: t`The employer is waiting for your answer`,
-				needsYou: true,
-				muted: false,
 			};
 		case "not-applied":
-			return {
-				title: t`Not applied yet`,
-				sub: t`Saved ${day(application.createdAt)}`,
-				needsYou: false,
-				muted: true,
-			};
+			return { ...line, sub: t`Saved ${day(application.createdAt)}` };
 		case "closed": {
 			const closedAt = application.activity
 				.filter((entry) => entry.type === "stage" && entry.stage === "closed" && !entry.dateUnknown)
 				.toSorted((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())[0]?.at;
 			const closed = closedAt ? day(closedAt) : "";
 			return {
-				title: application.closedReason ? getClosedReasonLabel(application.closedReason) : t`Closed`,
+				...line,
 				sub: sent && closed ? t`Applied ${sent} · closed ${closed}` : closed ? t`Closed ${closed}` : "",
-				needsYou: false,
-				muted: true,
 			};
 		}
 	}
-	const text = describeNextStep(step, application, locale, timeZone);
-	return { title: text.title, sub: text.sub, needsYou: owed, muted: text.tone === "muted" };
+	return line;
 }
 
 export type SentLine = { text: string; sent: boolean };

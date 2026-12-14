@@ -194,7 +194,7 @@ it("runs one flat table by next step whatever the stage, with closed application
 	const { container, unmount } = renderList(rows);
 	// The dated step first, then the wait; the closed one last, after its heading.
 	expect(order(container)).toEqual(["Dated Co", "Saved Co", "Closed Co"]);
-	expect(screen.getByRole("rowheader", { name: "Closed 1" })).toBeTruthy();
+	expect(screen.getByRole("rowheader", { name: "Closed 1" })).toBeVisible();
 	expect(screen.getAllByText("Not selected")).toHaveLength(1);
 	unmount();
 
@@ -216,9 +216,9 @@ it("writes what was sent in words and marks only owed steps as Needs you", () =>
 		application({ id: "saved", company: "Saved Co", status: "saved" }),
 	]);
 
-	expect(screen.getByText(/^Resume · /)).toBeTruthy();
-	expect(screen.getByText("Not sent")).toBeTruthy();
-	expect(screen.getByText("Send a follow-up")).toBeTruthy();
+	expect(screen.getByText(/^Resume · /)).toBeVisible();
+	expect(screen.getByText("Not sent")).toBeVisible();
+	expect(screen.getByText("Send a follow-up")).toBeVisible();
 	expect(screen.getAllByText("Needs you")).toHaveLength(1);
 });
 
@@ -263,7 +263,7 @@ it("selects the visible rows from the header and shows an indeterminate state fo
 	fireEvent.click(all);
 	expect(all).toHaveAttribute("aria-checked", "true");
 	expect(product).toHaveAttribute("aria-checked", "true");
-	expect(screen.getByText("2 selected")).toBeTruthy();
+	expect(screen.getByText("2 selected")).toBeVisible();
 
 	fireEvent.click(all);
 	expect(all).toHaveAttribute("aria-checked", "false");

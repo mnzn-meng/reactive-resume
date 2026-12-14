@@ -375,11 +375,6 @@ msgid "{0, plural, one {# thing to review · {1} of {2} checks pass} other {# th
 msgstr "{0, plural, one {# thing to review · {1} of {2} checks pass} other {# things to review · {3} of {4} checks pass}}"
 
 #. placeholder {0}: issues.length
-#: src/features/resume/editor/check/writing-tab.tsx
-msgid "{0, plural, one {# thing to review, each with one fix} other {# things to review, each with one fix}}"
-msgstr "{0, plural, one {# thing to review, each with one fix} other {# things to review, each with one fix}}"
-
-#. placeholder {0}: issues.length
 #: src/features/ats-checker/checker.tsx
 msgid "{0, plural, one {# thing to review} other {# things to review}}"
 msgstr "{0, plural, one {# thing to review} other {# things to review}}"
@@ -523,11 +518,6 @@ msgstr "{0, plural, one {Show # more application} other {Show # more application
 #: src/features/career/knowledge/stories.tsx
 msgid "{0, plural, one {Show # more fact} other {Show # more facts}}"
 msgstr "{0, plural, one {Show # more fact} other {Show # more facts}}"
-
-#. placeholder {0}: filtered.length
-#: src/routes/dashboard/applications/index.tsx
-msgid "{0, plural, one {Showing # application that needs a follow-up.} other {Showing # applications that need a follow-up.}}"
-msgstr "{0, plural, one {Showing # application that needs a follow-up.} other {Showing # applications that need a follow-up.}}"
 
 #. placeholder {0}: -minutes
 #: src/features/career/workspace/prepare.tsx
@@ -2514,6 +2504,10 @@ msgstr "Always light"
 msgid "Amharic"
 msgstr "Amharic"
 
+#: src/features/auth/error.ts
+msgid "An account already uses that email or username. Use another one, or sign in."
+msgstr "An account already uses that email or username. Use another one, or sign in."
+
 #: src/features/career/workspace/practise.tsx
 msgid "An answer you keep is saved to this application's notes, with its question."
 msgstr "An answer you keep is saved to this application's notes, with its question."
@@ -3344,7 +3338,6 @@ msgstr "Can software read your resume?"
 #: src/features/resume/editor/check/job-match.tsx
 #: src/features/resume/editor/proposals/proposal-list.tsx
 #: src/features/resume/editor/write/picture-settings.tsx
-#: src/features/settings/account/data.tsx
 #: src/features/settings/account/profile.tsx
 #: src/features/settings/ai/providers.tsx
 #: src/features/settings/ai/web-access.tsx
@@ -4512,10 +4505,6 @@ msgstr "Couldn't duplicate the document. Try again."
 msgid "Couldn't empty Trash. Try again."
 msgstr "Couldn't empty Trash. Try again."
 
-#: src/features/settings/account/data.tsx
-msgid "Couldn't export your data. Try again."
-msgstr "Couldn't export your data. Try again."
-
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Couldn't fill in the fields. Try again, or fill them in yourself."
 msgstr "Couldn't fill in the fields. Try again, or fill them in yourself."
@@ -5641,10 +5630,6 @@ msgstr "Documents and applications stay here for 30 days, then are deleted for g
 msgid "Documents and applications you move here stay for 30 days, then are deleted for good."
 msgstr "Documents and applications you move here stay for 30 days, then are deleted for good."
 
-#: src/features/settings/account/data.tsx
-msgid "Documents, applications and Knowledge in one zip file"
-msgstr "Documents, applications and Knowledge in one zip file"
-
 #: src/features/resume/editor/write/improve.tsx
 msgid "Does it start with what you did?"
 msgstr "Does it start with what you did?"
@@ -5682,7 +5667,6 @@ msgstr "Done · {0}"
 #: src/features/career/workspace/practise.tsx
 #: src/features/resume/editor/chrome/bar.tsx
 #: src/features/resume/share/download-menu.tsx
-#: src/features/settings/account/data.tsx
 #: src/routes/builder/$resumeId/-components/download-sheet.tsx
 msgid "Download"
 msgstr "Download"
@@ -6348,14 +6332,6 @@ msgstr "Export CSV…"
 msgid "Export data"
 msgstr "Export data"
 
-#: src/features/settings/account/data.tsx
-msgid "Export everything"
-msgstr "Export everything"
-
-#: src/features/settings/account/data.tsx
-msgid "Export everything first"
-msgstr "Export everything first"
-
 #: src/features/ats-checker/messages.ts
 msgid "Export from the original document instead of scanning or screenshotting it."
 msgstr "Export from the original document instead of scanning or screenshotting it."
@@ -6384,10 +6360,6 @@ msgstr "Exported PDF: {0}"
 #: src/features/applications/components/insights-view.tsx
 msgid "Exported pipeline-flow.png"
 msgstr "Exported pipeline-flow.png"
-
-#: src/features/settings/account/data.tsx
-msgid "Exporting…"
-msgstr "Exporting…"
 
 #: src/features/resume/import/read-file.ts
 msgid "Extract this account archive, then import a JSON file from its resumes or letters folder."
@@ -7789,7 +7761,6 @@ msgstr "Issuer"
 
 #: src/features/ats-checker/checker.tsx
 #: src/features/resume/editor/check/check-panel.tsx
-#: src/features/resume/editor/check/writing-tab.tsx
 msgid "Issues"
 msgstr "Issues"
 
@@ -7897,7 +7868,6 @@ msgstr "Job link or posting text"
 
 #: src/features/ats-checker/checker.tsx
 #: src/features/resume/editor/check/check-panel.tsx
-#: src/features/resume/editor/check/writing-tab.tsx
 msgid "Job match"
 msgstr "Job match"
 
@@ -10117,10 +10087,6 @@ msgstr "Nothing to fix here."
 #: src/features/ats-checker/messages.ts
 msgid "Nothing to fix. The remaining pages were simply not covered by this report."
 msgstr "Nothing to fix. The remaining pages were simply not covered by this report."
-
-#: src/features/resume/editor/check/writing-tab.tsx
-msgid "Nothing to review"
-msgstr "Nothing to review"
 
 #: src/features/ats-checker/checker.tsx
 #: src/features/ats-checker/report/report-view.tsx
@@ -13552,7 +13518,6 @@ msgid "Show again"
 msgstr "Show again"
 
 #: src/features/career/coach-chat.tsx
-#: src/routes/dashboard/applications/index.tsx
 msgid "Show all"
 msgstr "Show all"
 
@@ -13967,10 +13932,6 @@ msgstr "Some text falls outside the page."
 #: src/features/ats-checker/messages.ts
 msgid "Some text is rotated."
 msgstr "Some text is rotated."
-
-#: src/features/settings/account/data.tsx
-msgid "Some uploaded files were skipped. Check upload-manifest.json in the archive."
-msgstr "Some uploaded files were skipped. Check upload-manifest.json in the archive."
 
 #. Email change approval. appName: 职页; previousEmail and newEmail are email addresses
 #: src/features/auth/email-text.ts
@@ -14740,6 +14701,10 @@ msgstr "That file couldn't be read as a PDF. Choose a PDF file and try again."
 msgid "That file is too large to check. PDFs up to 25 MB work."
 msgstr "That file is too large to check. PDFs up to 25 MB work."
 
+#: src/libs/error-message.ts
+msgid "That link is a list of jobs. Open one posting and paste its link, or paste the posting text below."
+msgstr "That link is a list of jobs. Open one posting and paste its link, or paste the posting text below."
+
 #: src/features/auth/pages/error.tsx
 msgid "That provider account is already linked to another account."
 msgstr "That provider account is already linked to another account."
@@ -15278,10 +15243,6 @@ msgstr "Thinking"
 msgid "Thinking…"
 msgstr "Thinking…"
 
-#: src/features/settings/account/data.tsx
-msgid "This account is too large for one archive. Individual exports omit other account records."
-msgstr "This account is too large for one archive. Individual exports omit other account records."
-
 #: src/libs/orpc/ai-consent.ts
 msgid "This allows recurring processing until you turn the schedule off."
 msgstr "This allows recurring processing until you turn the schedule off."
@@ -15611,10 +15572,6 @@ msgstr "This server cannot confirm reading without AI. Save the posting manually
 #: src/features/applications/components/manage-lanes-sheet.tsx
 msgid "This server doesn't support custom stages yet. Your applications use the standard ones."
 msgstr "This server doesn't support custom stages yet. Your applications use the standard ones."
-
-#: src/features/settings/account/data.tsx
-msgid "This server exports file references only. Update it to include uploaded files."
-msgstr "This server exports file references only. Update it to include uploaded files."
 
 #: src/features/auth/pages/error.tsx
 msgid "This server isn't accepting new accounts."
@@ -17009,7 +16966,6 @@ msgid "Which opportunities best match my priorities?"
 msgstr "Which opportunities best match my priorities?"
 
 #: src/features/assistant/assistant-panel.tsx
-#: src/features/resume/editor/check/writing-tab.tsx
 msgid "Which terms from a posting appear in it"
 msgstr "Which terms from a posting appear in it"
 

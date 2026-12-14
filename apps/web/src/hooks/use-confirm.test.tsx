@@ -80,13 +80,13 @@ it("keeps a prompt open while its text is rejected", async () => {
 	const field = screen.getByRole("textbox", { name: "Rename section" });
 	fireEvent.change(field, { target: { value: "Education" } });
 
-	expect(screen.getByText("Another section is already called this.")).toBeTruthy();
+	expect(screen.getByText("Another section is already called this.")).toBeVisible();
 	const confirm = screen.getByRole("button", { name: "Confirm" });
 	expect(confirm).toBeDisabled();
 
 	// Enter must not slip past the check either.
 	fireEvent.keyDown(field, { key: "Enter" });
-	expect(screen.getByRole("alertdialog")).toBeTruthy();
+	expect(screen.getByRole("alertdialog")).toBeVisible();
 
 	fireEvent.change(field, { target: { value: "Work history" } });
 	fireEvent.click(screen.getByRole("button", { name: "Confirm" }));

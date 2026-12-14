@@ -256,7 +256,7 @@ describe("canvas zoom", () => {
 it("names the edited document as the page heading while keeping its menu a named button", () => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	render(<DocumentMenuTrigger name="Design portfolio" isLocked={false} />);
-	expect(screen.getByRole("heading", { level: 1, name: "Design portfolio" })).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Document menu: Design portfolio" })).toBeTruthy();
+	expect(screen.getByRole("heading", { level: 1, name: "Design portfolio" })).toBeVisible();
+	expect(screen.getByRole("button", { name: "Document menu: Design portfolio" })).toBeVisible();
 	cleanup();
 });

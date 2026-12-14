@@ -163,8 +163,8 @@ it.each([
 	vi.setSystemTime(new Date("2026-10-31T23:15:00Z"));
 	const row = application("2026-10-31T23:30:00Z");
 	const { container } = show(<ApplicationCalendar compact={false} applications={[row]} allApplications={[row]} />);
-	expect(screen.getByRole("heading", { name: month })).toBeDefined();
-	expect(screen.getByRole("heading", { name: "Coming up 1" })).toBeDefined();
+	expect(screen.getByRole("heading", { name: month })).toBeVisible();
+	expect(screen.getByRole("heading", { name: "Coming up 1" })).toBeVisible();
 	const cell = container.querySelector(`[data-day="${day}"]`);
 	expect(cell?.textContent).toContain("Northstar");
 	if (!cell) throw new Error("Missing account calendar day");
@@ -238,7 +238,7 @@ it.each([
 		);
 	expect(screen.queryByTestId("interview-month-grid")).toBeNull();
 	// Until a month is picked, the phone header titles the list rather than a month (G1B-17).
-	expect(screen.getByRole("heading", { name: "Coming up" })).toBeDefined();
+	expect(screen.getByRole("heading", { name: "Coming up" })).toBeVisible();
 	expect(listed()).toEqual(["Northstar 0", "Northstar 1", "Northstar 2"]);
 	const agendaRows = Array.from(agenda.querySelectorAll<HTMLAnchorElement>("[data-upcoming-interview]"));
 	// Each row's own date column and time range are on the account clock, either side of midnight.
@@ -263,10 +263,10 @@ it.each([
 	document.removeEventListener("click", intercept);
 	expect(opened).toEqual(["/dashboard/applications/application-0"]);
 	fireEvent.click(screen.getByRole("button", { name: "Next month" }));
-	expect(screen.getByRole("heading", { name: nextMonth })).toBeDefined();
+	expect(screen.getByRole("heading", { name: nextMonth })).toBeVisible();
 	expect(listed()).toEqual(inNextMonth);
 	fireEvent.click(screen.getByRole("button", { name: "Today" }));
-	expect(screen.getByRole("heading", { name: "Coming up" })).toBeDefined();
+	expect(screen.getByRole("heading", { name: "Coming up" })).toBeVisible();
 	expect(listed()).toEqual(["Northstar 0", "Northstar 1", "Northstar 2"]);
 });
 
@@ -284,16 +284,16 @@ it.each([false, true])("follows account-local month rollover until browsing (com
 	show(<ApplicationCalendar compact={compact} applications={rows} allApplications={rows} />);
 	// Phones title the unbrowsed view "Coming up"; a browsed month is named on both.
 	const current = (month: string) => (compact ? "Coming up" : month);
-	expect(screen.getByRole("heading", { name: current("October 2026") })).toBeDefined();
+	expect(screen.getByRole("heading", { name: current("October 2026") })).toBeVisible();
 	act(() => vi.advanceTimersByTime(60_000));
-	expect(screen.getByRole("heading", { name: current("November 2026") })).toBeDefined();
+	expect(screen.getByRole("heading", { name: current("November 2026") })).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
 	vi.setSystemTime(new Date("2026-11-30T22:59:30Z"));
 	act(() => vi.advanceTimersByTime(60_000));
-	expect(screen.getByRole("heading", { name: "October 2026" })).toBeDefined();
+	expect(screen.getByRole("heading", { name: "October 2026" })).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Today" }));
-	expect(screen.getByRole("heading", { name: current("December 2026") })).toBeDefined();
+	expect(screen.getByRole("heading", { name: current("December 2026") })).toBeVisible();
 	vi.setSystemTime(new Date("2026-12-31T22:59:30Z"));
 	act(() => vi.advanceTimersByTime(60_000));
-	expect(screen.getByRole("heading", { name: current("January 2027") })).toBeDefined();
+	expect(screen.getByRole("heading", { name: current("January 2027") })).toBeVisible();
 });

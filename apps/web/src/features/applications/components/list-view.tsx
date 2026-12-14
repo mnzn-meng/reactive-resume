@@ -385,7 +385,7 @@ const ApplicationRow = memo(function ApplicationRow({
 	const now = useNow();
 	const { lanes } = useApplicationLanes();
 	const stage = getStageDisplay(lanes, application);
-	const next = describeNextStepLine(getNextStep(application, now, timeZone), application, i18n.locale, timeZone, now);
+	const next = describeNextStepLine(getNextStep(application, now, timeZone), application, i18n.locale, timeZone);
 	const sent = describeSent(application, i18n.locale, timeZone);
 	const updated = new Date(application.updatedAt);
 	// By the calendar, as people say it: "2 hours ago" today, "Yesterday", "3 days ago", then the date.

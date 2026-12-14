@@ -666,8 +666,7 @@ function NewRoles({ now, selecting: selectingByDefault, accent, onStartDiscovery
 	const untrack = useMutation({
 		...orpc.applications.delete.mutationOptions(),
 		onSuccess: () => invalidateRoles(),
-		onError: (error) =>
-			toastError(error, t`Couldn't remove it from Applications. Try again.`, { allowServerMessage: true }),
+		onError: (error) => toastError(error, t`Couldn't remove it from Applications. Try again.`),
 	});
 	// Callbacks live on the hook, not on mutate(), so each of several quick calls gets its own.
 	const track = useMutation({
@@ -679,8 +678,7 @@ function NewRoles({ now, selecting: selectingByDefault, accent, onStartDiscovery
 				actionProps: { children: t`Undo`, onClick: () => untrack.mutate({ id: applicationId }) },
 			});
 		},
-		onError: (error) =>
-			toastError(error, t`Couldn't save this role to Applications. Try again.`, { allowServerMessage: true }),
+		onError: (error) => toastError(error, t`Couldn't save this role to Applications. Try again.`),
 	});
 
 	if (isError || schedules.isError)
@@ -1142,7 +1140,7 @@ function SchedulesPanel({ deleted, onOpenSchedule }: SchedulesPanelProps) {
 				queryClient.setQueryData(queryKey, (current) =>
 					current?.map((item) => (item.id === previous.id ? previous : item)),
 				);
-			toastError(error, t`Couldn't change this schedule. Try again.`, { allowServerMessage: true });
+			toastError(error, t`Couldn't change this schedule. Try again.`);
 		},
 	});
 	// A stable order (kind, then newest): an update must not reshuffle rows that share a creation time.

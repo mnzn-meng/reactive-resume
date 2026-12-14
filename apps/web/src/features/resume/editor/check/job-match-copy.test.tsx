@@ -145,7 +145,7 @@ it("picking a saved job for a base resume asks whether to copy or link, and copi
 	mount();
 
 	const picker = await screen.findByRole("combobox", { name: "Link an application" });
-	await waitFor(() => expect(screen.getByRole("option", { name: "Northwind Labs · Director" })).toBeTruthy());
+	await waitFor(() => expect(screen.getByRole("option", { name: "Northwind Labs · Director" })).toBeVisible());
 	fireEvent.change(picker, { target: { value: "job-northwind" } });
 	expect(api.link).not.toHaveBeenCalled();
 	fireEvent.click(screen.getByRole("button", { name: "Make a copy for this job" }));
@@ -200,10 +200,10 @@ it("keeps saved-job choices visible when copying or linking fails", async () => 
 	fireEvent.change(picker, { target: { value: "job-retry" } });
 	fireEvent.click(screen.getByRole("button", { name: "Make a copy for this job" }));
 	await waitFor(() => expect(api.copyForJob).toHaveBeenCalledTimes(1));
-	expect(screen.getByRole("button", { name: "Make a copy for this job" })).toBeDefined();
+	expect(screen.getByRole("button", { name: "Make a copy for this job" })).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Link this resume" }));
 	await waitFor(() => expect(api.link).toHaveBeenCalledTimes(1));
-	expect(screen.getByRole("button", { name: "Link this resume" })).toBeDefined();
+	expect(screen.getByRole("button", { name: "Link this resume" })).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Link this resume" }));
 	await waitFor(() => expect(api.link).toHaveBeenCalledTimes(2));
 	await waitFor(() => expect(screen.queryByRole("button", { name: "Link this resume" })).toBeNull());

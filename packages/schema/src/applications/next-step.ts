@@ -120,31 +120,6 @@ export function getNextStep(application: NextStepSource, now = new Date(), timeZ
 	return { kind: "waiting", days };
 }
 
-/** Interviews this close count as needing the user now (preparation), not just as coming up. */
-const INTERVIEW_ATTENTION_MS = 7 * DAY_MS;
-
-/**
- * Whether a next step needs the user: an interview within a week, a follow-up due within a day or overdue, no reply
- * after ten days, or an offer to decide. Career → Today and the Applications banner both read this.
- */
-export function needsAttention(step: NextStep, now = new Date()): boolean {
-	switch (step.kind) {
-		case "interview":
-			return step.at.getTime() - now.getTime() <= INTERVIEW_ATTENTION_MS;
-		case "follow-up":
-			return step.at.getTime() - now.getTime() <= DAY_MS;
-		case "no-reply":
-		case "offer":
-			return true;
-		default:
-			return false;
-	}
-}
-
-/** A follow-up the user owes: one that is due, or a reply that's ten days late. */
-export const needsFollowUp = (step: NextStep, now = new Date()) =>
-	(step.kind === "follow-up" || step.kind === "no-reply") && needsAttention(step, now);
-
 /**
  * Sort key for "Next step": dated steps first, soonest first; then the rest by when they entered their stage, so the
  * longest wait comes first. Compare the rank, then the time; callers break ties by ID so the order is stable.

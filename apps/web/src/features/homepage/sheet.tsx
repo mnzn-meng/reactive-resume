@@ -19,7 +19,7 @@ const fonts = {
 	display: "var(--font-display)",
 };
 
-export type SheetTemplate = {
+type SheetTemplate = {
 	name: MessageDescriptor;
 	root: CSSProperties;
 	header: CSSProperties;
@@ -35,7 +35,7 @@ export type SheetTemplate = {
 
 const bodyText = (family: string, size = "1.75cqw") => ({ fontFamily: family, fontSize: size });
 
-export const sheetTemplates: SheetTemplate[] = [
+const sheetTemplates: SheetTemplate[] = [
 	{
 		name: msg`Classic`,
 		root: { ...bodyText(fonts.sans), "--accent-ink": "oklch(0.48 0.1 150)" } as CSSProperties,
@@ -162,7 +162,7 @@ function Keyword({ id, children }: KeywordProps) {
 	);
 }
 
-export function ProfileSummary() {
+function ProfileSummary() {
 	return (
 		<Trans>
 			Backend engineer with six years of experience building a <Keyword id="a">trading platform</Keyword> and keeping it
@@ -171,7 +171,7 @@ export function ProfileSummary() {
 	);
 }
 
-export function ResearchBullet() {
+function ResearchBullet() {
 	return (
 		<Trans>
 			Led <Keyword id="b">capacity planning</Keyword> for three sales peaks; 120k QPS held without adding on-call load.
@@ -179,7 +179,7 @@ export function ResearchBullet() {
 	);
 }
 
-export function AccessibilityBullet() {
+function AccessibilityBullet() {
 	return (
 		<Trans>
 			Made <Keyword id="c">reliability</Keyword> measurable with canary releases and circuit breakers; recovery time
@@ -189,7 +189,7 @@ export function AccessibilityBullet() {
 }
 
 /** The rewritten line the assistant suggests in Write, and the line the page carries everywhere else. */
-export const designSystemBullet = () =>
+const designSystemBullet = () =>
 	t`Rebuilt the order pipeline around an event log, cutting P99 latency by 40% and holding 120k QPS at peak.`;
 
 type HeadingProps = {

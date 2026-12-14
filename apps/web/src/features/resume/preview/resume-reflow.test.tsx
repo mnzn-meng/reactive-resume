@@ -13,7 +13,7 @@ it("shows the built-in Summary content in the reflowed view", () => {
 	data.summary.content = "<p>Built-in summary remains visible.</p>";
 	data.metadata.layout.pages = [{ fullWidth: true, main: ["summary"], sidebar: [] }];
 	render(<ResumeReflow data={data} />);
-	expect(screen.getByText("Built-in summary remains visible.")).toBeDefined();
+	expect(screen.getByText("Built-in summary remains visible.")).toBeVisible();
 });
 
 it("includes plain custom fields and reference phone numbers", () => {
@@ -54,7 +54,7 @@ it("keeps the resume's printed name below the editor's page heading", () => {
 	const data = structuredClone(defaultResumeData);
 	data.basics.name = "Taylor Example";
 	const view = render(<ResumeReflow data={data} />);
-	expect(view.getByRole("heading", { level: 2, name: "Taylor Example" })).toBeTruthy();
+	expect(view.getByRole("heading", { level: 2, name: "Taylor Example" })).toBeVisible();
 	expect(view.queryByRole("heading", { level: 1 })).toBeNull();
 	view.unmount();
 });

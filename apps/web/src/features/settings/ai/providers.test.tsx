@@ -112,11 +112,11 @@ it("deletes a provider from the row menu only after Keep provider is declined", 
 	api.remove.mockResolvedValue(undefined);
 	renderSection();
 
-	expect(await screen.findByText("Fictional working connection")).toBeTruthy();
+	expect(await screen.findByText("Fictional working connection")).toBeVisible();
 	openDelete(0);
 	fireEvent.click(await screen.findByRole("menuitem", { name: "Delete…" }));
 
-	expect(await screen.findByText("Delete “Fictional working connection”?")).toBeTruthy();
+	expect(await screen.findByText("Delete “Fictional working connection”?")).toBeVisible();
 	expect(
 		screen.getByText(
 			"Its saved key is deleted. Conversations that used it need another connection before you can continue them.",
@@ -141,13 +141,13 @@ it("removes the default row and shows the provider the server promoted", async (
 	api.remove.mockResolvedValue(undefined);
 	renderSection();
 
-	expect(await screen.findByText("Fictional working connection")).toBeTruthy();
+	expect(await screen.findByText("Fictional working connection")).toBeVisible();
 	openDelete(0);
 	fireEvent.click(await screen.findByRole("menuitem", { name: "Delete…" }));
 	fireEvent.click(await screen.findByRole("button", { name: "Delete connection" }));
 
 	await waitFor(() => expect(screen.queryByText("Fictional working connection")).toBeNull());
-	expect(screen.getByText("Fictional backup connection")).toBeTruthy();
+	expect(screen.getByText("Fictional backup connection")).toBeVisible();
 });
 
 // A key typed for one vendor must not be sent to the vendor picked next.

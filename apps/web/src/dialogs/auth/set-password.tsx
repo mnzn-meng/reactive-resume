@@ -49,7 +49,6 @@ export function SetPasswordDialog(_: DialogProps<"auth.set-password">) {
 					type: "error",
 					description: getOrpcErrorMessage(error, {
 						fallback: t`Couldn't set your password. Try again.`,
-						allowServerMessage: true,
 					}),
 					id: toastId,
 				});

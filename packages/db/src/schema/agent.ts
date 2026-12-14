@@ -87,8 +87,6 @@ export const agentThread = pg.pgTable(
 		editsProposed: pg.integer("edits_proposed").notNull().default(0),
 		editsAccepted: pg.integer("edits_accepted").notNull().default(0),
 		status: pg.text("status").notNull().default("active"),
-		// Per-thread "Review edits" toggle: when true, apply_resume_patch requires user approval.
-		reviewPatches: pg.boolean("review_patches").notNull().default(false),
 		activeRunId: pg.text("active_run_id"),
 		activeStreamId: pg.text("active_stream_id"),
 		activeRunStartedAt: pg.timestamp("active_run_started_at", { withTimezone: true }),

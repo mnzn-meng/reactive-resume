@@ -6,7 +6,6 @@ import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities";
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
-import { ORPCError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { APPLICATION_STATUSES } from "@zhiye/schema/applications/data";
@@ -97,7 +96,6 @@ export function ManageLanesSheet({ open, onOpenChange }: ManageLanesSheetProps) 
 				description: getOrpcErrorMessage(failure, {
 					byCode: { CONFLICT: t`Your stages changed somewhere else. They've been refreshed; try again.` },
 					fallback: t`Couldn't save your stages. Try again.`,
-					allowServerMessage: failure instanceof ORPCError && failure.code === "BAD_REQUEST",
 				}),
 			});
 		},

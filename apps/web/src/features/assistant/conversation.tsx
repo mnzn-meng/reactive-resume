@@ -375,7 +375,6 @@ export function Conversation(props: ConversationProps) {
 							<span>
 								{getOrpcErrorMessage(error, {
 									fallback: t`${props.providerLabel} didn't respond.`,
-									allowServerMessage: true,
 								})}{" "}
 								<Trans>Your message is kept.</Trans>
 							</span>

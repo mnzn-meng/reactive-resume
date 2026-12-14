@@ -4,7 +4,7 @@ import { i18n } from "@lingui/core";
 
 i18n.load("en", {});
 i18n.activate("en");
-import { daysInLane, describeNextStep, getNextStep, needsAttention } from "./next-step";
+import { daysInLane, describeNextStep, getNextStep, needsYou } from "./next-step";
 
 const NOW = new Date("2026-09-28T12:00:00Z");
 const day = (offset: number) => new Date(NOW.getTime() + offset * 86_400_000);
@@ -155,23 +155,20 @@ describe("Next step at the Offer stage (J2-17)", () => {
 	});
 });
 
-it.each([
-	["an interview within a week", { activity: [interview(day(6))] }, true],
-	["an interview further out", { activity: [interview(day(9))] }, false],
-	["a follow-up due tomorrow", { followUpAt: day(0.5) }, true],
-	["an overdue follow-up", { followUpAt: day(-1) }, true],
-	["a follow-up next week", { followUpAt: day(7) }, false],
-	["no reply after twelve days", { activity: [{ id: "s", type: "stage", stage: "applied", at: day(-12) }] }, true],
-	["a recent application", {}, false],
-	[
-		"an offer to decide",
-		{ status: "offer", activity: [{ id: "s", type: "stage", stage: "offer", at: day(-1) }] },
-		true,
-	],
-	["a saved job", { status: "saved" }, false],
-	["a closed application", { status: "closed" }, false],
-] as const)("decides whether %s needs the user", (_, patch, expected) => {
-	expect(needsAttention(getNextStep(application(patch as Partial<Source>), NOW), NOW)).toBe(expected);
+it("leaves scheduled follow-ups out of Needs you while keeping late replies and offers", () => {
+	expect(needsYou(getNextStep(application({ followUpAt: day(0.5) }), NOW))).toBe(false);
+	expect(needsYou(getNextStep(application({ followUpAt: day(-1) }), NOW))).toBe(false);
+	expect(
+		needsYou(getNextStep(application({ activity: [{ id: "s", type: "stage", stage: "applied", at: day(-12) }] }), NOW)),
+	).toBe(true);
+	expect(
+		needsYou(
+			getNextStep(
+				application({ status: "offer", activity: [{ id: "s", type: "stage", stage: "offer", at: day(-1) }] }),
+				NOW,
+			),
+		),
+	).toBe(true);
 });
 
 it("resolves a legacy selected day at 09:00 while an explicit midnight remains exact", () => {

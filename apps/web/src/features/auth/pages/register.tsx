@@ -12,6 +12,7 @@ import { toast } from "@zhiye/ui/components/toast";
 import { AuthFoot, AuthTitle } from "../components/auth-page";
 import { GuestTransferNote } from "../components/guest-banner";
 import { SocialAuth } from "../components/social-auth";
+import { authErrorMessage } from "../error";
 import { getAuthRedirectOptions, isRedirectResponse } from "../redirect";
 import { PasswordInput } from "@/components/input/password-input";
 import { authClient } from "@/libs/auth/client";
@@ -83,12 +84,13 @@ export function RegisterPage({ disableEmailAuth, isGuest = false }: Props) {
 			if (error) {
 				toast.add({
 					type: "error",
-					description:
-						error.message ||
+					description: authErrorMessage(
+						error,
 						t({
 							comment: "Fallback toast when account registration fails without a server error message",
 							message: "Couldn't create your account. Try again.",
 						}),
+					),
 					id: toastId,
 				});
 				return;

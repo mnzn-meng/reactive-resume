@@ -190,8 +190,8 @@ it("refreshes a rejected search connection in place without losing the query", a
 	fireEvent.change(query, { target: { value: "Fictional engineer" } });
 	fireEvent.click(screen.getByRole("button", { name: /^Search$/ }));
 
-	expect(await screen.findByText(/The service rejected the API key/)).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Set up web access" })).toBeTruthy();
+	expect(await screen.findByText(/The service rejected the API key/)).toBeVisible();
+	expect(screen.getByRole("button", { name: "Set up web access" })).toBeVisible();
 	expect((screen.getByRole("textbox", { name: "Role, company or location" }) as HTMLInputElement).value).toBe(
 		"Fictional engineer",
 	);
@@ -224,7 +224,7 @@ it("keeps native-search recovery after declining approval without dropping autho
 	});
 	fireEvent.click(screen.getByRole("button", { name: /^Search$/ }));
 	fireEvent.click(await screen.findByRole("button", { name: "Retry with Fictional provider" }));
-	await screen.findByText("Declined");
+	await screen.findByText(/Job search failed/);
 	await waitFor(() => expect(api.searchPostings).toHaveBeenCalledTimes(2));
 	const retry = await screen.findByRole("button", { name: "Retry with Fictional provider" });
 	await waitFor(() => expect(retry).not.toBeDisabled());
@@ -241,10 +241,10 @@ it("removes hidden closed applications from bulk selection before moving visible
 	const view = mount(<ApplicationList applications={rows} showClosed />);
 	fireEvent.click(screen.getByRole("checkbox", { name: "Select Engineer at Open Co" }));
 	fireEvent.click(screen.getByRole("checkbox", { name: "Select Engineer at Closed Co" }));
-	expect(screen.getByText("2 selected")).toBeTruthy();
+	expect(screen.getByText("2 selected")).toBeVisible();
 	view.rerender(<ApplicationList applications={rows} showClosed={false} />);
 	expect(screen.queryByRole("checkbox", { name: "Select Engineer at Closed Co" })).toBeNull();
-	expect(screen.getByText("1 selected")).toBeTruthy();
+	expect(screen.getByText("1 selected")).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Move to Trash" }));
 	expect(api.trashWithUndo).toHaveBeenCalledExactlyOnceWith([{ id: "open" }]);
 });
@@ -378,7 +378,7 @@ it("offers only the explicit AI read for pasted text", async () => {
 		target: { value: "Build tools for a fictional company." },
 	});
 	expect(screen.queryByRole("button", { name: "Read the page without AI" })).toBeNull();
-	expect(screen.getByRole("button", { name: "Read it" })).toBeTruthy();
+	expect(screen.getByRole("button", { name: "Read it" })).toBeVisible();
 	expect(api.parsePosting).not.toHaveBeenCalled();
 });
 
@@ -631,5 +631,5 @@ it.each(["pdf", "text"])("opens the saved %s posting without a source link", asy
 		expect((await screen.findByRole("link", { name: "Original role.pdf" })).getAttribute("href")).toBe(
 			app.postingFileUrl,
 		);
-	else expect(await screen.findByText("Fictional role description")).toBeTruthy();
+	else expect(await screen.findByText("Fictional role description")).toBeVisible();
 });

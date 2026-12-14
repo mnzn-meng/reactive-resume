@@ -121,13 +121,13 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin, i
 	const guestSignIn = useMutation({
 		mutationFn: async () => {
 			const { error } = await authClient.signIn.anonymous();
-			if (error) throw new Error(error.message);
+			if (error) throw error;
 			await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
 			await router.invalidate();
 			void navigate(getAuthRedirectOptions(callbackURL));
 		},
 		onError: (error) =>
-			toast.add({ type: "error", description: error.message || t`Couldn't continue as a guest. Try again.` }),
+			toast.add({ type: "error", description: authErrorMessage(error, t`Couldn't continue as a guest. Try again.`) }),
 	});
 
 	useEffect(() => {

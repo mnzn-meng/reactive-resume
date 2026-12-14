@@ -127,9 +127,9 @@ it("keeps the selected application's posting isolated from a different stored li
 	expect(screen.getByTestId("posting").textContent).toBe("");
 	resolve({ id: "job-b", company: "Selected company", role: "Analyst", jobDescription: "Selected posting" });
 	await waitFor(() => expect(screen.getByTestId("posting").textContent).toBe("Selected posting"));
-	expect(screen.getByText("Selected company")).toBeTruthy();
+	expect(screen.getByText("Selected company")).toBeVisible();
 	// Picked for this visit, not the resume's stored link.
-	expect(screen.getByText("Analyst · For this visit only")).toBeTruthy();
+	expect(screen.getByText("Analyst · For this visit only")).toBeVisible();
 	expect(screen.queryByText(/saved job/)).toBeNull();
 	api.update.mockClear();
 
@@ -157,7 +157,7 @@ it("keeps the selected application's posting isolated from a different stored li
 			</I18nProvider>
 		</QueryClientProvider>,
 	);
-	expect(await screen.findByText("Engineer · saved job")).toBeTruthy();
+	expect(await screen.findByText("Engineer · saved job")).toBeVisible();
 	expect(screen.queryByText(/For this visit only/)).toBeNull();
 	client.clear();
 });
@@ -179,7 +179,7 @@ it("shows a failed selected posting with retry instead of matching an unrelated 
 			</I18nProvider>
 		</QueryClientProvider>,
 	);
-	expect(await screen.findByRole("alert")).toBeTruthy();
+	expect(await screen.findByRole("alert")).toBeVisible();
 	expect(screen.getByTestId("posting").textContent).toBe("");
 	fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 	await waitFor(() => expect(screen.getByTestId("posting").textContent).toBe("Selected posting"));

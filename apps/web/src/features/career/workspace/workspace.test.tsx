@@ -311,7 +311,7 @@ it("sends the selected story with feedback and offers recovery if Knowledge cann
 	api.stories = [{ id: "story-1", data: { title: "Payments migration" } }];
 	api.generate.mockResolvedValueOnce({ item: null });
 	const view = mount(<PractiseTab {...props} story="story-1" />);
-	expect(screen.getByRole("heading", { name: /Tell me about “Payments migration”/ })).toBeTruthy();
+	expect(screen.getByRole("heading", { name: /Tell me about “Payments migration”/ })).toBeVisible();
 	fireEvent.change(screen.getByRole("textbox", { name: "Your answer" }), {
 		target: { value: "I led the payments migration and reduced failed payments." },
 	});
@@ -360,8 +360,8 @@ it("opens a saved practice attempt read-only without offering another feedback s
 		note: "Contribution clear",
 	});
 	mount(<PractiseTab {...props} version={attempt} story="story-1" />);
-	expect(screen.getByRole("heading", { name: "Tell me about a migration you led." })).toBeTruthy();
-	expect(screen.getByText("I led the payments migration and reduced failed payments.")).toBeTruthy();
+	expect(screen.getByRole("heading", { name: "Tell me about a migration you led." })).toBeVisible();
+	expect(screen.getByText("I led the payments migration and reduced failed payments.")).toBeVisible();
 	expect(screen.queryByRole("textbox", { name: "Your answer" })).toBeNull();
 	expect(screen.queryByRole("button", { name: "Get feedback" })).toBeNull();
 	expect(api.generate).not.toHaveBeenCalled();
@@ -372,15 +372,15 @@ it("keeps one editable Debrief form after returning from a read-only saved revie
 	review.evidence.factIds = ["fact-123"];
 	api.data.savedItems = [review];
 	const view = mount(<DebriefTab {...props} version={review} />);
-	expect(screen.getByText("Earlier round")).toBeTruthy();
+	expect(screen.getByText("Earlier round")).toBeVisible();
 	const archivedTask = screen.getByRole("checkbox", { name: /Practise explaining the result/ });
 	expect(archivedTask).toHaveAttribute("aria-disabled", "true");
 	fireEvent.click(archivedTask);
 	expect(api.save).not.toHaveBeenCalled();
 	expect(screen.queryByRole("button", { name: "Remember" })).toBeNull();
 	expect(screen.queryByText(/fact-123/)).toBeNull();
-	expect(screen.getByText("SQL depth matters")).toBeTruthy();
-	expect(screen.getByText("Google Cloud example")).toBeTruthy();
+	expect(screen.getByText("SQL depth matters")).toBeVisible();
+	expect(screen.getByText("Google Cloud example")).toBeVisible();
 	view.rerender(<DebriefTab {...props} />);
 	expect(screen.getAllByRole("textbox", { name: "What did they ask?" })).toHaveLength(1);
 	expect(screen.getByRole("textbox", { name: "What did they ask?" })).not.toHaveAttribute("readonly");

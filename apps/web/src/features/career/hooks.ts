@@ -134,9 +134,7 @@ export function useWorkspace(applicationId: string) {
 		scope: { id: `career-workspace:${applicationId}` },
 		meta: { noInvalidate: true },
 		onError: (error) => {
-			toastError(error, t`Couldn't save that change. Check your connection and try again.`, {
-				allowServerMessage: true,
-			});
+			toastError(error, t`Couldn't save that change. Check your connection and try again.`, {});
 		},
 	});
 	const save = (patch: Partial<CareerWorkspace>, expectedSnapshot?: Partial<CareerWorkspace>) => {
@@ -236,7 +234,6 @@ function generateFailure(error: unknown, name: string | undefined) {
 	const who = name ?? t`Your AI connection`;
 	return getOrpcErrorMessage(error, {
 		fallback: t`${who} didn't respond. Nothing was changed; try again.`,
-		allowServerMessage: true,
 	});
 }
 

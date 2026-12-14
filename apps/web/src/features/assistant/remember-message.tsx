@@ -59,7 +59,7 @@ export function RememberMessage({ message, applicationId, company, answer }: Rem
 		} catch (error) {
 			if (!current()) return;
 			setState("idle");
-			toastError(error, t`Couldn't remember that. Try again.`, { allowServerMessage: true });
+			toastError(error, t`Couldn't remember that. Try again.`);
 		} finally {
 			saving.current = false;
 		}

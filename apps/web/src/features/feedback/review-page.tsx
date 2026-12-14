@@ -209,7 +209,7 @@ function FeedbackComments({ token, view }: FeedbackReviewProps) {
 			setBody("");
 			toast.add({ type: "success", description: t`Comment sent to ${view.ownerName}` });
 		},
-		onError: (error) => toastError(error, t`Couldn't send your comment. Try again.`, { allowServerMessage: true }),
+		onError: (error) => toastError(error, t`Couldn't send your comment. Try again.`),
 	});
 
 	const submit = () => {

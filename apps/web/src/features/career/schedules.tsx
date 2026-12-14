@@ -69,7 +69,7 @@ export function useSchedules() {
 				queryClient.setQueryData(queryKey, (current) =>
 					current?.map((item) => (item.id === previous.id ? previous : item)),
 				);
-			toastError(error, t`Couldn't change this schedule. Try again.`, { allowServerMessage: true });
+			toastError(error, t`Couldn't change this schedule. Try again.`);
 		},
 	});
 

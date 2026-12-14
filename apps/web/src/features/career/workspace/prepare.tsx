@@ -646,7 +646,7 @@ function RefreshSwitch({ application, interview }: RefreshSwitchProps) {
 				description: row.enabled ? t`Briefing refresh is on · ${when(row.nextRunAt)}` : t`Briefing refresh paused`,
 			});
 		},
-		onError: (error) => toastError(error, t`Couldn't change the schedule. Try again.`, { allowServerMessage: true }),
+		onError: (error) => toastError(error, t`Couldn't change the schedule. Try again.`),
 	});
 
 	const enabled = save.isPending ? save.variables.enabled : (schedule?.enabled ?? false);

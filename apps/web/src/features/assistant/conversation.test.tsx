@@ -106,8 +106,8 @@ it("offers explicit save only beneath a successfully read page", () => {
 			],
 		},
 	]);
-	expect(screen.getByText("Sources")).toBeDefined();
-	expect(screen.getByRole("button", { name: "Save as a job…" })).toBeDefined();
+	expect(screen.getByText("Sources")).toBeVisible();
+	expect(screen.getByRole("button", { name: "Save as a job…" })).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Don't send Resume" }));
 	expect(screen.getByRole("button", { name: "Save as a job…" })).toBeEnabled();
 });
@@ -164,11 +164,11 @@ it("uploads a file in the initial composer before sending its first message", as
 			/>
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("button", { name: "Attach a file" })).toBeDefined();
+	expect(screen.getByRole("button", { name: "Attach a file" })).toBeVisible();
 	const input = container.querySelector('input[type="file"]');
 	if (!input) throw new Error("File picker missing");
 	fireEvent.change(input, { target: { files: [new File(["foo"], "posting.txt", { type: "text/plain" })] } });
-	await waitFor(() => expect(screen.getByText("posting.txt")).toBeDefined());
+	await waitFor(() => expect(screen.getByText("posting.txt")).toBeVisible());
 	expect(mocks.attach).toHaveBeenCalledWith(
 		{
 			threadId: "draft-thread",
@@ -301,7 +301,7 @@ it("keeps old questions inert and shows terminal question states without answer 
 			/>
 		</I18nProvider>,
 	);
-	expect(screen.getByText("This question couldn't be asked. Send a new message to continue.")).toBeDefined();
+	expect(screen.getByText("This question couldn't be asked. Send a new message to continue.")).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Berlin" })).toBeNull();
 });
 
@@ -359,8 +359,8 @@ it("reopens native and custom web results with sources, clipping and failed or u
 	);
 	expect(screen.getAllByText("Searched the web")).toHaveLength(1);
 	expect(screen.getByRole("alert").textContent).toContain("Enhanced access quota exhausted");
-	expect(screen.getByText("Web search didn't finish.")).toBeDefined();
-	expect(screen.getByText("This page is clipped or incomplete. Check the original before using it.")).toBeDefined();
+	expect(screen.getByText("Web search didn't finish.")).toBeVisible();
+	expect(screen.getByText("This page is clipped or incomplete. Check the original before using it.")).toBeVisible();
 	expect(screen.getByRole("link", { name: "Company role" }).getAttribute("href")).toBe("https://company.example/job");
 	expect(screen.getByRole("link", { name: "https://careers.example/role" }).getAttribute("href")).toBe(
 		"https://careers.example/role",
@@ -436,8 +436,8 @@ it("records only edits actually applied, with failed cards out of date and an ac
 	rerender(view());
 	expect(mocks.record).not.toHaveBeenCalled();
 	expect(content).toBe("<p>Rewritten</p>");
-	expect(screen.getByText("1 of 2 applied")).toBeDefined();
-	expect(screen.getByText("Out of date: the text has changed since.")).toBeDefined();
+	expect(screen.getByText("1 of 2 applied")).toBeVisible();
+	expect(screen.getByText("Out of date: the text has changed since.")).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
 });
 
@@ -506,19 +506,19 @@ it.each([false, true])("persists local decisions and Undo/Redo with sending bloc
 	const { rerender } = render(view());
 	fireEvent.click(screen.getByRole("button", { name: "Accept" }));
 	rerender(view());
-	await waitFor(() => expect(screen.getByText("1 of 1 applied")).toBeDefined());
+	await waitFor(() => expect(screen.getByText("1 of 1 applied")).toBeVisible());
 	content = "<p>Refined anchor</p><p>Refined addition</p>";
 	rerender(view());
-	expect(screen.getByText("1 of 1 applied")).toBeDefined();
+	expect(screen.getByText("1 of 1 applied")).toBeVisible();
 	expect(mocks.record).not.toHaveBeenCalled();
 	applied = false;
 	content = edit.before;
 	rerender(view());
-	await waitFor(() => expect(screen.getByRole("button", { name: "Accept" })).toBeDefined());
+	await waitFor(() => expect(screen.getByRole("button", { name: "Accept" })).toBeVisible());
 	applied = true;
 	content = "<p>Refined anchor</p><p>Refined addition</p>";
 	rerender(view());
-	await waitFor(() => expect(screen.getByText("1 of 1 applied")).toBeDefined());
+	await waitFor(() => expect(screen.getByText("1 of 1 applied")).toBeVisible());
 	expect(mocks.record).not.toHaveBeenCalled();
 	expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
 	// A newer remote Undo invalidates both the owner overlay and mounted chat's old receipt.
@@ -527,7 +527,7 @@ it.each([false, true])("persists local decisions and Undo/Redo with sending bloc
 	proposalRevision = "remote-undo";
 	mocks.receipts.mockReturnValue({ data: { messages: [{ id: "message", role: "assistant", parts: [part] }] } });
 	rerender(view());
-	expect(screen.getByRole("button", { name: "Accept" })).toBeDefined();
+	expect(screen.getByRole("button", { name: "Accept" })).toBeVisible();
 	expect(mocks.receipts).toHaveBeenLastCalledWith(expect.objectContaining({ queryKey: ["thread", "remote-undo"] }));
 	const refetch = vi.fn();
 	proposalRevision = "remote-unread";
@@ -629,12 +629,12 @@ it("never accepts tailored or older sets into a resume that isn't the job's copy
 	let { accept } = renderConversation([proposing({})], base);
 	fireEvent.click(screen.getByRole("button", { name: "Accept" }));
 	expect(accept).not.toHaveBeenCalled();
-	expect(screen.getByText(/from before the assistant recorded which job posting/)).toBeDefined();
+	expect(screen.getByText(/from before the assistant recorded which job posting/)).toBeVisible();
 	cleanup();
 	({ accept } = renderConversation([proposing({ tailoredFor: "application-2" })], base));
 	fireEvent.click(screen.getByRole("button", { name: "Accept" }));
 	expect(accept).not.toHaveBeenCalled();
-	expect(screen.getByText(/go to a copy of this resume made for that job/)).toBeDefined();
+	expect(screen.getByText(/go to a copy of this resume made for that job/)).toBeVisible();
 	cleanup();
 	for (const [output, scope, overrides] of [
 		[{ tailoredFor: "application-2" }, undefined, {}],
@@ -708,19 +708,19 @@ it("keeps restored edits and Accept bound to wording confirmed by a fresh read",
 	fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 	fireEvent.change(screen.getByLabelText("Your wording"), { target: { value: "My final wording" } });
 	fireEvent.click(screen.getByRole("button", { name: "Save wording" }));
-	await waitFor(() => expect(screen.getByRole("alert")).toBeDefined());
+	await waitFor(() => expect(screen.getByRole("alert")).toBeVisible());
 	stillDrafting();
 	expect(refetch).not.toHaveBeenCalled();
 
 	// The write goes through, the read back fails: nothing confirms the wording, so the draft stays.
 	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 	await waitFor(() => expect(refetch).toHaveBeenCalledTimes(1));
-	await waitFor(() => expect(screen.getByRole("alert")).toBeDefined());
+	await waitFor(() => expect(screen.getByRole("alert")).toBeVisible());
 	stillDrafting();
 
 	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 	await waitFor(() => expect(refetch).toHaveBeenCalledTimes(2));
-	await waitFor(() => expect(screen.getByRole("alert")).toBeDefined());
+	await waitFor(() => expect(screen.getByRole("alert")).toBeVisible());
 	stillDrafting();
 
 	// Retrying names the same reviewed wording (the server finds its earlier save) and the fresh read confirms it.
@@ -728,7 +728,7 @@ it("keeps restored edits and Accept bound to wording confirmed by a fresh read",
 	await waitFor(() => expect(refetch).toHaveBeenCalledTimes(3));
 	expect(mocks.record.mock.calls.map(([input]) => input)).toEqual([write, write, write, write]);
 	rerender();
-	await waitFor(() => expect(screen.getByText("Edited by you")).toBeDefined());
+	await waitFor(() => expect(screen.getByText("Edited by you")).toBeVisible());
 	expect(screen.queryByLabelText("Your wording")).toBeNull();
 	fireEvent.click(screen.getByRole("button", { name: "Accept" }));
 	expect(accept).toHaveBeenCalledWith([expect.objectContaining({ after: "<p>My final wording</p>", edited: true })]);
@@ -738,8 +738,8 @@ it("keeps restored edits and Accept bound to wording confirmed by a fresh read",
 	fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 	fireEvent.click(screen.getByRole("button", { name: "Save wording" }));
 	await waitFor(() => expect(refetch).toHaveBeenCalledTimes(4));
-	await waitFor(() => expect(screen.getByRole("alert")).toBeDefined());
-	expect(screen.getByLabelText("Your wording")).toBeDefined();
+	await waitFor(() => expect(screen.getByRole("alert")).toBeVisible());
+	expect(screen.getByLabelText("Your wording")).toBeVisible();
 });
 
 it("shows requirement gaps when no edit could be placed, and a notice for a withdrawn Knowledge reply", () => {
@@ -751,9 +751,9 @@ it("shows requirement gaps when no edit could be placed, and a notice for a with
 		}),
 		{ id: "withdrawn", role: "assistant", parts: [{ type: "data-knowledge-withdrawn", data: {} }] },
 	]);
-	expect(screen.getByText("Kubernetes operations")).toBeDefined();
-	expect(screen.getByText("No evidence found · left as a gap")).toBeDefined();
-	expect(screen.getByText("This reply used Knowledge that has since changed, so it's hidden.")).toBeDefined();
+	expect(screen.getByText("Kubernetes operations")).toBeVisible();
+	expect(screen.getByText("No evidence found · left as a gap")).toBeVisible();
+	expect(screen.getByText("This reply used Knowledge that has since changed, so it's hidden.")).toBeVisible();
 });
 
 it("reviews a completed interview answer before an explicit manual Knowledge save", async () => {
@@ -876,7 +876,7 @@ it("restores owned unsent files as visible chips and waits for explicit Send", (
 			/>
 		</I18nProvider>,
 	);
-	expect(screen.getByText("Fictional draft.txt")).toBeDefined();
+	expect(screen.getByText("Fictional draft.txt")).toBeVisible();
 	expect(send).not.toHaveBeenCalled();
 	fireEvent.change(screen.getByRole("textbox"), { target: { value: "Review this recovered file" } });
 	fireEvent.click(screen.getByRole("button", { name: "Send" }));
@@ -911,7 +911,7 @@ it("restores the interrupted reply notice after reopening and continues only on 
 			/>
 		</I18nProvider>,
 	);
-	expect(screen.getByText("Stopped. No edits were proposed.")).toBeDefined();
+	expect(screen.getByText("Stopped. No edits were proposed.")).toBeVisible();
 	expect(mocks.send).not.toHaveBeenCalled();
 	fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 	expect(mocks.send).toHaveBeenCalledWith({ text: "Continue" }, { body: { attachmentIds: [] } });

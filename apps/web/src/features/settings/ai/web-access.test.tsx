@@ -62,8 +62,8 @@ it.each([
 	async ({ managed, searxng, name }) => {
 		api.status.mockResolvedValue(status({ configured: true, provider: "firecrawl", managed, searxng }));
 		renderSection(true);
-		expect(await screen.findByText(/Ask your server administrator to fix web access/)).toBeTruthy();
-		expect(screen.getByText(new RegExp(`${name} · .*rejected the API key`))).toBeTruthy();
+		expect(await screen.findByText(/Ask your server administrator to fix web access/)).toBeVisible();
+		expect(screen.getByText(new RegExp(`${name} · .*rejected the API key`))).toBeVisible();
 		expect(screen.queryByRole("button", { name: "Set up web access" })).toBeNull();
 	},
 );
@@ -71,8 +71,8 @@ it.each([
 it("keeps a personal reader repair separate from the server's working search", async () => {
 	api.status.mockResolvedValue(status({ configured: true, provider: "firecrawl", searxng: true }));
 	renderSection(true, "read");
-	expect(await screen.findByText(/firecrawl · .*rejected the API key/)).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Set up web access" })).toBeTruthy();
+	expect(await screen.findByText(/firecrawl · .*rejected the API key/)).toBeVisible();
+	expect(screen.getByRole("button", { name: "Set up web access" })).toBeVisible();
 	expect(screen.queryByText(/Ask your server administrator/)).toBeNull();
 });
 
@@ -81,12 +81,12 @@ it("tests the server's search without a connection and leaves reading to the bui
 	api.test.mockResolvedValue({ search: { success: true }, read: { success: false, error: "unavailable" } });
 	renderSection();
 
-	expect(await screen.findByText(/Your server provides search/)).toBeTruthy();
-	expect(screen.getByText(/Searches with your server's search and reads links with the built-in reader/)).toBeTruthy();
+	expect(await screen.findByText(/Your server provides search/)).toBeVisible();
+	expect(screen.getByText(/Searches with your server's search and reads links with the built-in reader/)).toBeVisible();
 	expect(screen.queryByText(/AI provider's own web search/)).toBeNull();
 	fireEvent.click(screen.getByRole("button", { name: "Test" }));
 
-	expect(await screen.findByText("Search works")).toBeTruthy();
+	expect(await screen.findByText("Search works")).toBeVisible();
 	expect(screen.queryByText("Reading failed")).toBeNull();
 	expect(
 		screen.getByText(/Search was tested with your server's search. Links are read with the built-in reader./),
@@ -98,13 +98,13 @@ it("names the server's search and the connection's reading separately", async ()
 	api.test.mockResolvedValue({ search: { success: true }, read: { success: true } });
 	renderSection();
 
-	expect(await screen.findByText(/Searches with your server's search and reads pages with Tavily/)).toBeTruthy();
-	expect(screen.getByText("Search · your server")).toBeTruthy();
+	expect(await screen.findByText(/Searches with your server's search and reads pages with Tavily/)).toBeVisible();
+	expect(screen.getByText("Search · your server")).toBeVisible();
 	expect(screen.queryByText("Search and reading · Tavily")).toBeNull();
 	fireEvent.click(screen.getByRole("button", { name: "Test" }));
 
-	expect(await screen.findByText("Reading works")).toBeTruthy();
-	expect(screen.getByText("Search was tested with your server's search, and reading with Tavily.")).toBeTruthy();
+	expect(await screen.findByText("Reading works")).toBeVisible();
+	expect(screen.getByText("Search was tested with your server's search, and reading with Tavily.")).toBeVisible();
 });
 
 it("keeps the connection's wording without SearXNG", async () => {
@@ -112,10 +112,10 @@ it("keeps the connection's wording without SearXNG", async () => {
 	api.test.mockResolvedValue({ search: { success: true }, read: { success: true } });
 	renderSection();
 
-	expect(await screen.findByText("Search and reading · Tavily")).toBeTruthy();
-	expect(screen.getByText(/Searches and reads pages with Tavily/)).toBeTruthy();
+	expect(await screen.findByText("Search and reading · Tavily")).toBeVisible();
+	expect(screen.getByText(/Searches and reads pages with Tavily/)).toBeVisible();
 	expect(screen.queryByText(/Your server provides search/)).toBeNull();
 	fireEvent.click(screen.getByRole("button", { name: "Test" }));
-	expect(await screen.findByText("Key stored encrypted · tested just now")).toBeTruthy();
+	expect(await screen.findByText("Key stored encrypted · tested just now")).toBeVisible();
 	expect(screen.queryByText(/Search was tested/)).toBeNull();
 });

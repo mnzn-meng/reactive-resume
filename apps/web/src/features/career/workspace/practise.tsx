@@ -1117,7 +1117,7 @@ function HearIt({ text, voice }: { text: string; voice: VoiceSettings }) {
 			}
 			if (generation !== request.current) return;
 			stop();
-			toastError(error, t`Spoken audio is unavailable. Continue with the text question.`, { allowServerMessage: true });
+			toastError(error, t`Spoken audio is unavailable. Continue with the text question.`);
 		} finally {
 			if (generation === request.current) setBusy(false);
 		}

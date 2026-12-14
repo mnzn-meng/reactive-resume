@@ -54,7 +54,7 @@ import { SetUpWebAccess, WebAccessAttention, webSearchFailure } from "@/features
 import { AiProviderLoadState } from "@/features/settings/integrations/ai-provider-load-state";
 import { useHasUsableAiProvider } from "@/features/settings/integrations/hooks/use-has-usable-ai-provider";
 import { getAccountGeneration } from "@/libs/auth/account-scope";
-import { getOrpcErrorMessage, toastError } from "@/libs/error-message";
+import { getOrpcErrorMessage, LocalizedError, toastError } from "@/libs/error-message";
 import { client, orpc } from "@/libs/orpc/client";
 
 type Parsed = RouterOutput["applications"]["ai"]["parsePosting"];
@@ -283,7 +283,7 @@ function AddApplicationForm({ onClose, onAdded, initialCapture }: AddApplication
 					await client.applications.findPosting({ sourceUrl: "" }, options);
 				} catch (error) {
 					if (options.signal?.aborted) throw error;
-					throw new Error(
+					throw new LocalizedError(
 						t`Reading without AI couldn't be confirmed. Retry, update your server, or enter the details manually.`,
 					);
 				}
@@ -1085,7 +1085,6 @@ function ReadStatus({ link, pending, error, parsed, guessed = false }: ReadStatu
 			<p className={cn(base, "text-warn-text")} role="alert">
 				<Icon name="warning-circle" size={16} className="shrink-0" />
 				{getOrpcErrorMessage(error, {
-					allowServerMessage: true,
 					fallback: link
 						? t`Couldn't read this page. Paste the posting text.`
 						: t`The posting couldn't be read. Fill in the role and company.`,

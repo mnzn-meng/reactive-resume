@@ -23,7 +23,6 @@ import { describeEntry } from "../write/model";
 import { CheckAiLine } from "./ai-line";
 import { getSectionName } from "./issues";
 import { mapWritingReview, editWritingProposal } from "./review";
-import { List, ListRow } from "@/components/calm/list-row";
 import { AiResultUsage } from "@/features/ai/usage";
 import { SetUpAi } from "@/features/assistant/provider-setup";
 import { useIsResumeLocked, useResumeStore } from "@/features/resume/builder/draft";
@@ -150,31 +149,6 @@ export function WritingTab({ data, issues }: WritingTabProps) {
 				<CheckAiLine lead={<Trans>A writing review needs AI.</Trans>}>
 					<Trans>Issues and Job match work without it.</Trans>
 				</CheckAiLine>
-				{/* The two tabs that work without AI, as rows (N12 tile 09). */}
-				<List className="mt-3">
-					<ListRow
-						caret
-						title={<Trans>Issues</Trans>}
-						subtitle={
-							issues.length ? (
-								<Plural
-									value={issues.length}
-									one="# thing to review, each with one fix"
-									other="# things to review, each with one fix"
-								/>
-							) : (
-								<Trans>Nothing to review</Trans>
-							)
-						}
-						render={<button type="button" onClick={() => useEditorStore.setState({ checkTab: "issues" })} />}
-					/>
-					<ListRow
-						caret
-						title={<Trans>Job match</Trans>}
-						subtitle={<Trans>Which terms from a posting appear in it</Trans>}
-						render={<button type="button" onClick={() => useEditorStore.setState({ checkTab: "match" })} />}
-					/>
-				</List>
 			</div>
 		);
 

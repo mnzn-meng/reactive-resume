@@ -88,7 +88,7 @@ it("offers only existing tags and saves a picked one", async () => {
 		</I18nProvider>,
 	);
 
-	expect(await screen.findByText("Your tags")).toBeTruthy();
+	expect(await screen.findByText("Your tags")).toBeVisible();
 	const remote = await screen.findByRole("button", { name: "Add remote" });
 	expect(screen.queryByRole("button", { name: "Add design" })).toBeNull();
 	expect(screen.queryByRole("button", { name: "Add support" })).toBeNull();

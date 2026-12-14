@@ -118,7 +118,7 @@ it("publishes only the document's saved review when an older unmounted request f
 	await act(async () => {
 		newer(review("Latest saved review"));
 	});
-	await waitFor(() => expect(screen.getByText("Latest saved review")).toBeDefined());
+	await waitFor(() => expect(screen.getByText("Latest saved review")).toBeVisible());
 	expect(useEditorStore.getState().proposals).toHaveLength(1);
 	expect(useEditorStore.getState().proposals[0]?.aiOperationIds).toEqual(["saved-writing-source"]);
 	await act(async () => {

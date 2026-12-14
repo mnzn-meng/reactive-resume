@@ -18,5 +18,5 @@ it("rejects oversized PDFs before handing them to the upload owner, and permits 
 	const exact = new File([new Uint8Array(10 * 1024 * 1024)], "exact.pdf", { type: "application/pdf" });
 	fireEvent.change(input, { target: { files: [exact] } });
 	expect(onChange).toHaveBeenCalledWith(exact);
-	expect(screen.getByRole("button", { name: "Attach PDF" })).toBeTruthy();
+	expect(screen.getByRole("button", { name: "Attach PDF" })).toBeVisible();
 });

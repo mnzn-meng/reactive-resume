@@ -32,7 +32,7 @@ import { ImportApplicationsSheet } from "@/features/applications/components/impo
 import { ApplicationInsights, InsightsSkeleton } from "@/features/applications/components/insights-view";
 import { ApplicationList } from "@/features/applications/components/list-view";
 import { ManageLanesSheet } from "@/features/applications/components/manage-lanes-sheet";
-import { getNextStep, needsFollowUp, needsYou as stepNeedsYou } from "@/features/applications/next-step";
+import { getNextStep, needsYou as stepNeedsYou } from "@/features/applications/next-step";
 import {
 	applicationDetailQueryOptions,
 	applicationsFullListQueryOptions,
@@ -53,15 +53,13 @@ const searchSchema = z.object({
 	q: z.string().default("").catch(""),
 	view: z.enum(VIEWS).default("list").catch("list"),
 	closed: z.boolean().default(false).catch(false),
-	// Only applications that owe a follow-up (the banner's Show).
-	followUp: z.boolean().default(false).catch(false),
 	needsYou: z.boolean().default(false).catch(false),
 	// Deep links: open Add, or one application (which now has its own page: see `beforeLoad`).
 	create: z.boolean().default(false).catch(false),
 	applicationId: z.string().optional().catch(undefined),
 });
 type Search = z.output<typeof searchSchema>;
-const defaultSearch: Search = { q: "", view: "list", closed: false, followUp: false, needsYou: false, create: false };
+const defaultSearch: Search = { q: "", view: "list", closed: false, needsYou: false, create: false };
 
 // How long the page waits for the list and lanes before drawing anyway (a skeleton, or rows in the default order).
 const LOADER_WAIT_MS = 1000;
@@ -119,7 +117,7 @@ function matches(application: ApplicationSummary, query: string) {
 function RouteComponent() {
 	const { t } = useLingui();
 	useShortcutsPage(t`Applications`);
-	const { q, view, closed, followUp, needsYou, create } = Route.useSearch();
+	const { q, view, closed, needsYou, create } = Route.useSearch();
 	const navigate = useNavigate({ from: Route.fullPath });
 	const phone = useBreakpoint() === "mobile";
 	// Typing filters at once; the URL only seeds the search.
@@ -221,7 +219,7 @@ function RouteComponent() {
 	const filterByTag = useCallback((tag: string) => setQuery(tag), []);
 	const clearFilters = () => {
 		setQuery("");
-		setSearch({ q: "", needsYou: false, followUp: false, closed: false });
+		setSearch({ q: "", needsYou: false, closed: false });
 	};
 
 	useEffect(() => {
@@ -235,11 +233,8 @@ function RouteComponent() {
 	const text = useDeferredValue(query).trim().toLowerCase();
 	const now = useNow();
 	const { timeZone } = useCareerTime();
-	const owed = (application: ApplicationSummary) => stepNeedsYou(getNextStep(application, now, timeZone), now);
-	const matching = (applications ?? []).filter(
-		(application) =>
-			matches(application, text) && (!followUp || needsFollowUp(getNextStep(application, now, timeZone), now)),
-	);
+	const owed = (application: ApplicationSummary) => stepNeedsYou(getNextStep(application, now, timeZone));
+	const matching = (applications ?? []).filter((application) => matches(application, text));
 	const owedCount = matching.filter(owed).length;
 	const filtered = needsYou ? matching.filter(owed) : matching;
 	const closedCount = filtered.filter((application) => application.status === "closed").length;
@@ -393,23 +388,6 @@ function RouteComponent() {
 					</FilterBar>
 				)}
 
-				{applications && followUp && (
-					<p role="status" className="flex flex-wrap items-center gap-2.5 pt-3 text-[13px]/[18px] text-ink-3">
-						<Plural
-							value={filtered.length}
-							one="Showing # application that needs a follow-up."
-							other="Showing # applications that need a follow-up."
-						/>
-						<button
-							type="button"
-							onClick={() => setSearch({ followUp: false })}
-							className="touch-target relative rounded-xs text-[13px]/5 font-medium text-accent-text"
-						>
-							<Trans>Show all</Trans>
-						</button>
-					</p>
-				)}
-
 				{(isError || retryingLoad) && (
 					<div role="alert" className="my-4 grid gap-3.5 rounded-xl border border-line p-5">
 						<p className="flex items-start gap-2.5 text-sm/5 text-ink">
@@ -521,7 +499,7 @@ function RouteComponent() {
 								compact={phone}
 								applications={filtered.filter((application) => closed || application.status !== "closed")}
 								allApplications={applications ?? []}
-								onClearFilters={text || needsYou || followUp ? clearFilters : undefined}
+								onClearFilters={text || needsYou ? clearFilters : undefined}
 							/>
 						)}
 						{shown === "insights" && <ApplicationInsights applications={applications ?? []} />}

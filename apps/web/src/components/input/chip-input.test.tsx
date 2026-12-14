@@ -63,7 +63,7 @@ it("offers existing tags without repeating selections and keeps them keyboard an
 			/>
 		</I18nProvider>,
 	);
-	expect(screen.getByText("Your tags")).toBeTruthy();
+	expect(screen.getByText("Your tags")).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Add Design" })).toBeNull();
 	const remote = screen.getByRole("button", { name: "Add Remote" });
 	expect(remote).toHaveProperty("type", "button");
@@ -71,7 +71,7 @@ it("offers existing tags without repeating selections and keeps them keyboard an
 
 	const input = screen.getByRole("textbox", { name: "Add keyword" });
 	fireEvent.change(input, { target: { value: "sup" } });
-	expect(screen.getByRole("button", { name: "Add Support" })).toBeTruthy();
+	expect(screen.getByRole("button", { name: "Add Support" })).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Add Remote" })).toBeNull();
 	fireEvent.change(input, { target: { value: "" } });
 	fireEvent.click(screen.getByRole("button", { name: "Add Remote" }));

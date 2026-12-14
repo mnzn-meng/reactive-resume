@@ -234,7 +234,6 @@ function SuggestRoles({ onUse, onClose }: SuggestRolesProps) {
 				<p role="alert" className="text-sm text-danger-text">
 					{getOrpcErrorMessage(generate.error, {
 						fallback: t`Couldn't suggest roles. Try again or enter roles manually.`,
-						allowServerMessage: true,
 					})}
 				</p>
 			)}

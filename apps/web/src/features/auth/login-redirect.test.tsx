@@ -158,7 +158,7 @@ describe("account creation with a callback", () => {
 		const form = container.querySelector("form");
 		if (!form) throw new Error("Missing registration form");
 		fireEvent.submit(form);
-		await waitFor(() => expect(screen.getByText("Use at least 8 characters.")).toBeDefined());
+		await waitFor(() => expect(screen.getByText("Use at least 8 characters.")).toBeVisible());
 		expect(mocks.signup).not.toHaveBeenCalled();
 	});
 	it("signs up without a username and goes straight to the page that sent them", async () => {

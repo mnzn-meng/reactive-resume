@@ -186,11 +186,11 @@ it("answers, continues, persists and restores a choice", async () => {
 	await screen.findByText("Continued with your answer.");
 	expect(mocks.send).toHaveBeenCalledTimes(1);
 	expect(mocks.send.mock.calls[0]?.[0].message.id).toBe("a-1");
-	expect(screen.getByText("You answered: London")).toBeDefined();
+	expect(screen.getByText("You answered: London")).toBeVisible();
 	expect(persisted.parts[0]).toMatchObject({ state: "output-available", output: "London" });
 	view.unmount();
 	mount([persisted]);
-	expect(screen.getByText("You answered: London")).toBeDefined();
+	expect(screen.getByText("You answered: London")).toBeVisible();
 	expect(screen.queryByRole("button", { name: "London" })).toBeNull();
 });
 
@@ -261,8 +261,8 @@ it("shows a recorded web failure with in-place repair instead of hiding the fail
 			],
 		},
 	] as UIMessage[]);
-	expect(await screen.findByText(/firecrawl · .*rejected the API key/)).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Set up web access" })).toBeTruthy();
+	expect(await screen.findByText(/firecrawl · .*rejected the API key/)).toBeVisible();
+	expect(screen.getByRole("button", { name: "Set up web access" })).toBeVisible();
 });
 
 it("does not offer an old unanswered question as actionable", () => {
@@ -277,12 +277,12 @@ it("does not offer an old unanswered question as actionable", () => {
 
 it("shows terminal question states without offering an answer the server cannot merge", () => {
 	mount([assistant(question("output-error", { errorText: "Invalid tool input" }))]);
-	expect(screen.getByText("This question couldn't be asked. Send a new message to continue.")).toBeDefined();
+	expect(screen.getByText("This question couldn't be asked. Send a new message to continue.")).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Berlin" })).toBeNull();
 	expect(mocks.send).not.toHaveBeenCalled();
 	cleanup();
 	mount([assistant(question("input-streaming"))]);
-	expect(screen.getByText("This question didn't finish.")).toBeDefined();
+	expect(screen.getByText("This question didn't finish.")).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Berlin" })).toBeNull();
 	expect(mocks.send).not.toHaveBeenCalled();
 });
@@ -404,7 +404,7 @@ it("retries a failed continuation with the same persisted answer", async () => {
 	mount([persisted]);
 	fireEvent.click(screen.getByRole("button", { name: "Berlin" }));
 	await screen.findByRole("alert");
-	expect(screen.getByRole("alert").textContent).toContain("Provider unavailable");
+	expect(screen.getByRole("alert").textContent).toContain("Local didn't respond.");
 	expect(persisted.parts[0]).toMatchObject({ state: "output-available", output: "Berlin" });
 	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 	await screen.findByText("Continued with your answer.");
@@ -445,7 +445,7 @@ it("marks a reply that ended early after a reopen, without crediting Knowledge t
 	mocks.thread.mockResolvedValue({ history: { cutoffAt: null, withheld: [] }, interrupted: ["a-2"] });
 	const view = mount([asked, { id: "a-2", role: "assistant", parts: [] } as UIMessage]);
 	await screen.findByText("Stopped before answering.");
-	expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
+	expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
 	expect(screen.queryByText("Sent")).toBeNull();
 	view.unmount();
 	mount([asked, textMessage("word0 word1 word27")]);

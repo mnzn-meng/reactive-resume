@@ -118,7 +118,7 @@ function renderSheet(app: Application | null = application, onOpenChange = vi.fn
 
 it("shows the recorded resume", async () => {
 	renderSheet({ ...application, resumeId: "resume-1", sentResumeVersionId: "sent-1" });
-	await waitFor(() => expect(screen.getByRole("combobox", { name: "Resume" })).toBeTruthy());
+	await waitFor(() => expect(screen.getByRole("combobox", { name: "Resume" })).toBeVisible());
 });
 
 async function pickResumeFile(file: File) {

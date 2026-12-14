@@ -153,9 +153,7 @@ export function ProvidersSection() {
 														{ id: provider.id },
 														{
 															onError: (failure) =>
-																toastError(failure, t`Couldn't make this connection the default. Try again.`, {
-																	allowServerMessage: true,
-																}),
+																toastError(failure, t`Couldn't make this connection the default. Try again.`, {}),
 														},
 													)
 											: undefined
@@ -351,8 +349,7 @@ function ProviderRow({ provider, pausedSchedules, isDefault, onMakeDefault, onEd
 						actionProps: { children: t`Undo`, onClick: () => setEnabled(true) },
 					});
 				},
-				onError: (failure) =>
-					toastError(failure, t`Couldn't turn the connection on or off. Try again.`, { allowServerMessage: true }),
+				onError: (failure) => toastError(failure, t`Couldn't turn the connection on or off. Try again.`),
 			},
 		);
 
@@ -709,7 +706,6 @@ function EditProviderForm({ provider: opened, onClose }: EditProviderFormProps) 
 					setFailure(
 						getOrpcErrorMessage(error, {
 							fallback: t`Couldn't turn the connection on or off. Try again.`,
-							allowServerMessage: true,
 						}),
 					);
 					void invalidate();
