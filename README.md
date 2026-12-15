@@ -182,7 +182,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-打开 http://localhost:3000。 `compose.dev.yml` 只提供本地开发所需的服务。
+打开 http://localhost:3000 `compose.dev.yml` 只提供本地开发所需的服务。
 
 ## 技术栈
 
