@@ -1,36 +1,19 @@
-# Security Policy
+# 安全策略
 
-<sub>English · <a href="./SECURITY.zh-CN.md">简体中文</a></sub>
+## 报告漏洞
 
-## Supported Versions
+如果你认为发现了安全漏洞，请私下报告，不要开公开 issue。
 
-职页 provides security updates for version `5.0.x` and newer.
-Earlier major versions are no longer supported.
+推荐渠道：
 
-| Version | Supported          |
-| ------- | ------------------ |
-| >= 5.0  | :white_check_mark: |
-| 4.x     | :x:                |
-| < 4.0   | :x:                |
+- 使用本仓库在 GitHub 上的私有漏洞报告功能。
+- 若该功能不可用，发邮件至 `mnzn.meng@outlook.com`。
 
-## Reporting a Vulnerability
+请尽量写全细节，包括：
 
-If you believe you have found a security vulnerability, please report it
-privately instead of opening a public issue.
+- 漏洞描述及其影响。
+- 复现步骤，或一段可验证的概念代码。
+- 受影响的版本、配置或部署方式。
+- 相关的日志、截图或链接。
 
-Preferred reporting channels:
-
-- Use GitHub's private vulnerability reporting for this repository.
-- If that is unavailable, email `amruth@zhiye.example` with the subject
-  `Security Vulnerability: 职页`.
-
-Please include as much detail as possible, including:
-
-- A description of the vulnerability and its impact.
-- Steps to reproduce or a proof of concept.
-- Affected versions, configuration, or deployment details.
-- Any relevant logs, screenshots, or links.
-
-You can expect an initial response within 7 days. If the report is accepted,
-we will coordinate remediation and disclosure timing with you before publishing
-details publicly.
+我们会在 7 天内给出初步回复。若报告被确认，会在公开细节之前与你商定修复方案和披露时间。
