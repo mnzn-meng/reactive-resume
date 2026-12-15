@@ -53,9 +53,9 @@
 
 **AI 助手**
 
-- 助手就在简历或求职信旁边，对话与当前文档绑定
+- 助手就在简历旁边，对话与当前文档绑定
 - 拟修改会说明改了什么、为什么改；每条建议都可接受或拒绝
-- 改进选中文字、评审写作，或根据简历与招聘启事起草求职信
+- 改进选中文字、评审写作
 - 可接入 OpenAI、Anthropic、Google Gemini、OpenRouter、Ollama 等服务商及兼容端点
 - 可选的联网搜索与页面阅读
 
@@ -63,7 +63,7 @@
 
 - 导入职页 JSON、JSON Resume、LinkedIn 数据导出、PDF 与 Word 文件
 - JSON、LinkedIn 与可读 PDF 的导入不依赖 AI；Word 导入需要已接入的服务商
-- 简历与求职信可导出为 PDF、Word（DOCX）、Markdown 或 JSON
+- 简历可导出为 PDF、Word（DOCX）、Markdown 或 JSON
 - REST API，覆盖文档管理、导入、导出、检查与申请流程
 
 **隐私与掌控**
