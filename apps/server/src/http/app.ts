@@ -6,7 +6,6 @@ import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { compress } from "hono/compress";
-import { prepareStagedBody, withStagedBody } from "@zhiye/api/features/storage/transport";
 import { env } from "@zhiye/env/server";
 import { handleOpenApi, handleOpenApiDocument } from "../openapi/handler";
 import { handleApiCatalog, handleWellKnownFallback } from "../openapi/metadata";
@@ -74,7 +73,7 @@ export function createApp(options: AppOptions = {}) {
 	});
 
 	// Caps every body parsed in memory before authentication or validation can reject it. RPC allows a batch of
-	// agent attachments (the same 160 MiB ceiling as staged Vercel bodies); auth payloads are small JSON or forms.
+	// agent attachments; auth payloads are small JSON or forms.
 	const limitBody = (maxSize: number) =>
 		bodyLimit({
 			maxSize,
@@ -91,17 +90,15 @@ export function createApp(options: AppOptions = {}) {
 				);
 			},
 		});
-	// Preview renders carry a whole document as JSON; under Vercel's 4.5 MB function body ceiling. A larger body (an
-	// embedded data-URI picture) gets 413 and the app shows the saved server PDF instead.
+	// Preview renders carry a whole document as JSON; a larger body (an embedded data-URI picture) gets 413 and
+	// the app shows the saved server PDF instead.
 	app.use("/api/openapi/resumes/pdf-renders", limitBody(4 * 1024 * 1024));
 	app.use("/api/openapi/*", limitBody(40 * 1024 * 1024));
 	// Hono's `/x/*` also matches `/x`, so each wildcard below covers its base path too.
 	app.use("/api/rpc/*", limitBody(160 * 1024 * 1024));
 	app.use("/api/auth/*", limitBody(1024 * 1024));
-	app.use("/api/storage/stage", limitBody(64 * 1024));
 
-	app.post("/api/storage/stage", (c) => prepareStagedBody(c.req.raw));
-	app.all("/api/rpc/*", (c) => withStagedBody(c.req.raw, (request) => handleRpc(request, client(c))));
+	app.all("/api/rpc/*", (c) => handleRpc(c.req.raw, client(c)));
 	app.all("/api/openapi/*", (c) => handleOpenApi(c.req.raw, client(c)));
 	app.all("/api/auth/*", (c) => handleAuth(c.req.raw, client(c)));
 	app.get("/api/health", () => handleHealth());
@@ -121,8 +118,7 @@ export function createApp(options: AppOptions = {}) {
 	app.get("/llms.txt", () => handleLlms());
 
 	// Compresses only the web app's files and HTML shells: every route registered above answers before reaching
-	// it, so API and upload streams are never buffered or re-encoded. Where a CDN serves the static files
-	// (Vercel), it also compresses at its edge.
+	// it, so API and upload streams are never buffered or re-encoded.
 	if (options.serveStatic !== false) app.use("/*", compress());
 
 	// Must precede the static middleware: serveStatic resolves "/" to dist/index.html and would

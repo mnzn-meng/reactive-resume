@@ -20,7 +20,6 @@ beforeEach(() => {
 		"STORAGE_HEALTHCHECK_TIMEOUT_MS",
 		"AI_AGENT_STEP_TIMEOUT_MS",
 		"AI_AGENT_RUN_TIMEOUT_MS",
-		"VERCEL",
 	])
 		vi.stubEnv(name, undefined);
 });
@@ -180,14 +179,6 @@ describe("Assistant timeout budgets", () => {
 
 	it("rejects a run timeout above the self-hosted maximum", async () => {
 		vi.stubEnv("AI_AGENT_RUN_TIMEOUT_MS", "600001");
-		vi.spyOn(console, "error").mockImplementation(() => {});
-		await expect(import("./server")).rejects.toThrow("Invalid environment variables");
-	});
-
-	it("rejects a run timeout that leaves no cleanup minute inside the Vercel function limit", async () => {
-		// Padded like deploymentEnvironment accepts, so the cap can't miss a Vercel deployment.
-		vi.stubEnv("VERCEL", " 1 ");
-		vi.stubEnv("AI_AGENT_RUN_TIMEOUT_MS", "240001");
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		await expect(import("./server")).rejects.toThrow("Invalid environment variables");
 	});

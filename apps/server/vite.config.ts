@@ -9,9 +9,8 @@ const rootPackageJson = JSON.parse(readFileSync(new URL("../../package.json", im
 	version?: string;
 };
 
-// Lambda disables require(ESM) and uses stricter CJS export detection than standalone Node. Vercel's service builder
-// also loads external CommonJS packages through pnpm links it leaves out of the Function, so CommonJS dependencies
-// (ioredis, react-reconciler) are bundled together with their own dependencies.
+// Some dependencies are CommonJS and must be bundled with their own transitive dependencies: standalone Node and
+// the Workers build resolve them differently, so leaving them external breaks at runtime.
 const bundledInteropPackages = new Set([
 	"ioredis",
 	"@ioredis/commands",
@@ -87,8 +86,7 @@ const promptAssetsPlugin: TsdownPlugin = {
 
 const requireFromServer = createRequire(import.meta.url);
 
-// Files the server reads at runtime but never imports. A Vercel Function only contains traced imports, so these are
-// copied beside the bundle like the prompts, and vercel.json includes the folder.
+// Files the server reads at runtime but never imports, copied beside the bundle like the prompts.
 const runtimeWasmFiles = {
 	"harfbuzz-subset.wasm": "harfbuzzjs/dist/harfbuzz-subset.wasm",
 	"resvg.wasm": "@resvg/resvg-wasm/index_bg.wasm",
@@ -111,8 +109,6 @@ export default defineConfig({
 	pack: {
 		entry: {
 			index: "src/index.ts",
-			vercel: "src/vercel.ts",
-			"prepare-deployment": "src/prepare-deployment.ts",
 			"migrate-legacy-styles": "src/migrate-legacy-styles.ts",
 		},
 		// Keep import.meta.url-based asset lookup adjacent to the entrypoints.

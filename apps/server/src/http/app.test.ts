@@ -160,7 +160,7 @@ describe("createApp", () => {
 		expect(mocks.handleWellKnownFallback).not.toHaveBeenCalled();
 	});
 
-	it("compresses the web app's HTML but never API streams or the Vercel app", async () => {
+	it("compresses the web app's HTML but never API streams or the platform-served page", async () => {
 		const { createApp } = await import("./app");
 		const html = `<!doctype html>${"<p>职页</p>".repeat(200)}`;
 		const htmlResponse = () =>
@@ -174,14 +174,14 @@ describe("createApp", () => {
 
 		const page = await createApp().request("http://localhost:3000/", { headers });
 		const rpc = await createApp().request("http://localhost:3000/api/rpc/agent/chat", { headers });
-		const vercelPage = await createApp({ serveStatic: false }).request("http://localhost:3000/", { headers });
+		const workerPage = await createApp({ serveStatic: false }).request("http://localhost:3000/", { headers });
 
 		expect(page.headers.get("content-encoding")).toBe("gzip");
 		expect(page.headers.get("vary")).toBe("Cookie, Accept-Encoding");
 		expect(page.headers.get("cache-control")).toBe("private, no-store");
 		expect(gunzipSync(Buffer.from(await page.arrayBuffer())).toString()).toBe(html);
-		for (const response of [rpc, vercelPage]) expect(response.headers.get("content-encoding")).toBeNull();
-		expect(vercelPage.headers.get("vary")).toBe("Cookie");
+		for (const response of [rpc, workerPage]) expect(response.headers.get("content-encoding")).toBeNull();
+		expect(workerPage.headers.get("vary")).toBe("Cookie");
 	});
 });
 

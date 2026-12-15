@@ -16,25 +16,19 @@ describe("deployment environment", () => {
 				.STORAGE_BACKEND,
 		).toBe("s3");
 	});
-	it("uses stable production origin and isolates preview namespaces", () => {
-		const base = {
-			VERCEL: "1",
-			VERCEL_PROJECT_PRODUCTION_URL: "resume.vercel.app",
-			VERCEL_URL: "preview.vercel.app",
-			KV_URL: "rediss://redis",
-		};
-		expect(deploymentEnvironment({ ...base, VERCEL_ENV: "production" })).toMatchObject({
-			APP_URL: "https://resume.vercel.app",
-			STORAGE_BACKEND: "blob",
-			REDIS_URL: "rediss://redis",
-			DEPLOYMENT_NAMESPACE: "production",
-		});
-		expect(deploymentEnvironment({ ...base, VERCEL_ENV: "preview" })).toMatchObject({
-			APP_URL: "https://preview.vercel.app",
-			DEPLOYMENT_NAMESPACE: "preview.vercel.app",
+	it("maps Cloudflare bindings without overriding explicit settings", () => {
+		const input = { CLOUDFLARE: "1", STORAGE_BACKEND: "r2" };
+		expect(deploymentEnvironment(input)).toMatchObject({
+			DATABASE_URL: "postgresql://hyperdrive",
+			STORAGE_BACKEND: "r2",
+			DEPLOYMENT_NAMESPACE: "default",
 		});
 		expect(
-			deploymentEnvironment({ ...base, APP_URL: "https://custom.example", REDIS_URL: "rediss://explicit" }),
-		).toMatchObject({ APP_URL: "https://custom.example", REDIS_URL: "rediss://explicit" });
+			deploymentEnvironment({
+				...input,
+				DATABASE_URL: "postgresql://db/app",
+				DEPLOYMENT_NAMESPACE: "tenant-1",
+			}),
+		).toMatchObject({ DATABASE_URL: "postgresql://db/app", DEPLOYMENT_NAMESPACE: "tenant-1" });
 	});
 });

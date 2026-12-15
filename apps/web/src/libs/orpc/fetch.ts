@@ -1,11 +1,7 @@
 import type { DeferredFetch } from "@zhiye/utils/deferred-request";
-import { t } from "@lingui/core/macro";
 import { getAccountId } from "@/libs/auth/account-scope";
-import { LocalizedError } from "@/libs/error-message";
 
-let stagingUnavailable = false;
-
-/** Large RPC bodies bypass the hosting ingress limit while retaining their original wire format. */
+/** Send RPC calls with the client's timezone and account scope attached. */
 export async function rpcFetch(
 	input: RequestInfo | URL,
 	init?: RequestInit,
@@ -38,36 +34,5 @@ export async function rpcFetch(
 		if (body.byteLength > 60 * 1024) throw new Error("Request exceeds the Undo dispatch limit");
 		return defer(sendDirect);
 	}
-	if (stagingUnavailable || body.byteLength < 3 * 1024 * 1024) return sendDirect();
-
-	const url = new URL(request.url);
-	const prepared = await fetch("/api/storage/stage", {
-		method: "POST",
-		credentials: "include",
-		signal: request.signal,
-		headers: { "content-type": "application/json" },
-		body: JSON.stringify({
-			path: `${url.pathname}${url.search}`,
-			contentType: request.headers.get("content-type"),
-			size: body.byteLength,
-		}),
-	});
-	// This host has no staging endpoint; send large bodies directly from now on.
-	if (prepared.status === 404) {
-		stagingUnavailable = true;
-		return sendDirect();
-	}
-	if (!prepared.ok) throw new LocalizedError(t`Couldn't prepare the upload (${prepared.status}). Try again.`);
-	const stage = (await prepared.json()) as { id: string; url: string };
-	const uploaded = await fetch(stage.url, {
-		method: "PUT",
-		body,
-		headers: { "content-type": "application/octet-stream" },
-		signal: request.signal,
-	});
-	if (!uploaded.ok) throw new LocalizedError(t`The upload didn't finish (${uploaded.status}). Try again.`);
-	const headers = new Headers(request.headers);
-	headers.set("x-resume-staged-body", stage.id);
-	headers.delete("content-length");
-	return fetch(request.url, { method: request.method, headers, credentials: "include", signal: request.signal });
+	return sendDirect();
 }

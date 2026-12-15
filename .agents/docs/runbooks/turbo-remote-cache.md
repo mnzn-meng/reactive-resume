@@ -1,6 +1,6 @@
 # Turbo 远程缓存
 
-main 分支的 CI 通过 Vercel Remote Cache 共享 Turbo 任务结果。同一团队的 Vercel 部署会自动使用它。Pull request 只用 Actions 缓存，恢复 main 的最新结果，因此它们构建的内容不会进入已发布的部署。
+main 分支的 CI 通过 Vercel Remote Cache 共享 Turbo 任务结果。Pull request 只用 Actions 缓存，恢复 main 的最新结果，因此它们构建的内容不会进入已发布的产物。
 
 ## 配置
 

@@ -1,3 +1,2 @@
-import { env } from "@zhiye/env/server";
-
-export const isCareerSchedulingEnabled = () => env.CLOUDFLARE || process.env.VERCEL !== "1" || Boolean(env.CRON_SECRET);
+/** Both supported runtimes provide a scheduler: Node ticks in-process, Cloudflare uses scheduled triggers. */
+export const isCareerSchedulingEnabled = () => true;

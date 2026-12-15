@@ -21,13 +21,7 @@
 			}
 		},
 		"apps/server": {
-			"entry": [
-				"vercel.mjs",
-				"src/prepare-deployment.ts",
-				"src/migrate-legacy-styles.ts",
-				"src/cloudflare/index.ts",
-				"src/cloudflare/sharp.ts"
-			],
+			"entry": ["src/migrate-legacy-styles.ts", "src/cloudflare/index.ts", "src/cloudflare/sharp.ts"],
 			"ignoreDependencies": [
 				"@ai-sdk/anthropic",
 				"@ai-sdk/cerebras",
@@ -53,7 +47,6 @@
 				"@sindresorhus/slugify",
 				"@t3-oss/env-core",
 				"@uiw/color-convert",
-				"@vercel/blob",
 				"ai",
 				"bcryptjs",
 				"css-tree",

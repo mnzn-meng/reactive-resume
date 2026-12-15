@@ -65,10 +65,6 @@ function hasCompleteUserinfo(raw: string): boolean {
 	return authority.slice(0, userinfoEnd).includes(":");
 }
 
-// vercel.json caps the function at 300 seconds; the run must end a minute earlier so the reply can still be saved.
-// Node runs stay well inside the 15-minute stale-run TTL.
-const MAX_AGENT_RUN_TIMEOUT_MS = process.env.VERCEL?.trim() === "1" ? 240_000 : 600_000;
-
 export const env = createEnv({
 	server: {
 		// Application
@@ -165,10 +161,8 @@ export const env = createEnv({
 		SMTP_SECURE: z.stringbool().default(false),
 
 		// Storage (Optional)
-		STORAGE_BACKEND: z.enum(["local", "s3", "blob", "r2"]),
+		STORAGE_BACKEND: z.enum(["local", "s3", "r2"]),
 		STORAGE_HEALTHCHECK_TIMEOUT_MS: z.coerce.number().int().positive().max(2_147_483_647).default(5_000),
-		BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
-		BLOB_STORE_ID: z.string().min(1).optional(),
 		DEPLOYMENT_NAMESPACE: z.string().regex(/^[a-zA-Z0-9._-]+$/),
 		LOCAL_STORAGE_PATH: z.string().min(1).refine(isAbsolute, "LOCAL_STORAGE_PATH must be an absolute path").optional(),
 		S3_ACCESS_KEY_ID: z.string().min(1).optional(),
@@ -199,7 +193,7 @@ export const env = createEnv({
 		// The Assistant's per-step and whole-run deadlines; raise them for slow local inference. Node's fetch gives up on a
 		// provider that sends nothing for 300 seconds, and the documented proxies wait as long, so a step can't usefully exceed it.
 		AI_AGENT_STEP_TIMEOUT_MS: z.coerce.number().int().positive().max(300_000).default(120_000),
-		AI_AGENT_RUN_TIMEOUT_MS: z.coerce.number().int().positive().max(MAX_AGENT_RUN_TIMEOUT_MS).default(240_000),
+		AI_AGENT_RUN_TIMEOUT_MS: z.coerce.number().int().positive().max(600_000).default(240_000),
 
 		// Feature Flags
 		FLAG_DISABLE_SIGNUPS: z.stringbool().default(false),

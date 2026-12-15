@@ -63,7 +63,6 @@ describe("career scheduler authentication", () => {
 		expect(JSON.stringify(log.mock.calls)).not.toContain("private storage key");
 	});
 
-	// Vercel Cron calls the path with GET.
 	it.each(["GET", "POST"])("runs one bounded %s tick for CRON_SECRET", async (method) => {
 		const { handleCareerJobs } = await import("./career-jobs");
 		const response = await handleCareerJobs(

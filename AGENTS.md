@@ -119,6 +119,5 @@ pnpm check:agent-docs                            # 检查 agent 文档中的路�
 - 启动时会应用迁移并校验 schema；`STRICT_SCHEMA_CHECK=true` 让漂移直接失败。
 - `.env.example` 带 SeaweedFS S3 默认值：要运行 SeaweedFS，或设置 `STORAGE_BACKEND=local`。
 - 没有 SMTP 就不发邮件。生产日志只有收件人和主题；`pnpm dev` 会打印完整邮件（含链接）。
-- Vercel 模块加载失败：在 `apps/server/vite.config.ts` 用 `bundledInteropPackages` 打包 CommonJS 服务端依赖；Vercel 的 service builder 会丢掉它们的 pnpm 链接。
 - Playwright 直接启动 `node apps/server/dist/index.mjs`；先构建，并保留这条直接命令。
 - CodeRabbit 未配置自动评审；不要等它。

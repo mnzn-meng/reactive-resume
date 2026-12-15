@@ -129,7 +129,6 @@ describe.skipIf(!databaseUrl)("durable career scheduling", () => {
 	});
 
 	beforeEach(async () => {
-		vi.stubEnv("VERCEL", "");
 		fixture.env.CRON_SECRET = undefined;
 		fixture.smtp = false;
 		fixture.search.mockReset().mockResolvedValue(results);
@@ -147,18 +146,6 @@ describe.skipIf(!databaseUrl)("durable career scheduling", () => {
 				displayUsername: `${schemaName}-alice`,
 				emailVerified: true,
 			});
-	});
-
-	it("creates an inactive follow-up when the deployment has no career runner", async () => {
-		vi.stubEnv("VERCEL", "1");
-		const { applicationService } = await import("../applications/service");
-		const id = await applicationService.create({
-			userId: "alice",
-			company: "No runner",
-			role: "Engineer",
-			followUpAt: due(),
-		});
-		expect(await jobs.list("alice")).toMatchObject([{ applicationId: id, enabled: false }]);
 	});
 
 	it("enforces the account schedule cap atomically for application follow-ups", async () => {
@@ -554,20 +541,6 @@ describe.skipIf(!databaseUrl)("durable career scheduling", () => {
 			apiKeyPreview: "synthetic-preview",
 		});
 	}
-
-	it("requires Vercel's native cron token before enabling work, while allowing pause", async () => {
-		const native = await schedule();
-		vi.stubEnv("VERCEL", "1");
-		await expect(schedule()).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
-		await expect(
-			jobs.save("alice", {
-				...careerScheduleInputSchema.parse({ ...native, enabled: false }),
-				id: native.id,
-			}),
-		).resolves.toMatchObject({ enabled: false });
-		fixture.env.CRON_SECRET = "synthetic-vercel-cron-secret-32-characters";
-		await expect(schedule()).resolves.toMatchObject({ enabled: true });
-	});
 
 	it("rejects a briefing lead that has already passed instead of starting an immediate paid run", async () => {
 		const at = new Date(Date.now() + 30 * 60_000);

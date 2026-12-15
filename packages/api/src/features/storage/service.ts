@@ -15,7 +15,6 @@ import { db } from "@zhiye/db/client";
 import { env } from "@zhiye/env/server";
 import { getLocalDataDirectory } from "@zhiye/utils/monorepo.node";
 import { lockUser } from "../documents/ownership";
-import { BlobStorageService } from "./blob";
 import { readStorageBody } from "./read";
 
 interface StorageWriteInput {
@@ -43,7 +42,7 @@ export interface StorageService {
 
 interface StorageHealthResult {
 	status: "healthy" | "unhealthy";
-	type: "local" | "s3" | "blob" | "r2";
+	type: "local" | "s3" | "r2";
 	message: string;
 	error?: string;
 }
@@ -408,12 +407,7 @@ export function configureStorageService(service: StorageService): void {
 
 export function getStorageService(): StorageService {
 	if (env.STORAGE_BACKEND === "r2" && !cachedService) throw new Error("R2 storage binding is not configured");
-	cachedService ??=
-		env.STORAGE_BACKEND === "blob"
-			? new BlobStorageService()
-			: env.STORAGE_BACKEND === "s3"
-				? new S3StorageService()
-				: new LocalStorageService();
+	cachedService ??= env.STORAGE_BACKEND === "s3" ? new S3StorageService() : new LocalStorageService();
 	return cachedService;
 }
 

@@ -7,7 +7,7 @@ const SAFE_REQUEST_ID = /^[\w:.-]{1,128}$/;
  * is whatever the caller sent, so it's left out.
  */
 export function platformRequestId(headers: Headers | undefined) {
-	const header = process.env.CLOUDFLARE === "1" ? "cf-ray" : process.env.VERCEL === "1" ? "x-vercel-id" : undefined;
+	const header = process.env.CLOUDFLARE === "1" ? "cf-ray" : undefined;
 	const value = header ? headers?.get(header) : undefined;
 	return value && SAFE_REQUEST_ID.test(value) ? value : undefined;
 }
