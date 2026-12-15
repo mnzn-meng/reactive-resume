@@ -1,348 +1,240 @@
-# Glossary
+# 术语表
 
-What the recurring terms in the 职页 interface actually mean.
+职页界面中反复出现的词到底是什么意思。
 
-This file exists because most of the interface is translated from short, standalone strings.
-A translator, human or machine, sees `Board` or `Resume` with no surrounding sentence, picks the
-most common English sense, and gets it wrong. Every entry below has been mistranslated that way
-in at least one shipped locale.
+这个文件存在的原因是：多数界面都是从简短、孤立的字符串翻译过来的。译者（无论人还是机器）看到 `Board` 或 `Resume` 时没有上下文句子，就會挑英语中最常见的意思，然后译错。下面每个词条都至少在一个已发布语言中这样错译过。
 
-**If you are translating, read the term here before translating it.** When the English word has
-a common sense that is _not_ the one used here, that wrong sense is listed explicitly.
+**如果你在翻译，先在这里查该词再动手。** 当英文词有一个常见含义_不是_这里所用的含义时，会明确列出错误含义。
 
-Terms are grouped by the part of the product they belong to. Source references point at where the
-string is defined, so you can read the surrounding code when this file is not enough.
+词条按所属产品部分分组。源码引用指出字符串的定义位置；本文件不够用时，可以读周围代码。
 
-## Always left untranslated
+## 始终不翻译
 
-Product and technology names stay in English (or in the locale's established transliteration, if
-the catalog already uses one consistently):
+产品和技术名称保持英文（如果 catalog 中已有统一译名/音译，则沿用）：
 
-职页, GitHub, Docker, PostgreSQL, Better Auth, TanStack, Microsoft Word,
-PDF, DOCX, JSON, CSV, API, oRPC, SSO, CSS, URL, JSON Resume.
+职页、GitHub、Docker、PostgreSQL、Better Auth、TanStack、Microsoft Word、
+PDF、DOCX、JSON、CSV、API、oRPC、SSO、CSS、URL、JSON Resume。
 
-Also keep LinkedIn, Discord, Figma, Claude Desktop, PDF.js, models.dev, iOS, MIT License,
-and WCAG 2.1 AA unchanged. **Word**, when naming an import or download format, means
-**Microsoft Word**; do not translate it as the ordinary noun "word".
+同样保持 LinkedIn、Discord、Figma、Claude Desktop、PDF.js、models.dev、iOS、MIT License
+和 WCAG 2.1 AA 不变。**Word** 在表示导入或下载格式时指 **Microsoft Word**；不要译成普通名词“单词”。
 
-Names in sample documents and job postings are proper nouns too: 陈默, 云集电商, 合信支付, 云启云,
-浙江大学, Lumen, Fieldnote, Northwind Labs, and Parcel & Co. Keep these names unchanged, including
-inside longer sentences. Translate surrounding job titles and descriptions, not the person's,
-company's, or institution's name. Preserve place names such as 杭州, Lisbon, and Porto in these
-examples as well.
+示例文档和招聘启事中的人名也是专名：陈默、云集电商、合信支付、云启云、
+浙江大学、Lumen、Fieldnote、Northwind Labs 和 Parcel & Co. 这些名字保持原样，包括出现在长句中时。翻译周围的职位名称和描述，不翻译人名、公司名和机构名。示例中的地名如 杭州、Lisbon 和 Porto 也保留。
 
-Configuration identifiers such as `ENCRYPTION_SECRET`, file extensions, example email addresses,
-and literal URLs are syntax, not translatable prose. Keep them exactly as written.
+配置标识如 `ENCRYPTION_SECRET`、文件扩展名、示例邮箱地址和字面 URL 是语法，不是可翻译文本。保持原样。
 
-AI provider names are brand names and stay in English: OpenAI, Anthropic Claude, Google
-Gemini, Vercel AI Gateway, OpenRouter, Mistral AI, Cohere, xAI Grok, Groq, DeepSeek, Together.ai,
-Fireworks, Cerebras, Perplexity, Ollama.
+AI 服务商名称是品牌名，保持英文：OpenAI、Anthropic Claude、Google
+Gemini、Vercel AI Gateway、OpenRouter、Mistral AI、Cohere、xAI Grok、Groq、DeepSeek、Together.ai、
+Fireworks、Cerebras、Perplexity、Ollama。
 
-Template names say what the layout looks like, so they are translated like any other interface
-word: Sidebar, Ledger, Margin, Portrait, Compact, Midnight, Frost, Classic, Fresh, Column, Crisp,
-Standard, Editorial, Spark, Minimal, Academic, Business, Studio. The stored template ids still
-carry the borrowed names they shipped with (azurill, bronzor, …); ids are storage, never shown,
-and never translated.
+模板名描述版式长什么样，所以像其他界面词一样翻译：Sidebar、Ledger、Margin、Portrait、Compact、Midnight、Frost、Classic、Fresh、Column、Crisp、
+Standard、Editorial、Spark、Minimal、Academic、Business、Studio。存储的模板 id 仍沿用发布时的借用名（azurill、bronzor、…）；id 只用于存储，从不展示，也从不翻译。
 
-## The document
+## 文档
 
-**Resume** — the job-application document the app builds. Always a noun.
-Not the verb "to resume", "to continue", or "to restart". This is the single most common
-mistranslation in the catalogs: many locales render the standalone `Resume` label as the verb.
-In `application-form-sheet.tsx` the label marks the resume attached to a job application.
-Where a locale's normal word for this document is CV, use CV.
+**Resume** — 应用构建的求职文档。始终是名词。
+不是动词“恢复/继续/重新开始”。这是 catalog 中最常见的错译：很多语言把单独的 `Resume` 标签译成动词。
+在 `application-form-sheet.tsx` 中，该标签表示附在求职申请上的简历。
+如果某语言的惯用说法是 CV，就用 CV。
 
-**Resumes** — plural of the above. A list of the user's documents.
+**Resumes** — 上面的复数。指用户的文档列表。
 
-**Builder** — the editor where a resume is composed. A tool, not a construction worker or a
-person who builds.
+**Builder** — 编写简历的编辑器。是工具，不是建筑工人或建造者。
 
-**Template** — a visual design for a resume. Not a "model" in the machine-learning sense, and
-not a "sample" or "example" document. Beware in languages where the natural word for template
-is also the word for model: the app uses "model" separately, for AI models.
+**Template** — 简历的视觉设计。不是机器学习意义上的“模型”，也不是“样例/示例”文档。有些语言中“模板”的词和“模型”相同，要小心：应用把“model”单独用于 AI 模型。
 
-**Section** — one block of a resume, such as Experience or Education. Not a legal section or a
-document chapter.
+**Section** — 简历的一个区块，如 Experience 或 Education。不是法律条款或文档章节。
 
-**Item** — one entry inside a section, for example a single job or a single degree. Generic on
-purpose. Not "product", "article", or "column".
+**Item** — 分区内的一条记录，例如一份工作或一个学位。故意用泛称。不是“产品”“文章”或“栏”。
 
-**Page** — one physical page of the rendered resume. Not a web page.
+**Page** — 渲染后简历的一张物理页。不是网页。
 
-**Columns** — the column count of a resume layout. Not database or spreadsheet columns.
+**Columns** — 简历版式的栏数。不是数据库或电子表格的列。
 
-### Resume section names
+### 简历分区名
 
-These are the built-in section presets, defined in `apps/web/src/libs/resume/section.tsx`. Translate them the way a resume in the target
-language would label them:
+这些是内置分区预设，定义在 `apps/web/src/libs/resume/section.tsx`。按目标语言简历的惯用标签翻译：
 
-**Basics** — name, contact details, and headline. Not "fundamentals" or "basic settings".
+**Basics** — 姓名、联系方式和 headline。不是“基础”或“基本设置”。
 
-**Headline** — the one-line professional title under the name, such as "Frontend developer". A job title, not a
-street address and not a newspaper or document title; one catalog's word for it read as "address" and people typed
-their street into it.
+**Headline** — 姓名下方的一行职业头衔，如“前端开发者”。是职位头衔，不是街道地址，也不是报纸或文档标题；某个 catalog 把它译成“地址”，用户就把街道填了进去。
 
-**Summary** — the short personal statement at the top of a resume. Not a summary of the app, and
-not an AI-generated abstract.
+**Summary** — 简历顶部的简短自我陈述。不是应用的摘要，也不是 AI 生成的摘要。
 
-**Profiles** — links to the user's social and professional accounts (LinkedIn, GitHub). Plural.
-Distinct from **Profile**, below, which is the user's own account page. These two are different
-things and several catalogs have collapsed them into one word.
+**Profiles** — 用户社交和专业账号的链接（LinkedIn、GitHub）。复数。与下面的 **Profile** 不同，后者是用户自己的账号页。两者不是一回事，多个 catalog 把它们合并成了一个词。
 
-**Volunteer** — volunteering experience. A noun naming a section, not the verb "to volunteer".
+**Volunteer** — 志愿经历。是命名分区的名词，不是动词“自愿做”。
 
-Also: Experience, Education, Skills, Languages, Awards, Certifications, Interests, Projects,
-Publications, References, Custom.
+另有：Experience、Education、Skills、Languages、Awards、Certifications、Interests、Projects、
+Publications、References、Custom。
 
-## The application tracker
+## 申请跟踪
 
-**Applications** — job applications the user has submitted. Not software applications, apps, or
-programs. Frequently mistranslated as the software sense.
+**Applications** — 用户已投递的求职申请。不是软件应用、app 或程序。经常被误译成软件含义。
 
-**Board** — the kanban board view of applications, arranged in columns by stage. Not a board of
-directors, a committee, a plank, or a noticeboard.
+**Board** — 申请看板视图，按阶段分栏排列。不是董事会、委员会、木板或公告栏。
 
-**Stage** — where an application sits in the pipeline (applied, interviewing, offer, rejected).
-Not a theatre stage or a phase of construction.
+**Stage** — 申请在流程中的位置（已投递、面试中、offer、被拒）。不是戏剧舞台或施工阶段。
 
-**Show closed applications** — reveal job applications in their final, Closed stage. An imperative action, never a closed performance or show.
+**Show closed applications** — 显示处于最终 Closed 阶段的求职申请。是祈使动作，不是“关闭的演出/展览”。
 
-**Search or run a command…** — open the command palette to find items or execute an app command. "Run" means execute software, never physical movement.
+**Search or run a command…** — 打开命令面板查找条目或执行应用命令。“Run”指执行软件，绝不是身体移动。
 
-**No resume selected** — an empty document selector in a job form or submission confirmation. **No documents attached** describes an application row without a linked resume. These describe documents, never people; do not translate them as "nobody".
+**No resume selected** — 求职表单或提交确认中的空文档选择器。**No documents attached** 描述的是没有关联简历的申请行。两者说的都是文档，绝不能译成“没有人”。
 
-**Source** — where the user found the job listing (a job board, a referral, a company site).
-Singular, and specific to one application. Not a source code file and not a data source.
+**Source** — 用户在哪里发现招聘信息（招聘网站、内推、公司官网）。单数，且专属于一次申请。不是源代码文件，也不是数据源。
 
-**Posting / Job posting** — the employer's advertisement for an open position, including its
-description and requirements. Not a social-media post, a postal delivery, or a transaction entry.
-`Posting terms` are keywords from that advertisement, not terms and conditions.
+**Posting / Job posting** — 雇主为空缺职位发布的广告，含描述和要求。不是社交媒体帖子、邮寄投递或交易记录。`Posting terms` 是那则广告里的关键词，不是条款与条件。
 
-**Role** — a job position, either the position being applied for or a past position in Experience.
-Not a theatrical role or an account permission. `Contact role` describes the contact person's job,
-such as recruiter or hiring manager.
+**Role** — 职位，可以是在申请的职位，也可以是 Experience 里的过往职位。不是戏剧角色或账号权限。`Contact role` 指联系人本人的工作，如招聘人员或招聘经理。
 
-**Follow up / Follow-up** — contacting a recruiter again about an application, or the reminder
-to do so. `Follow up` is a button action; `Set a follow-up` schedules that reminder.
+**Follow up / Follow-up** — 就某次申请再次联系招聘人员，或做这件事的提醒。`Follow up` 是按钮动作；`Set a follow-up` 是设置该提醒。
 
-**Screening** — an initial interview to assess a candidate, often a short phone call. Not a
-medical screening or a display screen.
+**Screening** — 评估候选人的初面，常是简短电话。不是体检或显示屏。
 
-**Pipeline** — the sequence of stages an application moves through. A recruiting funnel, not a
-physical pipe, duct, conduit, or oil pipeline. Seven locales translated it as plumbing.
+**Pipeline** — 申请经过的一系列阶段。是招聘漏斗，不是实体管道、风管、导管或石油管线。有七个语言把它译成了水管。
 
-**Table** — the table view of applications, one of the view options next to Board and List. Not a
-piece of furniture.
+**Table** — 申请的表格视图，是 Board 和 List 旁边的视图选项之一。不是家具。
 
-**Archive** — a verb in this context: to move an application out of the active list. Not the
-noun "an archive". It is a menu action and pairs with **Unarchive**; almost every locale had the
-noun here.
+**Archive** — 在这里是动词：把申请移出活动列表。不是名词“档案”。它是菜单动作，与 **Unarchive** 配对；几乎所有语言都用了名词。
 
-**Applied on** — the date the user submitted the application. "Applied" is the job-application
-verb, not "applied a substance onto a surface" and not "applied a patch".
+**Applied on** — 用户提交申请的日期。“Applied”是求职动词，不是“把某物涂在表面上”，也不是“应用补丁”。
 
-**Mark rejected / Mark as…** — "Mark" is the verb, to set a status. It is not the given name Mark.
+**Mark rejected / Mark as…** — “Mark”是动词，设置状态。不是人名 Mark。
 
-**Match score** — how well a resume matches a job description. A degree of correspondence, not a
-sporting fixture.
+**Match score** — 简历与职位描述匹配得多好。是相符程度，不是体育比赛。
 
-**Fit**, as in "Score my fit" or "Strong fit" — how well the user suits the role. Not physical
-fitness, and not how clothing fits.
+**Fit**，如 "Score my fit" 或 "Strong fit" — 用户与职位的契合度。不是身体健康，也不是衣服合身。
 
-**A stretch** — a role the user is unlikely to get, an ambitious application. Not a stretching
-exercise.
+**A stretch** — 用户不太可能拿到的职位，一次有挑战的申请。不是拉伸运动。
 
-**Notes** — the user's free-text notes on an application. Compare **Note** in the ATS checker,
-which is not the same thing.
+**Notes** — 用户在申请上写的自由文本备注。与 ATS 检查器中的 **Note** 不同。
 
-**Timeline** — the dated history of one application.
+**Timeline** — 某次申请带日期的历史记录。
 
-## The AI agent
+## AI agent
 
-**Threads** — conversations with the AI agent. The chat sense, as in a message thread. Not
-sewing thread, not string, not yarn, and not a CPU thread. Several locales use the textile word.
+**Threads** — 与 AI agent 的对话。是消息串的意思。不是缝纫线、绳子、毛线，也不是 CPU 线程。好几个语言用了纺织品的词。
 
-**Provider** — a third-party AI service the user configures, such as OpenAI or Anthropic. A
-service supplier. Not a healthcare provider, and not a person who provides for a family.
+**Provider** — 用户配置的第三方 AI 服务，如 OpenAI 或 Anthropic。是服务供应商。不是医疗服务提供者，也不是养家的人。
 
-**Model** — the specific AI model chosen from a provider, such as Claude Sonnet or GPT. Not a
-**Template** (several locales used the same word for both), not a device model or product
-variant, and not a "style" or "pattern".
+**Model** — 从服务商处选择的具体 AI 模型，如 Claude Sonnet 或 GPT。不是 **Template**（多个语言把两者用同一个词），不是设备型号或产品变体，也不是“风格”或“模式”。
 
-**Working resume** — the resume a thread is currently editing. "Working" describes the draft
-being worked on, not the user's employment. It is not their work history, not a "job resume",
-and not a _functional résumé_, which is a real and different résumé format.
+**Working resume** — 某个会话当前正在编辑的简历。“Working”描述正在处理的草稿，不是用户的就业状态。它不是工作经历，不是“工作简历”，也不是 _functional résumé_（那是一种真实且不同的简历格式）。
 
-**Tailor** — a verb: to adapt a resume to a specific job description. Nothing to do with
-dressmaking or sewing.
+**Tailor** — 动词：针对具体职位描述调整简历。与裁缝或缝纫无关。
 
-**Sources** — the citations the agent attaches to an answer. Plural, and distinct from **Source**
-in the application tracker above.
+**Sources** — agent 给答案附的引用。复数，与上面申请跟踪中的 **Source** 不同。
 
-**Draft** — a working copy of a resume the agent edits. A noun.
+**Draft** — agent 编辑的简历工作副本。名词。
 
-**Patch** — a set of JSON Patch operations the agent proposes. Kept in English in most catalogs.
-Not a cloth patch, a scrap of fabric, an adhesive bandage, or a connector.
+**Patch** — agent 提出的一组 JSON Patch 操作。多数 catalog 保留英文。不是布补丁、碎布、创可贴或连接器。
 
-## The ATS checker
+## ATS 检查器
 
-**ATS** — applicant tracking system: recruiting software that parses resumes. Spell it out on
-first use in languages where the acronym is unfamiliar. It is not a drug test, a transmission,
-or any other expansion of the letters; at least one catalog translated `ATS Check` as a test for
-amphetamines.
+**ATS** — applicant tracking system：解析简历的招聘软件。在缩写不常见的语言中首次出现时写出全称。它不是药检、变速箱，也不是其他字母展开；至少有一个 catalog 把 `ATS Check` 译成了安非他命检测。
 
-**Readability, Layout, Sections, Contact details, Dates, Writing** — the six check categories, in
-`apps/web/src/features/ats-checker/messages.ts`. "Layout" here means page geometry and reading
-order, not the builder's layout settings.
+**Readability, Layout, Sections, Contact details, Dates, Writing** — 六个检查类别，见 `apps/web/src/features/ats-checker/messages.ts`。这里的 "Layout" 指页面几何与阅读顺序，不是编辑器里的版式设置。
 
-**Blocker, Warning, Tip** — the three severity levels of a finding.
+**Blocker, Warning, Tip** — 检查发现的三个严重级别。
 
-**Note** — the label for an informational finding, in
-the resume editor's Check panel. A severity label,
-not a written note. Unrelated to **Notes** in the application tracker.
+**Note** — 简历编辑器 Check 面板中信息性发现的标签。是严重级别标签，不是书面便条。与申请跟踪中的 **Notes** 无关。
 
-**Parse / parsing** — software reading text out of the PDF.
+**Parse / parsing** — 软件从 PDF 中读出文本。
 
-**Bullet / Bullets** — a list entry describing experience or an achievement; sometimes its list
-marker. Never ammunition. `Find weak bullets` asks for review of the writing in those entries.
+**Bullet / Bullets** — 描述经历或成果的列表项；有时指它的列表符号。绝不是弹药。`Find weak bullets` 要求评审这些条目的措辞。
 
-**Issue / Issues** — findings that may make a resume hard for software to read. Not a magazine
-edition or a GitHub issue. `Open issues` means unresolved findings.
+**Issue / Issues** — 可能让软件难以读取简历的发现。不是杂志期号，也不是 GitHub issue。`Open issues` 指未解决的发现。
 
-## Account and security
+## 账号与安全
 
-**Passkey / Passkeys** — a WebAuthn credential that replaces a password, stored on the user's
-device or security key. **It is not a password.** Many catalogs translate it with their word for
-"password", which is actively confusing: both appear together on the security settings page, so
-the user cannot tell which credential a message refers to. If the target language has no
-established term, keep "passkey" in English rather than reusing the word for password.
+**Passkey / Passkeys** — 替代密码的 WebAuthn 凭据，存储在用户设备或安全密钥上。**它不是密码。** 很多 catalog 用“密码”来译它，这会造成实际混乱：安全设置页上两者同时出现，用户分不清消息指的是哪种凭据。如果目标语言没有既定术语，保留英文 "passkey"，不要借用“密码”一词。
 
-**Password** — the ordinary secret. Distinct from the above, always.
+**Password** — 普通的秘密口令。始终与上面的凭据区分。
 
-**Key** — the AI provider's API key, entered under AI settings. Not a physical door key, not a
-keyboard key, and not the adjective "key" in the sense of crucial or main.
+**Key** — AI 服务商的 API key，在 AI 设置中填写。不是实体门钥匙，不是键盘按键，也不是“关键/主要”那个形容词。
 
-**Session** — an active sign-in on one device.
+**Session** — 一台设备上的有效登录。
 
-**Sign in / Sign out** — the app's chosen verbs. Prefer the locale's equivalent of "sign in"
-over "log in" where both exist, and keep whichever the catalog already uses consistently.
+**Sign in / Sign out** — 应用选定的动词。两种说法都存在时，优先用目标语言中等价于“sign in”的说法，并沿用 catalog 已统一使用的译法。
 
-## Navigation and app shell
+## 导航与应用外壳
 
-**Dashboard** — the main page after signing in, listing resumes and applications. Not a vehicle
-dashboard, an instrument panel, or a control panel in the machinery sense.
+**Dashboard** — 登录后的主页面，列出简历和申请。不是汽车仪表盘、仪器面板，也不是机械意义上的控制台。
 
-**Profile** — the user's own account settings page. Distinct from **Profiles**, the resume
-section, above.
+**Profile** — 用户自己的账号设置页。与上面的简历分区 **Profiles** 不同。
 
-**Lock / Unlock** — verbs: to make a resume read-only, and to release it.
+**Lock / Unlock** — 动词：把简历设为只读，以及解除只读。
 
-**Tags** — user-defined labels for organizing resumes and applications.
+**Tags** — 用户自定义标签，用于整理简历和申请。
 
-**Custom** — in `color-picker.tsx`, a user-chosen color as opposed to a preset. An adjective.
+**Custom** — 在 `color-picker.tsx` 中指用户自选的颜色，与预设相对。形容词。
 
-**Public URL** — the shareable address of a published resume. Use one term consistently; the
-English interface strings say "Public link"; URL refers to the address itself.
+**Public URL** — 已发布简历的可分享地址。统一用一个词；英文界面字符串写的是 "Public link"；URL 指地址本身。
 
-## Redesigned workspace
+## 重新设计的 workspace
 
-These terms arrive with the redesigned interface (see `DESIGN.md`).
+这些词随重新设计的界面出现（见 `DESIGN.md`）。
 
-**Documents** — the library that holds resumes. A plural noun, not the verb "to document".
+**Documents** — 存放简历的资料库。复数名词，不是动词“记录”。
 
-**Trash** — where deleted documents wait 30 days before they're removed for good. A place (noun),
-like a recycle bin. Not the verb "to trash".
+**Trash** — 删除的文档在此停留 30 天后才彻底清除。是地点（名词），像回收站。不是动词“丢弃”。
 
-**Write · Design · Check** — the three modes of the editor, shown side by side as a switch. Each is
-the name of a mode, so translate them as short, parallel labels. **Write** is editing the content,
-**Design** is choosing how the resume looks (a noun here), and **Check** is reviewing whether
-software can read it (a noun here, like "review"), not a bank cheque or a checkmark.
+**Write · Design · Check** — 编辑器的三种模式，并列显示为切换项。每个都是模式名，译成简短、平行的标签。**Write** 是编辑内容，**Design** 是选择简历外观（此处为名词），**Check** 是检查软件能否读取（此处为名词，类似“检查”），不是银行支票或勾选标记。
 
-**Download & history** — the sheet with downloads and version history.
+**Download & history** — 包含下载和版本历史的抽屉面板。
 
-**Assistant** — the AI panel beside the page. It replaces both the "AI agent" page and the "AI
-assistant" sheet, so there is now only one AI term.
+**Assistant** — 页面旁的 AI 面板。它取代了原来的“AI agent”页面和“AI assistant”抽屉，现在只有一个 AI 术语。
 
-**Proposed edit** — a change the assistant or Check suggests but hasn't made. It becomes part of the
-resume only when the person accepts it. **Accept** and **Reject** are imperative verbs on buttons;
-**Out of date** means the line was edited by hand after the suggestion was made.
+**Proposed edit** — 助手或 Check 建议但尚未应用的修改。只有用户接受后才成为简历的一部分。**Accept** 和 **Reject** 是按钮上的祈使动词；**Out of date** 表示该行在建议提出后被手工改过。
 
-**Version** — a saved state of a document in its history, which can be previewed and restored. Not
-a software release.
+**Version** — 文档历史中的一个已保存状态，可预览和恢复。不是软件发布版。
 
-**Next step** — the next thing to do for a job application, such as an interview or a follow-up.
+**Next step** — 求职申请的下一件事，如面试或跟进。
 
-**Closed** — the final stage of an application, whatever the outcome (not selected, withdrawn,
-another offer accepted, no response). Not "shut" or "locked".
+**Closed** — 申请的最终阶段，无论结果如何（未录用、撤回、接受其他 offer、无回应）。不是“关闭”或“锁定”。
 
-**System** — in Appearance, the option that follows the operating system's light or dark setting.
+**System** — 外观设置中跟随操作系统浅色/深色设置的选项。
 
-**Type**, in Design or `Font pairing` descriptions — typography: the chosen fonts and their
-appearance. Not a document category, a personality type, or the verb "to type". `Document type`
-and `Interview type` do mean categories; `Type … to confirm` is the verb for entering text.
+**Type**，在 Design 或 `Font pairing` 描述中 — 指排版：所选字体及其外观。不是文档类别、性格类型，也不是动词“打字”。`Document type` 和 `Interview type` 确实指类别；`Type … to confirm` 是输入文本的动词。
 
-**Accent / Accent colour** — the visual highlight colour used for headings and icons. Not a
-pronunciation accent or an accented letter.
+**Accent / Accent colour** — 用于标题和图标的视觉强调色。不是发音口音，也不是带重音的字母。
 
-**Fit**, in `Fit to one page`, `Fit page to width`, and similar layout controls — make the
-document fit within a page count or the available display width. Distinct from suitability for a
-job in `How well do I fit this role?`.
+**Fit**，用于 `Fit to one page`、`Fit page to width` 等版式控件 — 让文档适合某个页数或可用显示宽度。与 `How well do I fit this role?` 中的“契合职位”不同。
 
-**Present**, in date ranges such as `2021 – Present` — continuing up to now, for a current job
-or education entry. Not a gift, attendance status, or the verb "to present".
+**Present**，用于 `2021 – Present` 这样的日期范围 — 持续到现在，用于当前工作或教育条目。不是礼物、出勤状态，也不是动词“呈现”。
 
-**Sent / Submitted** — documents actually used when submitting a job application. Merely linking
-a resume or letter to the application does not mean it was sent. `Version sent` is the saved
-document state used for that submission.
+**Sent / Submitted** — 投递求职申请时实际使用的文档。仅仅把简历或求职信关联到申请，并不表示已发送。`Version sent` 指该次提交所用的已保存文档状态。
 
-## Verbs that read as adjectives or nouns
+## 读起来像形容词或名词的动词
 
-Button labels and `aria-label` strings are usually **imperative verbs**: they say what the
-control does. Read as a noun or an adjective, they turn into nonsense. This is the most common
-error in the catalogs after the ambiguous nouns above.
+按钮标签和 `aria-label` 字符串通常是**祈使动词**：说明控件做什么。当成名词或形容词读，就会变成胡话。这是继上面那些歧义名词之后 catalog 中最常见的错误。
 
-**Open** — the verb. `Open AI assistant` means _open the AI assistant panel_; it does not describe
-an assistant that is "open", and it is **not a reference to OpenAI, the company**. Many catalogs got
-this wrong, split between "an open AI …" and a transliteration of _OpenAI_. The same applies to
-`Open in builder`.
+**Open** — 动词。`Open AI assistant` 意思是_打开 AI 助手面板_；它不是描述一个“开着的”助手，也**不是指 OpenAI 公司**。很多 catalog 搞错了，在“一个开放的 AI……”和 _OpenAI_ 的音译之间摇摆。`Open in builder` 同理。
 
-**Close** — likewise the verb, as in `Close AI assistant`. Not "an assistant for closing things",
-and not the adjective "close/nearby".
+**Close** — 同样是动词，如 `Close AI assistant`。不是“用来关东西的助手”，也不是形容词“近的”。
 
-The **AI assistant** is the panel that slides out inside the builder (`Open AI assistant`,
-`Close AI assistant`); in Career the same kind of conversation is the **coach**. `/agent` is only a
-redirect from older links, not a surface of its own, so there is no "AI agent" string to translate.
+**AI assistant** 是在编辑器中滑出的面板（`Open AI assistant`、`Close AI assistant`）；在职业页里同类对话是 **coach**。`/agent` 只是旧链接的重定向，不是独立界面，所以没有“AI agent”字符串需要翻译。
 
-**Clear** — the verb, to empty a field or remove filters. Not the adjective "transparent",
-"obvious", or "clear-cut".
+**Clear** — 动词：清空字段或移除筛选。不是形容词“透明”“明显”“明确”。
 
-**Lock / Unlock** — verbs. `Unlock` is specifically the opposite of `Lock`, not a synonym for
-`Open`; several catalogs collapsed the two and produced two identical menu items.
+**Lock / Unlock** — 动词。`Unlock` 专指 `Lock` 的反义，不是 `Open` 的同义词；好几个 catalog 把两者合并，生成了两个完全相同的菜单项。
 
-**Archive / Unarchive**, **Mark**, **Tailor**, **Duplicate**, **Import**, **Export**, **Share**,
-**Star** — all verbs when they appear as a control label. Check the `#:` source reference if you
-are unsure whether a given string is a button or a heading.
+**Archive / Unarchive**、**Mark**、**Tailor**、**Duplicate**、**Import**、**Export**、**Share**、
+**Star** — 作为控件标签出现时都是动词。不确定某字符串是按钮还是标题时，查看 `#:` 源码引用。
 
-In languages whose interfaces label buttons with an imperative or a verbal noun, use that form, never the
-third-person present tense. Arabic `Add`, `Edit` or `Share` reads as "he adds", "he edits", "he shares" when
-translated as يضيف، يحرر، يشارك; use إضافة، تعديل، مشاركة instead.
+在界面用祈使式或动名词标注按钮的语言中，用那种形式，绝不用第三人称现在时。阿拉伯语里的 `Add`、`Edit` 或 `Share` 若译成 يضيف، يحرر، يشارك 会读成“他添加、他编辑、他分享”；应使用 إضافة، تعديل، مشاركة。
 
-## Message syntax
+## 消息语法
 
-These are not words to translate, and breaking them breaks the interface:
+这些不是要翻译的词，改坏它们会破坏界面：
 
-- `{name}`, `{count}`, `{email}`, `{MAX_IMPORT}`, `{overflow}` — value placeholders. Keep the
-  spelling exactly, keep every one that appears in the source, and add none.
-- `{count, plural, one {# item} other {# items}}` — ICU plurals. Translate only the text inside
-  the inner braces, keep the `#`, and use the plural categories your language actually needs
-  (Arabic and the Slavic languages legitimately have more than English).
-- `<0>…</0>`, `<1>…</1>`, `<0/>` — indexes pointing at interface elements such as links and bold
-  spans. Keep every index and keep the pairs matched. You may move a tag inside the sentence for
-  word order, as long as it still wraps the corresponding words.
+- `{name}`, `{count}`, `{email}`, `{MAX_IMPORT}`, `{overflow}` — 值占位符。拼写完全保留，源码中出现的每一个都要保留，不要新增。
+- `{count, plural, one {# item} other {# items}}` — ICU 复数。只翻译内层大括号中的文本，保留 `#`，并使用你的语言实际需要的复数类别（阿拉伯语和斯拉夫语系确实比英语多）。
+- `<0>…</0>`, `<1>…</1>`, `<0/>` — 指向界面元素（如链接和粗体片段）的索引。保留每个索引并让配对一致。为调整语序可以在句中移动标签，只要它仍包裹对应的词。
 
-A missing or renamed placeholder is a runtime error, not a style problem.
+缺失或改名的占位符是运行时错误，不是风格问题。
 
-## Adding to this file
+## 向本文件添加词条
 
-When a translator asks what a term means, the answer belongs here. When you add a term, say what
-it means in this app and, if the English word is ambiguous, say plainly which sense is wrong.
+译者问某个词是什么意思时，答案就属于这里。添加词条时，说明它在本应用中的含义；如果英文词有歧义，直说哪种含义是错的。

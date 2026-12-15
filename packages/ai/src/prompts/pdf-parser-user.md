@@ -1,3 +1,3 @@
-The resume PDF is attached as a file in this message.
+简历 PDF 已作为附件添加到此消息中。
 
-Process the attached document and return the final JSON object only, strictly following the system rules and the provided schema template.
+处理附件文档，严格遵循系统规则和提供的 schema 模板，只返回最终 JSON 对象。

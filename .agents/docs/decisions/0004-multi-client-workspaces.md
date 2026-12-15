@@ -1,56 +1,56 @@
-# RX-79 multi-client workspaces: evaluation and decision
+# RX-79 多客户 workspace：评估与决策
 
-Decision (November 2, 2026): **no-go for now**. Do not build operator or multi-client workspaces until the RX-77 feedback-link pilot shows the demand described under "Revisit when". This record keeps the ownership model, permission boundaries and approval rules worked out here, so a later implementation starts from them instead of from shared logins or extra resumes.
+决策（2026 年 11 月 2 日）：**暂不实施**。在 RX-77 的反馈链接试点显示“重新审视条件”中描述的需求之前，不搭建运营方或多客户 workspace。本记录保留这里梳理出的归属模型、权限边界和审批规则，后续实施从它们开始，而不是从共享登录或多份简历开始。
 
-## Why not now
+## 为什么现在不做
 
-- **No demand evidence yet.** RX-79 is conditional on APP-08 (RX-77) showing that people apply on behalf of several clients. RX-77 shipped a limited pilot ([#3848](https://github.com/OWNER/zhiye/pull/3848)): one owner shares one resume version with one reviewer, optionally with read-only application progress. It has no usage yet. Agents cannot interview coaches, nonprofits or university services; that research needs the owner.
-- **It is a new ownership model.** Every table is owned by one `user_id`, and every service checks that owner. Delegation would touch all API, MCP, mobile and background-job entry points at once. The cost is only justified by measured demand.
-- **The pilot already covers the common, lower-risk need.** Review and feedback on a fixed version, with revocation and activity history, is what most coaches and careers offices ask for first. Acting for a client (editing, applying) needs the model below.
+- **尚无需求证据。** RX-79 以 APP-08（RX-77）证明用户会代表多位客户投递为前提。RX-77 发布了有限的试点（[#3848](https://github.com/OWNER/zhiye/pull/3848)）：一位所有者把一个简历版本分享给一位评审者，可选附带只读的申请进度。目前还没有使用数据。Agent 不能访谈教练、公益组织或大学就业服务；这些调研需要所有者本人来做。
+- **这是一套新的归属模型。** 每张表都归属于一个 `user_id`，每个服务都校验该归属。委派会同时触及所有 API、MCP、移动端和后台任务入口。只有实测需求才能证明成本合理。
+- **试点已覆盖更常见、风险更低的需求。** 对固定版本的评审与反馈、可撤销、有活动记录，正是多数教练和就业办公室最先提出的需求。代表客户操作（编辑、投递）才需要下面的模型。
 
-## Revisit when
+## 何时重新审视
 
-Revisit if, over the pilot, any of these holds (counts from `feedback_link`/`feedback_event`, opt-in research or support requests):
+试点期间若出现以下任一情况则重新审视（计数来自 `feedback_link`/`feedback_event`、主动调研或支持请求）：
 
-1. Accounts that create feedback links for **three or more different people's** resumes. That is a sign one person (a coach) is working for several clients from their own account.
-2. Repeated requests from coaches, nonprofits or careers services to **edit** documents or **track applications for** clients, not just comment.
-3. Owners asking reviewers to make changes and then re-sending a new link each time. That is a sign that comment-only links are too weak.
+1. 账号为 **三位或以上不同人**的简历创建反馈链接。这说明一个人（教练）用自己的账号服务多位客户。
+2. 教练、公益组织或就业服务反复要求**替客户编辑**文档或**跟踪申请**，而不只是评论。
+3. 所有者请评审者改内容，然后每次都要重新发一条新链接。这说明只评论的链接不够用。
 
-If none holds, keep the pilot as the collaboration feature and close the operator-workspace idea.
+如果都不成立，就保留试点作为协作功能，关闭运营方 workspace 的想法。
 
-## Ownership and actor model (for a future implementation)
+## 归属与参与者模型（供未来实施）
 
-- **Owner**: the client. Owns resumes, letters, applications, Knowledge, profile answers and provider credentials, exactly as today. Ownership never transfers to the operator.
-- **Operator**: a separate account (coach, case worker) acting in a client's account through a **membership** the client grants and can revoke.
-- Every write records **actor** (who did it) and **owner** (whose data). Timeline entries, versions and activity show the actor.
-- **Membership** rows: owner, operator, scopes, created/revoked times, granted-by. Revocation ends access at once, as feedback links do.
-- Operators never see: provider credentials, API keys and OAuth connections, account security settings, data export, account deletion, or Knowledge and profile answers the client hasn't shared.
+- **所有者**：客户。简历、求职信、申请、Knowledge、个人资料回答和服务商凭据都归其所有，与现在完全一样。归属永不转移给运营方。
+- **运营方**：独立账号（教练、个案工作者），通过客户授予并可撤销的 **成员身份** 在客户账号中操作。
+- 每次写入都记录 **操作者**（谁做的）和 **所有者**（谁的数据）。时间线、版本和活动展示操作者。
+- **成员身份** 记录：所有者、运营方、权限范围、创建与撤销时间、授予人。撤销立刻终止访问，与反馈链接一样。
+- 运营方永远看不到：服务商凭据、API key 和 OAuth 连接、账号安全设置、数据导出、账号删除，以及客户未分享的 Knowledge 和个人资料回答。
 
-## Permission scopes
+## 权限范围
 
-Separate grants, each optional, each listed in the client's settings:
+每项授权互相独立、均可选，并全部列在客户的设置中：
 
-| Scope              | Allows                                                        |
-| ------------------ | ------------------------------------------------------------- |
-| Comment            | What RX-77 links give today, but tied to a member, not a link |
-| Edit documents     | Change chosen resumes and letters; every save is a version    |
-| Track applications | Add and move applications; notes are marked with the actor    |
-| Prepare to apply   | Build packets for client approval; never submit               |
+| 范围     | 允许                                             |
+| -------- | ------------------------------------------------ |
+| 评论     | RX-77 链接现在提供的能力，但绑定到成员而不是链接 |
+| 编辑文档 | 修改指定简历和求职信；每次保存都生成版本         |
+| 跟踪申请 | 新增和移动申请；备注标注操作者                   |
+| 准备投递 | 生成数据包供客户审批；绝不提交                   |
 
-There is no "submit on the client's behalf" scope. Submission stays with the client, as in RX-75 and RX-80.
+没有“代表客户提交”这一范围。提交仍由客户完成，与 RX-75 和 RX-80 一致。
 
-## Approval and invalidation
+## 审批与失效
 
-- An operator-prepared packet (documents plus answers) needs **explicit client approval of exact versions**. This reuses RX-75's fingerprinted packet review.
-- Any change to an approved document, answer or selection after approval **invalidates** it. The packet shows "changed since approval" and must be approved again.
-- Submitted snapshots stay immutable, as today.
+- 运营方准备的数据包（文档加回答）需要 **客户对具体版本的明确批准**。复用 RX-75 的指纹数据包评审。
+- 批准之后，文档、回答或选择发生任何变化都会使其 **失效**。数据包显示“审批后已更改”，必须重新批准。
+- 已提交的快照与现在一样保持不可变。
 
-## Enforcement
+## 强制校验
 
-- One check, `assertCanAct(actor, owner, scope)`, in `packages/api` next to `protectedProcedure`. Feature services call it instead of comparing `userId` directly.
-- MCP tools, REST aliases, mobile and background jobs (career schedules, follow-ups) all go through it. A job runs as the owner, never as an operator.
-- Export and deletion: memberships and actor history are part of the owner's export. Deleting the operator account removes memberships, not the owner's data.
+- 在 `packages/api` 中 `protectedProcedure` 旁提供统一校验 `assertCanAct(actor, owner, scope)`。功能服务调用它，而不是直接比较 `userId`。
+- MCP 工具、REST 别名、移动端和后台任务（职业计划、跟进）都走这条校验。任务以所有者身份运行，绝不以为运营方身份运行。
+- 导出与删除：成员身份和操作者历史属于所有者的导出内容。删除运营方账号只移除成员身份，不删除所有者数据。
 
-## Not decided here
+## 本记录未决定
 
-Ranking one posting across a client roster, operator billing, and organization accounts all depend on demand data and are out of scope.
+按客户名册对某条招聘启事排序、运营方计费和组织账号都依赖需求数据，不在范围内。

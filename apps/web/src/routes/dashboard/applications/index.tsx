@@ -28,7 +28,6 @@ import { AddApplicationDialog } from "@/features/applications/components/add-app
 import { ApplicationBoard } from "@/features/applications/components/board";
 import { ApplicationCalendar } from "@/features/applications/components/calendar-view";
 import { ExportApplicationsSheet } from "@/features/applications/components/export-applications-sheet";
-import { ImportApplicationsSheet } from "@/features/applications/components/import-applications-sheet";
 import { ApplicationInsights, InsightsSkeleton } from "@/features/applications/components/insights-view";
 import { ApplicationList } from "@/features/applications/components/list-view";
 import { ManageLanesSheet } from "@/features/applications/components/manage-lanes-sheet";
@@ -127,7 +126,6 @@ function RouteComponent() {
 	const searchRef = useRef<HTMLInputElement>(null);
 	const [capture, setCapture] = useState(takePostingCapture);
 	const [adding, setAdding] = useState(!!capture);
-	const [importing, setImporting] = useState(false);
 	const [exporting, setExporting] = useState(false);
 	const [exportLoading, setExportLoading] = useState(false);
 	const [managingLanes, setManagingLanes] = useState(false);
@@ -309,10 +307,6 @@ function RouteComponent() {
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end" className="w-[212px]">
 									<HotkeysProvider scope={`${overlayScope}-more`} exclusive>
-										<DropdownMenuItem onClick={() => setImporting(true)}>
-											<Icon name="upload-simple" />
-											<Trans>Import CSV…</Trans>
-										</DropdownMenuItem>
 										<DropdownMenuItem
 											disabled={empty || !applications || exportLoading}
 											onClick={() => void openExport()}
@@ -433,11 +427,6 @@ function RouteComponent() {
 								<Trans>Save a job</Trans>
 							</Button>
 						}
-						secondary={
-							<Button variant="secondary" onClick={() => setImporting(true)}>
-								<Trans>Import from CSV</Trans>
-							</Button>
-						}
 						className="mt-6 transition-[opacity,translate] duration-emphasized ease-enter starting:translate-y-2 starting:opacity-0"
 					/>
 				) : isPending ? (
@@ -507,7 +496,7 @@ function RouteComponent() {
 				)}
 			</PageBody>
 
-			<HotkeysProvider scope={overlayScope} exclusive enabled={adding || importing || exporting || managingLanes}>
+			<HotkeysProvider scope={overlayScope} exclusive enabled={adding || exporting || managingLanes}>
 				<AddApplicationDialog
 					open={adding}
 					initialCapture={capture}
@@ -519,7 +508,6 @@ function RouteComponent() {
 						void navigate({ to: "/dashboard/applications/$applicationId/{-$tab}", params: { applicationId: id } })
 					}
 				/>
-				<ImportApplicationsSheet open={importing} onOpenChange={setImporting} />
 				<ManageLanesSheet open={managingLanes} onOpenChange={setManagingLanes} />
 				<ExportApplicationsSheet
 					open={exporting}

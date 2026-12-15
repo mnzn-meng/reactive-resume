@@ -3,35 +3,34 @@ name: release
 description: Use when releasing a new version of 职页 — bumping the version, writing the release notes, creating the GitHub release, or when asked to "cut a release" / "release vX.Y.Z".
 ---
 
-# Release 职页
+# 发布职页
 
-One pipeline: version bump → release notes → PR → squash-merge → tag → GitHub release. The repository no longer
-carries a published changelog, so the release notes are the only changelog: they live in the GitHub release.
+一条流水线：升版本 → 写发布说明 → PR → squash 合并 → 打 tag → GitHub release。仓库已不再保存公开的 changelog，所以发布说明就是唯一的 changelog：它们放在 GitHub release 里。
 
-## Steps
+## 步骤
 
-1. **Scope the release.** Previous tag: `git tag --sort=-creatordate | head -1`. Changes: `git log vPREV..HEAD --format='%h %s'`. Confirm the new version with the user if not given (patch unless there's a headline feature).
-2. **If this cycle added user-facing strings**, run fill-translations first so catalogs ship complete.
-3. **Bump the version** in the root `package.json`: it is the release version for the web app, server and GitHub release.
-4. **Write the release notes** to `release-notes.md` in house style — use changelog-generator for the prose, then fit it to this exact shape:
+1. **界定范围。** 上一个 tag：`git tag --sort=-creatordate | head -1`。改动：`git log vPREV..HEAD --format='%h %s'`。若未指定新版本，与用户确认（没有重要新功能就用 patch）。
+2. **如果本轮新增了用户可见字符串**，先运行 fill-translations，保证 catalog 完整。
+3. **升版本**：修改根 `package.json`；它是 web 应用、服务端和 GitHub release 的发布版本。
+4. **写发布说明**：在 `release-notes.md` 中按固定格式写——先用 changelog-generator 生成措辞，再整理成下面这个形状：
 
    ```md
    ## Highlights
 
-   - **Bold feature lead.** One or two sentences of user-facing benefit — what it does for the user, not how it's implemented. [abc123def](https://github.com/OWNER/zhiye/commit/abc123def)
+   - **Bold feature lead.** 一两句话说明用户能得到什么好处，而不是怎么实现。[abc123def](https://github.com/OWNER/zhiye/commit/abc123def)
 
-   ## Thematic Section (e.g. Resume Builder, Import & Export, Self-Hosting & Maintenance)
+   ## 主题分区（例如 简历编辑器、导入与导出、维护）
 
-   - Past-tense entry ("Added…", "Fixed…", "Improved…") with commit links. [abc123def](https://github.com/OWNER/zhiye/commit/abc123def)
+   - 过去时条目（"已新增…"、"已修复…"、"已改进…"），带 commit 链接。[abc123def](https://github.com/OWNER/zhiye/commit/abc123def)
 
-   **Full Changelog**: [vPREV...vX.Y.Z](https://github.com/OWNER/zhiye/compare/vPREV...vX.Y.Z)
+   **完整变更**：[vPREV...vX.Y.Z](https://github.com/OWNER/zhiye/compare/vPREV...vX.Y.Z)
    ```
 
-   Conventions: the release date is the tag's date, given ordinal ("7th July 2026") wherever it appears; every bullet links its commit(s) as `[shortsha](commit url)`; group by theme, Highlights first; write for users of the app and self-hosters, not for contributors. Thank external contributors by handle where relevant.
+   约定：发布日期取 tag 日期，出现时一律用序数形式（"7th July 2026"）；每条都要把 commit 链成 `[shortsha](commit url)`；按主题分组，Highlights 在前；面向应用用户写，不面向贡献者。相关时用 handle 感谢外部贡献者。
 
-5. **Run checks**: `pnpm check`, `pnpm typecheck`, `pnpm test`.
-6. **PR**: non-draft, against `main`. Before merging, tagging, publishing the release or pushing the Cloudron change, show the user exactly what will run (version, commit SHA, release notes) and wait for an explicit yes. Short summary + bullets of changes in the body. **No mention of Claude/Codex/AI anywhere in title, body, or commits.** Squash-merge once CI is green, then wait for the post-merge checks on `main` to pass (`gh pr checks --watch`, then watch the main run).
-7. **Tag and release** from updated `main`:
+5. **跑检查**：`pnpm check`、`pnpm typecheck`、`pnpm test`。
+6. **PR**：非 draft，目标 `main`。合并、打 tag、发布之前，向用户准确展示将要执行的内容（版本、commit SHA、发布说明），等明确同意。正文写简短摘要加改动要点。**标题、正文和提交里都不出现 Claude/Codex/AI。** CI 通过后再 squash 合并，然后等 `main` 上的合并后检查通过（`gh pr checks --watch`，再看 main 的运行）。
+7. **用更新后的 `main` 打 tag 并发布**：
 
    ```bash
    git checkout main && git pull
@@ -39,17 +38,16 @@ carries a published changelog, so the release notes are the only changelog: they
    gh release create vX.Y.Z --title vX.Y.Z --notes-file release-notes.md
    ```
 
-   Delete `release-notes.md` afterwards; it is not committed.
+   之后删除 `release-notes.md`；它不提交。
 
-8. **Update the Cloudron package** once the release image is on GHCR: follow `cloudron/README.md` (manifest `version`, `CHANGELOG`, `npx cloudron versions add --image ghcr.io/OWNER/zhiye:v<version>`), then commit `cloudron/` to `main`.
-9. **Optional, on request**: a LinkedIn/Reddit announcement draft based on the Highlights.
+8. **可选，按需**：基于 Highlights 起草 LinkedIn/Reddit 公告。
 
-## Common Mistakes
+## 常见错误
 
-| Mistake                                                       | Reality                                                     |
-| ------------------------------------------------------------- | ----------------------------------------------------------- |
-| Bumping versions in `packages/*`, `apps/web` or `apps/server` | Only the root `package.json` carries the release version.   |
-| Committing `release-notes.md`                                 | The notes belong in the GitHub release, not the repository. |
-| Implementation-speak in the release notes                     | Readers are end users and self-hosters; describe benefits.  |
-| Tagging before the squash-merge lands                         | Tag the merged commit on `main`, never the branch.          |
-| ISO dates in the notes                                        | House style is ordinal: "7th July 2026".                    |
+| 错误                                                | 实际情况                                     |
+| --------------------------------------------------- | -------------------------------------------- |
+| 在 `packages/*`、`apps/web` 或 `apps/server` 升版本 | 只有根 `package.json` 带发布版本。           |
+| 提交 `release-notes.md`                             | 说明属于 GitHub release，不属于仓库。        |
+| 发布说明里写实现术语                                | 读者是终端用户；要描述好处。                 |
+| squash 合并落地前就打 tag                           | tag 打在 `main` 的合并提交上，绝不是分支上。 |
+| 说明里用 ISO 日期                                   | 格式是序数日期："7th July 2026"。            |

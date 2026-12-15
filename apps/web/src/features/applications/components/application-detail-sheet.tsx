@@ -457,7 +457,7 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 						{upcoming && (
 							<details className="pt-5">
 								<summary className="cursor-pointer text-[13px] text-ink-2">
-									<Trans>Next step and follow-up</Trans>
+									<Trans>Follow-up</Trans>
 								</summary>
 								<div className="pt-2">
 									<NextStepCard application={application} onScheduleInterview={openInterview} />

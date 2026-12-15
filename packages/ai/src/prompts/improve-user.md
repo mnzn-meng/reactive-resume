@@ -1,12 +1,12 @@
-Request: {{REQUEST}}
+要求：{{REQUEST}}
 
-Where the line sits: {{WHERE}}
+该行所在位置：{{WHERE}}
 
 <<<LINE_START>>>
 {{LINE}}
 <<<LINE_END>>>
 
-The rest of the field:
+字段的其余内容：
 
 <<<CONTEXT_START>>>
 {{CONTEXT}}

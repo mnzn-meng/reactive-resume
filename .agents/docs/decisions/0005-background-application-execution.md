@@ -1,29 +1,29 @@
-# RX-80 hosted background application execution: evaluation and decision
+# RX-80 托管的后台申请执行：评估与决策
 
-Decision (November 2, 2026): **no-go**. Do not build hosted or background execution of job applications. RX-80 is deferred until user-triggered browser assistance (APP-05/APP-06) shows demand and reliable behavior. That prerequisite is not met, and the owner has narrowed it further. This record lists the requirements a future proposal must meet, so the question doesn't have to be reopened from scratch.
+决策（2026 年 11 月 2 日）：**否决**。不构建托管或后台的求职申请执行。RX-80 推迟到用户触发的浏览器辅助（APP-05/APP-06）证明有需求且行为可靠之后再议。前提条件尚未满足，所有者还进一步收紧了范围。本记录列出未来提案必须满足的要求，以免这个问题每次都从头讨论。
 
-## Where the prerequisite stands
+## 前提条件的现状
 
-- On November 1, 2026 the owner removed Android/iOS autofill and the embedded browser from RX-75: "I do not like the feature implementation." The exception is listed under "Parity exceptions" in `apps/mobile/AGENTS.md`.
-- What ships is account-backed **review packets**: exact approved PDFs, copyable answers, and opening the employer form in the system browser. On desktop, autofill is an **experimental helper** limited to the active page. Its proof covers synthetic Greenhouse, Lever and Ashby control shapes only, with no live ATS acceptance claim. See `research/employer-form-autofill-v2.md`.
-- No measurement of helper usage or fill reliability exists yet. Background execution would extend a feature the owner has scaled back and that has no reliability data.
+- 2026 年 11 月 1 日，所有者从 RX-75 中移除了 Android/iOS 自动填充和内嵌浏览器：“我不喜欢这个功能的实现方式。”例外列在 `apps/mobile/AGENTS.md` 的“一致性例外”下。
+- 实际发布的是基于账号的 **评审数据包**：确定的已批准 PDF、可复制的回答，以及在系统浏览器打开雇主表单。在桌面端，自动填充只是**实验性辅助工具**，局限于当前页面。其验证只覆盖合成的 Greenhouse、Lever 和 Ashby 控件形态，没有真实 ATS 接受度的声明。见 `research/employer-form-autofill-v2.md`。
+- 目前还没有辅助工具使用率或填充可靠性的测量。后台执行会扩展一个已被所有者缩减、且没有可靠性数据的功能。
 
-## Requirements any future proposal must meet
+## 未来任何提案都必须满足的要求
 
-These come from the RX-80 scope and the RX-75 safety rules. A proposal that can't meet all of them stays no-go.
+这些来自 RX-80 范围与 RX-75 安全规则。提案无法满足全部要求就继续否决。
 
-1. **Separate executor.** Browsers run in an optional external service behind a stable contract (queue in, signed result out), never inside the core server. Self-hosters without it lose nothing. Rendering (Forme) stays separate from automation.
-2. **Per-application authority.** Each run needs the user's explicit approval of one application, one fingerprinted packet and one destination URL. A match score, a saved search or a schedule never authorizes a run. Autonomous discovery-to-submission is a separate question and is out of scope.
-3. **Idempotency and duplicate prevention.** One run per approved packet. A retry after any step that may have reached the employer goes to the user as "outcome unknown", never re-submits. Cancellation and a hard timeout apply to every run.
-4. **Outcomes with evidence.** Separate _attempted_, _submitted_ (only with a confirmation page or employer email), _failed_ and _unknown_. A stage change to Applied needs _submitted_.
-5. **Snapshots.** Each run records the exact document versions and answers used, as RX-75 packets already do.
-6. **Manual handoff.** Sign-in, captcha, unsupported controls and multi-page forms stop the run and hand back to the user with what was filled. No captcha or bot-check bypass.
-7. **Operating limits.** Before building, write down hosting cost per run, the supported-site list and who maintains it, the support load for failed runs, and the legal and ToS review for each ATS.
+1. **独立执行器。** 浏览器运行在可选外部服务中，位于稳定契约之后（队列入、签名结果出），绝不放进核心服务器。未部署它的自托管安装不受影响。渲染（Forme）仍与自动化分离。
+2. **逐次申请授权。** 每次运行都需要用户明确批准一次申请、一个带指纹的数据包和一个目标 URL。匹配分数、保存的搜索或计划都不能授权运行。自动从发现到提交是另一个问题，不在范围内。
+3. **幂等与防重复。** 每个已批准数据包只运行一次。任何可能已到达雇主的步骤之后的重试，都向用户报告“结果未知”，绝不再次提交。每次运行都要有取消和硬超时。
+4. **有证据的结果。** 分别记录_已尝试_、_已提交_（仅在有确认页或雇主邮件时）、_失败_和_未知_。状态改为 Applied 需要_已提交_。
+5. **快照。** 每次运行记录实际使用的确切文档版本和回答，与 RX-75 数据包一样。
+6. **人工接管。** 登录、验证码、不支持的控件和多页表单都会中止运行，并把已填写内容交还用户。不绕过验证码或机器人检查。
+7. **运营限制。** 开工前写明每次运行的托管成本、支持站点列表及维护人、失败运行的支持负担，以及每个 ATS 的法律与条款审查。
 
-## Revisit when
+## 何时重新审视
 
-- The desktop helper (or a successor the owner approves) has opt-in reliability data: fill accuracy and manual-handoff rate on real forms, measured the way RX-75's evidence ledger describes.
-- Users repeatedly ask to apply while away, which is the need a background run exists for, not just faster filling.
-- The owner reverses or replaces the November 1 decision for the platforms in scope.
+- 桌面辅助工具（或所有者认可的后继方案）有主动选择加入的可靠性数据：真实表单上的填充准确率和人工接管率，按 RX-75 证据账本描述的方式测量。
+- 用户反复要求在离开时也能投递——这是后台运行存在的意义，而不是单纯为了更快填充。
+- 所有者撤销或替换范围内平台对应的 11 月 1 日决定。
 
-Until then, faster applying is served by the existing review packet, copyable answers and the desktop helper.
+在此之前，更快地投递由现有的评审数据包、可复制回答和桌面辅助工具来服务。

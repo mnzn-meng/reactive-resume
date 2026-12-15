@@ -1,61 +1,61 @@
-# 职页: Web Product
+# 职页：Web 产品
 
 <!-- impeccable:product-schema 1 -->
 
-## Platform
+## 平台
 
 web
 
-## Users
+## 用户
 
-Job seekers preparing and tailoring resumes, sharing them, and tracking their job search.
+准备和定制简历、分享简历、跟踪求职进度的求职者。
 
-## Product Purpose
+## 产品目的
 
-Help people turn their experience into professional application documents and manage their applications. Success means creating and tailoring a resume, exporting or sharing it, and keeping track of applications.
+帮助人们把经历变成专业的求职材料，并管理投递。成功意味着创建和定制简历、导出或分享，以及跟进申请。
 
-## Positioning
+## 定位
 
-职页 is a free, open-source resume builder with privacy and data ownership as durable commitments. Users can run the application on their own infrastructure. Document editing, reviewable AI assistance, and application tracking belong to the same workflow.
+职页是一款免费的开源简历制作工具，长期坚持隐私和数据自主。文档编辑、可审阅的 AI 辅助和申请跟踪属于同一条工作流。
 
-## Operating Context
+## 运行环境
 
-- Browser-based use on desktop and mobile; mobile web remains the same product.
-- Create or import a resume, edit with a live document preview, choose a template, and export or share it.
-- Tailor resumes for individual applications and track progress through the job search.
-- Use optional AI assistance to propose changes; users review proposals before applying them.
+- 桌面和移动端浏览器使用；移动 Web 仍是同一个产品。
+- 创建或导入简历，在实时文档预览下编辑，选择模板，然后导出或分享。
+- 针对具体申请定制简历，并跟踪求职进度。
+- 使用可选的 AI 辅助提出修改建议；用户审阅后再应用。
 
-## Capabilities and Constraints
+## 能力与约束
 
-- Resume creation, importing, template customization, PDF/JSON/DOCX export, and public sharing.
-- Resume editing and application tracking.
-- Preserve free and open-source access, privacy, and user control of their data.
-- Preserve multilingual and right-to-left support throughout workflows and accessible labels.
-- The web app is a client-rendered React SPA. Public marketing pages are prerendered at build time.
-- Feature UI belongs in `src/features` and routes in `src/routes`; shared UI primitives belong in `../../packages/ui`.
+- 简历创建、导入、模板定制、PDF/JSON/DOCX 导出和公开分享。
+- 简历编辑与申请跟踪。
+- 保持免费开源、隐私和用户对数据的掌控。
+- 在所有工作流和无障碍标签中保留多语言与从右到左布局支持。
+- Web 应用是客户端渲染的 React SPA。公开营销页在构建时预渲染。
+- 功能 UI 放在 `src/features`，路由放在 `src/routes`；共享 UI 原语放在 `../../packages/ui`。
 
-## Brand Commitments
+## 品牌承诺
 
-Keep the 职页 name and brand assets. The incumbent visual system is documented in the inherited `../../DESIGN.md`; product setup does not replace that system. Resume templates retain their own identities independently of app styling.
+保留职页名称和品牌资产。现有视觉系统记录在继承的 `../../DESIGN.md` 中；产品设置不替代该系统。简历模板保留各自独立的身份，不依赖应用样式。
 
-## Evidence on Hand
+## 现有依据
 
-- `../../README.md`: product description, capabilities, licensing, and self-hosting information.
-- `src/features/homepage`: existing product demonstrations and public copy.
-- `src/features/ats-checker`: browser-based PDF checks.
-- `public/templates`: real template previews and PDF samples.
-- `public/icon` and `public/logo`: existing brand assets.
+- `../../README.md`：产品描述、能力、许可证信息。
+- `src/features/homepage`：现有产品演示和公开文案。
+- `src/features/ats-checker`：浏览器端 PDF 检查。
+- `public/templates`：真实模板预览和 PDF 样例。
+- `public/icon` 和 `public/logo`：现有品牌资产。
 
-Do not invent testimonials, hiring outcomes, customer counts, or guarantees that an ATS score predicts hiring success.
+不要编造用户评价、录用结果、客户数量，或 ATS 分数能预测录用成功的保证。
 
-## Product Principles
+## 产品原则
 
-1. Keep users in control of their documents and personal data.
-2. Keep the document visible and the next useful action clear.
-3. Protect work through autosave and reversible edits.
-4. Offer useful defaults and reveal advanced controls when needed.
-5. AI proposes; the user decides what is applied.
+1. 用户掌控自己的文档和个人数据。
+2. 文档始终可见，下一步有用操作清晰。
+3. 通过自动保存和可撤销编辑保护工作成果。
+4. 提供有用的默认值，高级控件按需展开。
+5. AI 只提建议；应用什么由用户决定。
 
-## Accessibility & Inclusion
+## 无障碍与包容
 
-Target WCAG 2.2 AA; this is a design requirement, not a claim of audited compliance. Preserve keyboard access, visible focus, accessible labels, alternatives to drag operations, reduced-motion support, and usable touch targets. Support translated content, text expansion, and right-to-left layouts.
+以 WCAG 2.2 AA 为目标；这是设计要求，不是已通过审计的声明。保留键盘访问、可见焦点、无障碍标签、拖拽操作的替代方式、减少动态效果支持和可用的触摸目标。支持翻译内容、文本扩展和从右到左布局。

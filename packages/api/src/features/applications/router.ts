@@ -16,7 +16,6 @@ export const applicationsRouter = {
 	listSummary: crudRouter.listSummary,
 	getById: crudRouter.getById,
 	create: crudRouter.create,
-	import: crudRouter.import,
 	update: crudRouter.update,
 	deleteContact: crudRouter.deleteContact,
 	attachDocument: crudRouter.attachDocument,

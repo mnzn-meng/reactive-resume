@@ -1,11 +1,11 @@
-# Web pages are rendered on the server
+# Web 页面在服务端渲染
 
-Status: accepted (2026-10-26)
+状态：已接受（2026-10-26）
 
-The app is a client-rendered SPA, but a resume's **Web page** is built as complete HTML on the server for each request (cached until the resume or its Share settings change) and ships almost no JavaScript. Search engines read it without running scripts, recruiters see it immediately, and custom domains only ever serve HTML and CSS: no app shell, API routes or sign-in paths on hosts the app doesn't own. The builder's Share preview renders the same output in the browser, so preview and published page can't drift.
+应用是客户端渲染的 SPA，但简历的 **Web 页面** 在每次请求时由服务端生成完整 HTML（缓存到简历或其分享设置变化为止），几乎不附带 JavaScript。搜索引擎无需执行脚本就能读取，招聘者立刻能看到；自定义域名只提供 HTML 和 CSS：应用不拥有的主机上不会出现应用外壳、API 路由或登录路径。编辑器中的分享预览在浏览器里渲染同样的输出，因此预览和已发布页面不会不一致。
 
-## Consequences
+## 影响
 
-- This is the server's first request-time page render; until now only marketing pages were prerendered at build time.
-- Code that produces a web page must run on the server: no browser-only APIs in templates or their web conversion.
-- The public resume route no longer depends on `/api/rpc` being crawlable, so `robots.txt` keeps blocking it.
+- 这是服务端第一次在请求时渲染页面；此前只有营销页在构建时预渲染。
+- 生成 Web 页面的代码必须在服务端运行：模板及其 Web 转换中不能有仅浏览器可用的 API。
+- 公开简历路由不再依赖 `/api/rpc` 可被抓取，因此 `robots.txt` 继续屏蔽它。

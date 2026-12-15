@@ -104,7 +104,6 @@ export function handleLlms() {
 		"- AI: optional, with the user's own API key (OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama and others). Nothing is sent to an AI service without one.",
 		"- Also includes: a job application tracker, version history and passkeys.",
 		"- Languages: the interface ships in English and Simplified Chinese.",
-		"- Self-hosting: a Docker image, with PostgreSQL and local or S3-compatible storage.",
 		"",
 		"## API",
 		"",

@@ -1,285 +1,284 @@
-# 职页: job application improvements
+# 职页：求职申请改进
 
-Status: proposed backlog. No implementation is included in this document. The mobile app it targets has been removed
-from this fork, so treat any item that depends on native screens as obsolete.
+状态：提议中的 backlog。本文档不包含实现。它面向的移动端应用已从该 fork 中移除，所以任何依赖原生界面的条目都应视为已过时。
 
-Based on [HireSweep competitor research, October 30, 2026](../research/hiresweep-2026-10-30.md). Source-code findings refer to 职页 6.0.10 at commit `33920b2e856048f3c5951bddbc00ba9d29778f61`; recheck the current implementation before starting each item.
+依据 [HireSweep 竞品调研，2026 年 10 月 30 日](../research/hiresweep-2026-10-30.md)。源码结论对应 职页 6.0.10、commit `33920b2e856048f3c5951bddbc00ba9d29778f61`；开始每一项前请重新核对当前实现。
 
-## Objective
+## 目标
 
-Connect the 职页 existing resume, career, and application tools to the repetitive work of applying: capture a posting, reuse accurate answers, prepare the right documents, fill supported forms, and retain what was submitted.
+把职页现有的简历、职业和申请工具与投递中的重复工作连起来：采集招聘启事、复用准确回答、准备合适文档、填写受支持的表单，并保留提交内容。
 
-Preserve free core functionality, optional AI, portable data, self-hosting, and equivalent web/mobile features. Extend existing domain services rather than creating a separate application automation system.
+保留免费核心功能、可选 AI、数据可携带、自托管能力，以及 Web/移动端对等特性。扩展现有领域服务，而不是另建一套申请自动化系统。
 
-## Priorities
+## 优先级
 
-Effort describes relative scope, not delivery time. Browser integrations require continuing compatibility work.
+工作量描述的是相对范围，不是交付时间。浏览器集成需要持续的兼容性维护。
 
-| ID     | Improvement                                     | Priority    | Relative effort              | Recommendation                              |
-| ------ | ----------------------------------------------- | ----------- | ---------------------------- | ------------------------------------------- |
-| APP-02 | Reusable application answer library             | P0          | Medium                       | Build first                                 |
-| APP-03 | Consistent tailoring with evidence review       | P0          | Medium                       | Improve existing capabilities               |
-| APP-04 | Guided application preparation                  | P0          | Small–medium                 | Connect existing workflows                  |
-| APP-05 | Browser posting capture and mobile sharing      | P1          | Medium                       | First browser-assistance release            |
-| APP-06 | User-triggered employer-form autofill           | P1          | Large                        | Prototype narrow site support               |
-| APP-07 | Better discovery setup and explainable triage   | P1          | Medium                       | Improve existing discovery                  |
-| APP-08 | Coach feedback and progress sharing             | P2          | Medium                       | Validate a narrow workflow                  |
-| APP-09 | Direct ATS feeds and broader discovery coverage | Conditional | Large                        | Add after coverage evaluation               |
-| APP-10 | Multi-client operator workspaces                | Conditional | Very large                   | Validate demand and ownership model         |
-| APP-11 | Hosted background application execution         | Deferred    | Very large                   | Revisit after browser-assistance evaluation |
-| APP-12 | Funded hosted AI service                        | Deferred    | Large operational commitment | Separate sustainability decision            |
+| ID     | 改进                           | 优先级 | 相对工作量   | 建议                 |
+| ------ | ------------------------------ | ------ | ------------ | -------------------- |
+| APP-02 | 可复用的申请回答库             | P0     | 中           | 优先建设             |
+| APP-03 | 有证据评审的一致定制           | P0     | 中           | 改进现有能力         |
+| APP-04 | 引导式申请准备                 | P0     | 小–中        | 连通现有工作流       |
+| APP-05 | 浏览器采集招聘启事与移动端分享 | P1     | 中           | 首个浏览器辅助发布   |
+| APP-06 | 用户触发的雇主表单自动填充     | P1     | 大           | 先做少数站点的原型   |
+| APP-07 | 更好的职位发现设置与可解释筛选 | P1     | 中           | 改进现有发现         |
+| APP-08 | 教练反馈与进度分享             | P2     | 中           | 验证一个窄工作流     |
+| APP-09 | ATS 直连数据源与更广的发现覆盖 | 有条件 | 大           | 覆盖评估后再加       |
+| APP-10 | 多客户运营方 workspace         | 有条件 | 非常大       | 验证需求与归属模型   |
+| APP-11 | 托管的后台申请执行             | 推迟   | 非常大       | 浏览器辅助评估后再议 |
+| APP-12 | 由服务方出资的托管 AI          | 推迟   | 大的运营承诺 | 单独做可持续性决策   |
 
-P0: first implementation phase. P1: next phase. P2: research and a limited collaboration pilot. Conditional and deferred items are opportunities to evaluate, not committed features.
+P0：第一批实施。P1：下一阶段。P2：调研与有限的协作试点。有条件与推迟的条目是可评估的机会，不是已承诺的功能。
 
-## APP-02: Reusable application answer library
+## APP-02：可复用的申请回答库
 
-**Problem:** users repeat reviewed answers across employer forms. Existing answers belong to individual applications.
+**问题**：用户在不同的雇主表单里重复填写已审阅的回答。现有回答只属于单次申请。
 
-**Scope**
+**范围**
 
-- [ ] Add **Save for other applications** and **Use a saved answer** to Apply.
-- [ ] Store question, answer, source, supporting fact/story references, last-reviewed time, and reuse scope.
-- [ ] Distinguish reusable answers from employer-specific and application-specific answers.
-- [ ] Support search, editing, duplicate handling, deletion, copying, and export.
-- [ ] Offer relevant reviewed answers when a similar question appears; require review before adapting wording or context.
-- [ ] Flag answers whose linked evidence has changed or been removed.
-- [ ] Keep word/character counts and existing Draft/Tighten actions available.
+- [ ] 在 Apply 中增加 **保存供其他申请使用** 和 **使用已保存回答**。
+- [ ] 存储问题、回答、来源、支持事实/故事引用、最近审阅时间和复用范围。
+- [ ] 区分可复用回答与雇主专用、申请专用的回答。
+- [ ] 支持搜索、编辑、重复处理、删除、复制和导出。
+- [ ] 出现相似问题时提供相关且已审阅的回答；调整措辞或语境前必须审阅。
+- [ ] 标记其关联证据已变化或被删除的回答。
+- [ ] 保留字数/字符计数和现有的 Draft/Tighten 操作。
 
-**Acceptance criteria**
+**验收标准**
 
-- A reviewed answer can be reused on a second application without another AI call.
-- Company-specific wording is not silently reused for a different employer.
-- AI drafts do not automatically become confirmed career facts or universal answers.
-- Changing a library answer does not rewrite previously submitted application snapshots.
-- Correcting or deleting evidence does not leave misleading evidence badges on saved answers.
+- 已审阅的回答可以在不再次调用 AI 的情况下用于第二次申请。
+- 公司专用措辞不会被悄悄复用到另一家雇主。
+- AI 起草的回答不会自动成为已确认的职业事实或通用回答。
+- 修改回答库里的回答不会重写此前已提交的申请快照。
+- 修正或删除证据后，已保存回答上不会留下误导性的证据标记。
 
-**Dependency:** share profile and evidence contracts with APP-01; useful before any browser extension exists.
+**依赖**：与 APP-01 共享个人资料和证据契约；在浏览器扩展出现前就有用。
 
-## APP-03: Consistent tailoring with evidence review
+## APP-03：有证据评审的一致定制
 
-**Current behavior:** web/mobile document assistants already propose edits across resume passages. The separate `applications.ai.tailorResume` API/MCP action only rewrites the summary. This item improves consistency; it does not introduce tailoring from scratch.
+**现状**：Web/移动端的文档助手已经能针对简历段落提出修改。单独的 `applications.ai.tailorResume` API/MCP 动作只重写 summary。本项改善一致性，不是从零引入定制能力。
 
-**Scope**
+**范围**
 
-- [ ] Standardize selection of base resume, target posting, and proposed changes across entry points.
-- [ ] Keep the original resume and create a job-linked copy.
-- [ ] Explain which posting requirement each substantive edit addresses.
-- [ ] Show supporting resume passages or confirmed Knowledge facts where available.
-- [ ] Identify proposed additions that lack support, especially skills, metrics, dates, and responsibilities.
-- [ ] Let users accept, reject, edit, and undo proposals using existing document review controls.
-- [ ] Present requirement coverage and missing evidence clearly; keep keyword matching separate from AI assessment.
-- [ ] Add an explicitly reviewable full-document API/MCP operation if needed, preserving the existing summary-only contract.
+- [ ] 统一各入口对基础简历、目标启事和拟议修改的选择。
+- [ ] 保留原始简历，创建与职位关联的副本。
+- [ ] 说明每项实质性修改对应启事中的哪条要求。
+- [ ] 在有时显示支持修改的简历段落或已确认的 Knowledge 事实。
+- [ ] 标出缺乏依据的拟新增内容，尤其是技能、指标、日期和职责。
+- [ ] 让用户用现有文档评审控件接受、拒绝、编辑和撤销建议。
+- [ ] 清楚呈现要求覆盖情况和缺失证据；关键词匹配与 AI 评估分开。
+- [ ] 如有需要，增加一个明确可评审的整文档 API/MCP 操作，保留现有仅 summary 的契约。
 
-**Acceptance criteria**
+**验收标准**
 
-- No proposal modifies a document before acceptance.
-- Changed employers, dates, figures, or skills are visible during review and are not treated as confirmed facts automatically.
-- Evidence gaps remain visible rather than being filled with invented experience.
-- Existing API/MCP consumers retain the behavior of the operation they call.
-- Match scores are described as editing aids, not hiring probabilities or guaranteed ATS acceptance.
+- 任何建议在接受前都不修改文档。
+- 变更的雇主、日期、数字或技能在评审时可见，不会自动当作已确认事实。
+- 证据缺口保持可见，不用编造的经历填补。
+- 现有 API/MCP 调用方继续获得其所调用操作的原有行为。
+- 匹配分数被描述为编辑辅助，不是录用概率或 ATS 通过保证。
 
-**Likely owners:** existing document assistant and application API features, `packages/schema`, web assistant UI.
+**可能的归属方**：现有文档助手与申请 API 功能、`packages/schema`、Web 助手 UI。
 
-## APP-04: Guided application preparation
+## APP-04：引导式申请准备
 
-**Problem:** relevant capabilities exist, but users must connect several screens and actions themselves.
+**问题**：相关能力都存在，但用户得自己把多个界面和动作串起来。
 
-**Scope**
+**范围**
 
-- [ ] Provide a clear path: saved job → base resume → reviewed tailoring → cover letter → form answers → readiness review.
-- [ ] Show the resume and letter selected for that specific application.
-- [ ] Reuse current assistant, letter editor, Apply workspace, and submitted-version records.
-- [ ] Make copying answers and downloading the selected documents easy from the application workspace.
-- [ ] Show the next useful action based on actual missing information and application stage.
-- [ ] Provide a short first-application setup checklist using existing data and provider availability.
-- [ ] Keep manual preparation fully usable without AI.
+- [ ] 提供清晰路径：已保存职位 → 基础简历 → 审阅后的定制 → 求职信 → 表单回答 → 就绪检查。
+- [ ] 展示为该申请选定的简历和求职信。
+- [ ] 复用当前助手、求职信编辑器、Apply workspace 和已提交版本记录。
+- [ ] 让用户在申请 workspace 中方便地复制回答、下载选定文档。
+- [ ] 根据实际缺失信息和申请阶段显示下一个有用的动作。
+- [ ] 用现有数据和服务商可用性提供简短的首次申请设置清单。
+- [ ] 不用 AI 也能完成全部手工准备。
 
-**Acceptance criteria**
+**验收标准**
 
-- Users can prepare an application without repeatedly selecting the same posting and documents.
-- Preparation never marks a job applied or claims an employer received it.
-- Recording submission preserves the exact selected document versions and answers.
-- Already submitted applications show what was sent separately from current drafts.
-- Equivalent tasks are accessible on web and mobile.
+- 用户准备申请时不必反复选择同一份启事和文档。
+- 准备过程绝不把职位标为已投递，也不声称雇主已收到。
+- 记录提交时保留确切的选定文档版本和回答。
+- 已提交的申请把实际发送内容与当前草稿分开显示。
+- Web 和移动端都能完成同样的任务。
 
-## APP-05: Browser posting capture and mobile sharing
+## APP-05：浏览器采集招聘启事与移动端分享
 
-**Problem:** URL import cannot always read postings available inside a user's browser session, and manual copying interrupts the workflow.
+**问题**：URL 导入不一定能读取用户浏览器会话中的启事，手工复制会打断流程。
 
-**Scope**
+**范围**
 
-- [ ] Add user-triggered browser capture of posting URL, title, company, location, and description.
-- [ ] Let users review and correct extracted details before saving to the existing tracker.
-- [ ] Detect an already tracked posting and offer to open or update it.
-- [ ] Provide an equivalent mobile share/import workflow; a desktop extension alone does not complete this feature.
-- [ ] Support connecting the helper to a self-hosted 职页 installation.
-- [ ] Request access only for the intended interaction and keep browser session credentials local.
-- [ ] Fall back to URL or pasted-text import when capture is unsupported.
+- [ ] 增加用户触发的浏览器采集：启事 URL、标题、公司、地点和描述。
+- [ ] 让用户在保存到现有跟踪器前审阅并修正提取结果。
+- [ ] 检测到已跟踪的启事时，提供打开或更新选项。
+- [ ] 提供对等的移动端分享/导入流程；只有桌面扩展不算完成。
+- [ ] 支持把辅助工具连接到自托管的职页安装。
+- [ ] 只请求完成目标交互所需的权限，浏览器会话凭据保留在本地。
+- [ ] 不支持采集时回退到 URL 或粘贴文本导入。
 
-**Acceptance criteria**
+**验收标准**
 
-- One user action captures a posting without an AI request when structured extraction suffices.
-- Unrelated page content, cookies, passwords, and session tokens are not transferred.
-- Extracted posting text is treated as untrusted content by downstream AI workflows.
-- Capturing the same posting twice does not silently create duplicate applications.
-- Users can disconnect the helper from an installation.
+- 结构化提取足够时，一次用户操作即可采集启事，且不发起 AI 请求。
+- 无关页面内容、cookie、密码和会话令牌不会被传输。
+- 提取的启事文本在下游 AI 工作流中被视为不可信内容。
+- 同一启事采集两次不会静默创建重复申请。
+- 用户可以断开辅助工具与某个安装的连接。
 
-**Dependency:** use existing posting extraction, canonicalization, application creation, and ownership checks.
+**依赖**：复用现有启事提取、规范化、申请创建和归属校验。
 
-## APP-06: User-triggered employer-form autofill
+## APP-06：用户触发的雇主表单自动填充
 
-**Problem:** users must re-enter contact details, work history, documents, and answers after preparing an application.
+**问题**：准备好申请后，用户仍要重新输入联系方式、工作经历、文档和回答。
 
-**Scope**
+**范围**
 
-- [ ] Prototype a small explicit support matrix, initially considering Greenhouse, Lever, and Ashby.
-- [ ] Fill recognized fields from the selected resume.
-- [ ] Attach the specific resume and letter chosen for the application.
-- [ ] Offer saved answers for recurring questions and ask about unresolved fields.
-- [ ] Make AI drafting optional and show where supplied answers came from.
-- [ ] Handle multi-page forms and custom controls only where support is verified.
-- [ ] Show filled fields, skipped fields, errors, and the active document versions.
-- [ ] Retain copyable answers and manual document downloads for unsupported forms.
-- [ ] Keep final submission under the user's control in the initial release.
+- [ ] 先做一个小的明确支持矩阵，初期考虑 Greenhouse、Lever 和 Ashby。
+- [ ] 用选定的简历填充可识别字段。
+- [ ] 附上为该申请选定的具体简历和求职信。
+- [ ] 对反复出现的问题提供已保存回答，并询问未解决的字段。
+- [ ] AI 起草为可选项，并标明所填回答来自哪里。
+- [ ] 只在验证过支持的情况下处理多页表单和自定义控件。
+- [ ] 显示已填字段、跳过字段、错误和当前文档版本。
+- [ ] 对不支持的表单保留可复制回答和手动文档下载。
+- [ ] 首版把最终提交始终留给用户控制。
 
-**Acceptance criteria**
+**验收标准**
 
-- Filling a form never independently submits it or marks an application successfully sent.
-- Wrong or unavailable document uploads produce a visible failure rather than silently using another resume.
-- Unknown work authorization and sensitive questions require explicit answers.
-- Unsupported controls and account/captcha steps have clear manual handoffs.
-- Mobile has an equivalent supported flow; platform limits are resolved before claiming parity.
+- 填充表单绝不自行提交，也不把申请标为已成功发送。
+- 文档上传错误或不可用时给出可见失败，而不是悄悄改用另一份简历。
+- 工作授权和敏感问题等未知项需要用户明确回答。
+- 不支持的控件及账号/验证码步骤要有清晰的人工接管。
+- 移动端有对等的受支持流程；宣称一致前先解决平台限制。
 
-**Dependencies:** APP-02, APP-05, and evaluation of mobile browser integration. Native integration may require a store build.
+**依赖**：APP-02、APP-05 以及移动端浏览器集成评估。原生集成可能需要商店构建。
 
-## APP-07: Better discovery setup and explainable triage
+## APP-07：更好的职位发现设置与可解释筛选
 
-**Current behavior:** scheduled discovery, URL normalization, duplicate suppression, posting validation, notifications, and optional emails already exist. Current match chips primarily reflect preference phrases.
+**现状**：定时发现、URL 规范化、去重、启事校验、通知和可选邮件都已存在。当前的匹配标签主要反映偏好短语。
 
-**Scope**
+**范围**
 
-- [ ] Suggest editable target roles from the user's resume and enabled Knowledge when AI is available.
-- [ ] Keep manual target roles and search preferences available without AI.
-- [ ] Explain why a role appeared and which preferences it matches.
-- [ ] Distinguish keyword overlap, preference matching, and AI fit assessment.
-- [ ] Surface posting source, freshness, and unknown salary or workplace information.
-- [ ] Improve track, dismiss, and bulk-triage actions without losing existing deduplication.
-- [ ] Make recurring search setup, cadence, notifications, provider requirements, and failures easy to understand.
+- [ ] 有 AI 时，根据用户简历和已启用的 Knowledge 建议可编辑的目标职位。
+- [ ] 没有 AI 时仍保留手工目标职位和搜索偏好。
+- [ ] 说明某职位为何出现、匹配了哪些偏好。
+- [ ] 区分关键词重合、偏好匹配和 AI 契合度评估。
+- [ ] 展示启事来源、新鲜度，以及未知的薪资或办公方式信息。
+- [ ] 改进跟踪、忽略和批量筛选操作，同时不丢掉现有去重。
+- [ ] 让定时搜索设置、频率、通知、服务商要求和失败原因易于理解。
 
-**Acceptance criteria**
+**验收标准**
 
-- Users can revise suggested roles before a search or schedule uses them.
-- Missing salary and workplace details remain unknown rather than being guessed.
-- Discovery does not automatically apply to found jobs.
-- Dismissed and already tracked results remain suppressed according to existing semantics.
-- Results identify their source and do not imply guaranteed freshness or completeness.
+- 搜索或定时任务使用建议职位前，用户可以修改它们。
+- 缺失的薪资和办公方式保持未知，不猜测。
+- 发现功能不会自动投给找到的职位。
+- 已忽略和已跟踪的结果继续按现有语义被抑制。
+- 结果标明来源，不暗示一定新鲜或完整。
 
-## APP-08: Coach feedback and progress sharing
+## APP-08：教练反馈与进度分享
 
-**Scope to validate**
+**待验证的范围**
 
-- [ ] Owner-controlled sharing of a selected resume for feedback.
-- [ ] Read-only access and comments as distinct permissions.
-- [ ] Optional sharing of selected application progress without exposing all career data.
-- [ ] Revocable links, clear shared-data boundaries, and an activity history.
-- [ ] Expiry or version binding where feedback or approval depends on a particular document.
+- [ ] 由所有者控制的、针对选定简历的反馈分享。
+- [ ] 只读访问与评论作为不同权限。
+- [ ] 可选分享部分申请进度，不暴露全部职业数据。
+- [ ] 可撤销链接、清晰的共享数据边界和活动历史。
+- [ ] 反馈或审批依赖特定文档时，支持过期或版本绑定。
 
-**Acceptance criteria for a pilot**
+**试点验收标准**
 
-- Owner can see what is shared, with whom, and revoke access.
-- Unshared applications, Knowledge, profile answers, and provider credentials remain inaccessible.
-- Comments do not mutate the owner's documents automatically.
-- Feedback identifies the document version reviewed.
+- 所有者能看到分享了什么、分享给谁，并能撤销访问。
+- 未分享的申请、Knowledge、个人资料回答和服务商凭据保持不可访问。
+- 评论不会自动修改所有者的文档。
+- 反馈标明被评审的文档版本。
 
-Validate needs with career coaches, helpers, nonprofits, or university services before committing to operator workspaces. Determine whether they need feedback, editing, reporting, or delegated applications; these require different permissions.
+在承诺运营方 workspace 之前，先向职业教练、助人者、公益组织或大学就业服务验证需求。搞清楚他们需要的是反馈、编辑、汇报还是代为投递；这些需要不同权限。
 
-## Conditional and deferred opportunities
+## 有条件与推迟的机会
 
-### APP-09: Direct ATS feeds and broader discovery coverage
+### APP-09：ATS 直连数据源与更广的发现覆盖
 
-Evaluate direct employer career feeds only after measuring gaps in current search results. A feed adapter also needs employer discovery, normalization, duplicate handling, freshness checks, and maintenance.
+只有在衡量当前搜索结果的缺口之后，才评估雇主招聘源的直连。数据源适配器还需要雇主发现、规范化、重复处理、新鲜度检查和维护。
 
-- [ ] Compare current search providers against a fixed set of queries, regions, and known open postings.
-- [ ] Identify specific coverage or freshness deficits.
-- [ ] Add feed adapters only where measured gains justify their continuing cost.
-- [ ] Keep retrieval behind existing provider/domain boundaries.
+- [ ] 用固定的查询、地区和已知开放启事集对比当前搜索服务商。
+- [ ] 找出具体的覆盖或新鲜度不足。
+- [ ] 只在实测收益足以覆盖持续成本时添加数据源适配器。
+- [ ] 抓取逻辑保持在现有服务商/域名边界之后。
 
-### APP-10: Multi-client operator workspaces
+### APP-10：多客户运营方 workspace
 
-Revisit if APP-08 demonstrates demand for applying on behalf of multiple people.
+如果 APP-08 证明存在代多人投递的需求，则重新审视。
 
-- [ ] Separate client resumes, applications, profiles, and searches.
-- [ ] Model membership, permissions, actor versus owner, and audit history.
-- [ ] Consider ranking a posting across a client roster.
-- [ ] Add explicit client approval of exact documents and answers.
-- [ ] Invalidate approval when approved material changes.
-- [ ] Support revocable client reports and appropriate export/deletion controls.
-- [ ] Enforce permissions consistently across web, mobile, API, MCP, and background work.
+- [ ] 分离客户的简历、申请、个人资料和搜索。
+- [ ] 建模成员身份、权限、操作者与所有者、审计历史。
+- [ ] 考虑按客户名册对某条启事排序。
+- [ ] 增加客户对具体文档和回答的明确批准。
+- [ ] 批准内容变化后使批准失效。
+- [ ] 支持可撤销的客户报告以及相应的导出/删除控制。
+- [ ] 在 Web、移动端、API、MCP 和后台工作中统一执行权限。
 
-This is a new ownership model. Multiple resumes or shared login credentials do not provide equivalent isolation or delegation.
+这是一套新的归属模型。多份简历或共享登录凭据并不能提供同等的隔离或委派。
 
-### APP-11: Hosted background application execution
+### APP-11：托管的后台申请执行
 
-Defer until user-triggered browser assistance has demonstrated demand and reliable behavior.
+推迟到用户触发的浏览器辅助证明有需求且行为可靠之后再议。
 
-- [ ] Evaluate operating cost, hosting compatibility, support workload, and site maintenance.
-- [ ] Consider an optional external executor behind stable contracts rather than coupling browsers to the core server.
-- [ ] Define per-application authority, cancellation, timeouts, duplicate prevention, and manual handoffs.
-- [ ] Distinguish attempted, submitted, failed, and unknown outcomes using reliable confirmation.
-- [ ] Preserve the actual document versions and answers used in each run.
-- [ ] Evaluate autonomous discovery-to-submission separately from background execution of a user-selected job.
+- [ ] 评估运营成本、托管兼容性、支持工作量和站点维护。
+- [ ] 考虑用稳定契约之后的独立外部执行器，而不是把浏览器耦合到核心服务器。
+- [ ] 定义逐次申请授权、取消、超时、防重复和人工接管。
+- [ ] 用可靠确认区分已尝试、已提交、失败和未知结果。
+- [ ] 保留每次运行实际使用的文档版本和回答。
+- [ ] 把自主发现到提交与用户选定职位的后台执行分开评估。
 
-Do not assume a high match score authorizes submission or that retrying a failed browser step cannot create a duplicate application.
+不要假定高匹配分数就授权提交，也不要假定重试失败的浏览器步骤不会创建重复申请。
 
-### APP-12: Funded hosted AI service
+### APP-12：由服务方出资的托管 AI
 
-Administrator-provided AI already exists. The opportunity is easier onboarding and sustainable funding, not another provider integration.
+管理员提供的 AI 已经存在。机会在于更顺畅的上手和可持续的资金，而不是再接一个服务商。
 
-- [ ] Improve explanation and discovery of existing administrator-provided AI.
-- [ ] Evaluate actual provider cost, abuse controls, usage limits, and support before funding public access.
-- [ ] Keep personal-provider and self-hosted use viable.
-- [ ] Make any future billing or usage model explicit and avoid restricting existing free core functionality.
+- [ ] 改进对现有管理员提供 AI 的说明和发现。
+- [ ] 在资助公开访问前，评估真实服务商成本、滥用控制、使用限制和支持负担。
+- [ ] 保持个人服务商和自托管用法可用。
+- [ ] 未来任何计费或使用模式都要明确，且不能限制现有免费核心功能。
 
-Credit subscriptions and funded inference require a separate business and sustainability decision.
+额度订阅和付费推理需要单独做商业与可持续性决策。
 
-## Cross-cutting implementation requirements
+## 跨领域的实施要求
 
-- [ ] Deliver matching user-facing behavior on web and native mobile in the same change.
-- [ ] Preserve backward-compatible APIs for older mobile binaries and existing integrations.
-- [ ] Put schemas and shared logic in existing workspace packages; keep feature UI in its owning app.
-- [ ] Keep document rendering and browser automation separate.
-- [ ] Enforce resource ownership and delegated permissions in API services, including all API/MCP entry points.
-- [ ] Preserve explicit AI context controls and disclose the provider receiving data.
-- [ ] Include new records in appropriate account export and deletion flows.
-- [ ] Preserve submitted snapshots when profiles, answers, or documents later change.
-- [ ] Support keyboard, screen-reader, localized, and narrow-screen workflows.
-- [ ] Add Lingui strings and update mapped guides and fictional screenshots with feature changes.
-- [ ] Ship mobile changes as a store build through the mobile release workflow (there are no OTA updates).
-- [ ] Run affected typechecks/tests, package boundaries, lint, formatting, and runtime/build checks appropriate to implementation.
+- [ ] 在同一次改动里为 Web 和原生移动端交付匹配的用户可见行为。
+- [ ] 为旧移动客户端和现有集成保留向后兼容的 API。
+- [ ] schema 与共享逻辑放在现有 workspace 包中；功能 UI 留在归属应用里。
+- [ ] 文档渲染与浏览器自动化保持分离。
+- [ ] 在 API 服务中（包括所有 API/MCP 入口）执行资源归属和委派权限校验。
+- [ ] 保留明确的 AI 上下文控制，并披露接收数据的服务商。
+- [ ] 把新记录纳入相应的账号导出和删除流程。
+- [ ] 个人资料、回答或文档日后变化时保留已提交快照。
+- [ ] 支持键盘、屏幕阅读器、本地化和窄屏工作流。
+- [ ] 随功能变化添加 Lingui 字符串，并更新映射指南和虚构截图。
+- [ ] 移动端改动通过移动端发布流程以商店构建发布（没有 OTA 更新）。
+- [ ] 运行受影响的类型检查/测试、包边界、lint、格式化，以及适合该实现的运行时/构建检查。
 
-## Validation plan
+## 验证计划
 
-Use synthetic career histories and controlled forms for initial evaluation. Real employer submissions are unnecessary for these checks.
+初期评估用合成职业经历和受控表单。这些检查不需要真实向雇主提交。
 
-| Area                | Evidence to collect                                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Profile and answers | Time spent on repeated forms; correction rate; handling of stale and employer-specific answers                    |
-| Tailoring           | Unsupported claims; changed names, dates, and figures; review effort; usefulness across professions and languages |
-| Preparation         | Completion of one job's documents and answers; correct selected versions; accurate submission snapshots           |
-| Posting capture     | Field accuracy; duplicate handling; session-data exclusion; mobile import equivalence                             |
-| Autofill            | Field correctness; correct attached documents; unsupported controls; handoffs; absence of unintended submission   |
-| Discovery           | Valid open postings; freshness; duplicates; preference relevance; retrieval/provider cost                         |
-| Collaboration       | Useful feedback tasks; permission boundaries; revocation; demand for broader delegation                           |
+| 领域       | 要收集的证据                                                         |
+| ---------- | -------------------------------------------------------------------- |
+| 资料与回答 | 重复填写耗时；修正率；陈旧回答和雇主专用回答的处理                   |
+| 定制       | 无依据的声明；变更的姓名、日期和数字；评审投入；跨职业和语言的有用性 |
+| 准备       | 单个职位的文档与回答是否齐全；选定的版本是否正确；提交快照是否准确   |
+| 启事采集   | 字段准确率；重复处理；会话数据排除；移动端导入是否对等               |
+| 自动填充   | 字段正确性；附加文档是否正确；不支持的控件；人工接管；无意外提交     |
+| 发现       | 有效的开放启事；新鲜度；重复；偏好相关性；抓取/服务商成本            |
+| 协作       | 有用的反馈任务；权限边界；撤销；对更广委派的需求                     |
 
-Set release thresholds after baseline measurement. Higher match scores and vendor feature counts are not substitutes for measured user benefit. Use voluntary research or opt-in measurement consistent with the 职页 privacy commitments.
+在基线测量之后再设定发布阈值。更高的匹配分数和厂商功能数量不能替代实测的用户收益。使用自愿调研或选择加入的测量方式，并遵守职页的隐私承诺。
 
-## Suggested implementation sequence
+## 建议的实施顺序
 
-1. APP-01 and APP-02: shared profile and reviewed answer reuse, available inside Apply on web and mobile.
-2. APP-03 and APP-04: consistent tailoring and a coherent preparation path using existing editors and snapshots.
-3. APP-05: posting capture with equivalent mobile sharing/import.
-4. APP-06: narrow, user-triggered form filling; APP-07: discovery improvements using the current scheduler.
-5. APP-08: limited coach collaboration pilot.
-6. Revisit APP-09 through APP-12 only after their stated validation work.
+1. APP-01 与 APP-02：共享个人资料和已审阅回答的复用，在 Web 和移动端的 Apply 中可用。
+2. APP-03 与 APP-04：用现有编辑器和快照实现一致定制与连贯的准备路径。
+3. APP-05：启事采集，并具备对等的移动端分享/导入。
+4. APP-06：窄范围、用户触发的表单填充；APP-07：用当前调度器改进发现。
+5. APP-08：有限的教练协作试点。
+6. 只有在 APP-09 至 APP-12 所述的验证工作完成后才重新审视。
 
-First useful deliverable: save a reviewed answer from one application, reuse it on another, and preserve both applications' submitted answers independently.
+首个有用的交付物：从一次申请中保存一条已审阅回答，在另一次申请中复用，并让两次申请提交时的回答各自独立保留。

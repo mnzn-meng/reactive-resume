@@ -234,17 +234,6 @@ export const applicationDto = {
 		output: z.string().describe("The ID of the created application."),
 	},
 
-	// Bulk create from a CSV import. Each item is a create input; company/role required per item.
-	import: {
-		input: z.object({
-			items: z
-				.array(createInputSchema.extend({ applicationDate: timelineDateSchema.optional() }))
-				.min(1)
-				.max(500),
-		}),
-		output: z.object({ imported: z.number() }),
-	},
-
 	update: {
 		input: editableSchema.partial().extend({
 			...documentFilesShape,

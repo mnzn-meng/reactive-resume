@@ -9,9 +9,6 @@ vi.mock("@/features/applications/components/calendar-view", () => ({ Application
 vi.mock("@/features/applications/components/export-applications-sheet", () => ({
 	ExportApplicationsSheet: () => null,
 }));
-vi.mock("@/features/applications/components/import-applications-sheet", () => ({
-	ImportApplicationsSheet: () => null,
-}));
 vi.mock("@/features/applications/components/insights-view", () => ({
 	ApplicationInsights: () => null,
 	InsightsSkeleton: () => null,

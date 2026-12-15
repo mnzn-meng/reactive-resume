@@ -1,15 +1,11 @@
-# Issue tracker
+# 工单系统
 
-Planned work lives in **Linear**, team **职页** (key `RX`): tickets are `RX-<n>`, the spec is the issue
-description plus its comments and attachments. Public bug reports and feature requests arrive as **GitHub issues** on
-`reactive-resume/reactive-resume`; use `gh issue view <n> --comments` for those.
+计划中的工作放在 **Linear**，团队 **职页**（key `RX`）：工单是 `RX-<n>`，规范是 issue 描述及其评论和附件。公开的错误报告与功能建议通过 `reactive-resume/reactive-resume` 上的 **GitHub issues** 进入；用 `gh issue view <n> --comments` 查看。
 
-## Read and write Linear tickets
+## 读写 Linear 工单
 
-- **Claude Code** with the Linear connector: `get_issue` (description), `list_comments` (discussion; `get_issue`
-  omits it), `get_attachment`, `extract_images` for embedded screenshots, `save_comment`, `save_issue`.
-- **Shell or Codex**: the Composio CLI. Several Linear accounts are connected, so always pass `--account`; the alias
-  and workspace IDs are in the maintainer's private notes at `~/Projects/reactive-resume-private/ops/linear.md`.
+- **Claude Code** 配合 Linear connector：`get_issue`（描述）、`list_comments`（讨论；`get_issue` 不含）、`get_attachment`、`extract_images`（内嵌截图）、`save_comment`、`save_issue`。
+- **Shell 或 Codex**：用 Composio CLI。连接了多个 Linear 账号，所以始终传 `--account`；别名和工作区 ID 在维护者私有记录 `~/Projects/reactive-resume-private/ops/linear.md` 中。
 
 ```sh
 composio execute LINEAR_RUN_QUERY_OR_MUTATION --account <alias> -d '{
@@ -18,28 +14,25 @@ composio execute LINEAR_RUN_QUERY_OR_MUTATION --account <alias> -d '{
 }'
 ```
 
-`issue(id:)` accepts the `RX-<n>` identifier. Comment with `commentCreate(input: { issueId, body })`, where `issueId`
-is the issue's UUID from the query above. Large Composio results are written to a file whose path is in the response.
+`issue(id:)` 接受 `RX-<n>` 标识符。用 `commentCreate(input: { issueId, body })` 评论，其中 `issueId` 是上面查询得到的 issue UUID。Composio 的大结果会写入一个文件，路径在响应中给出。
 
-## States
+## 状态
 
-| State       | Meaning                                                       |
-| ----------- | ------------------------------------------------------------- |
-| Backlog     | Not scheduled.                                                |
-| Todo        | Scheduled, nobody working on it.                              |
-| In Progress | Someone owns it and is working on it.                         |
-| In Review   | A pull request is open and under review.                      |
-| Done        | Merged to `main`.                                             |
-| Canceled    | Won't be done. `Duplicate` marks a ticket covered by another. |
+| 状态        | 含义                                       |
+| ----------- | ------------------------------------------ |
+| Backlog     | 未排期。                                   |
+| Todo        | 已排期，无人开始。                         |
+| In Progress | 有人负责并正在做。                         |
+| In Review   | 已有 pull request 正在评审。               |
+| Done        | 已合并到 `main`。                          |
+| Canceled    | 不会做。`Duplicate` 表示已有其他工单覆盖。 |
 
-## Labels
+## 标签
 
-- **Type**: `Bug`, `Feature`, `Improvement`.
-- **Owner agent**: `Claude`, `Codex` or `DeepSeek` marks which agent thread owns the ticket. Leave tickets labelled for
-  another agent alone unless the owner reassigns them; coordinate through Linear comments.
+- **类型**：`Bug`、`Feature`、`Improvement`。
+- **负责 agent**：`Claude`、`Codex` 或 `DeepSeek` 表示哪个 agent 线程负责该工单。除非所有者重新指派，不要动标给其他 agent 的工单；通过 Linear 评论协调。
 
-## Conventions
+## 约定
 
-- Branch: `feature/rx-<n>` (Linear's `branchName`). Mention `RX-<n>` in the pull request body.
-- Ticket notes (delivery logs, handoffs, review results, evidence) go on the Linear issue as comments, never into files
-  in this repository. Durable knowledge that outlives the ticket goes in `.agents/docs/` (see its `README.md`).
+- 分支：`feature/rx-<n>`（Linear 的 `branchName`）。在 pull request 正文里提及 `RX-<n>`。
+- 工单记录（交付日志、交接、评审结果、证据）写在 Linear issue 的评论中，绝不写进本仓库文件。比工单更长期的知识放进 `.agents/docs/`（见其 `README.md`）。

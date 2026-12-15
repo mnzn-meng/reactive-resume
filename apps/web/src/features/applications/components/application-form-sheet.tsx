@@ -36,7 +36,8 @@ import { orpc } from "@/libs/orpc/client";
 
 // Preset source suggestions surfaced via a <datalist>; the field itself stays free-text. Brands keep their names, the
 // rest read in the interface language, the same way the field's label does.
-const sourceOptions = () => [t`LinkedIn`, t`Indeed`, t`Company Website`, t`Referral`, t`Recruiter`, t`Other`];
+const sourceOptions = () => [t`Company Website`, t`Referral`, t`Recruiter`, t`Other`];
+const locationOptions = () => [t`Remote`, t`Hybrid`, t`In-office`];
 // Mirrors the server-side cap on `applications.ai.autofill`.
 const MAX_JOB_DESCRIPTION_CHARS = 20_000;
 // ponytail: a paste shorter than this is a snippet, not a posting — don't burn an AI call on it.
@@ -381,9 +382,9 @@ export function ApplicationFormSheet({ open, onOpenChange, application: requeste
 										onChange={(event) => set("location", event.target.value)}
 									/>
 									<datalist id="application-locations">
-										<option value="Remote" />
-										<option value="Hybrid" />
-										<option value="In-office" />
+										{locationOptions().map((option) => (
+											<option key={option} value={option} />
+										))}
 									</datalist>
 								</>
 							)}
@@ -401,7 +402,7 @@ export function ApplicationFormSheet({ open, onOpenChange, application: requeste
 										id={id}
 										value={form.source}
 										list="application-sources"
-										placeholder={t`LinkedIn, Referral…`}
+										placeholder={t`Company Website, Referral…`}
 										onChange={(event) => set("source", event.target.value)}
 									/>
 									<datalist id="application-sources">

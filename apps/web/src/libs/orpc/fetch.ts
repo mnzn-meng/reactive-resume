@@ -52,7 +52,7 @@ export async function rpcFetch(
 			size: body.byteLength,
 		}),
 	});
-	// Docker has no staging endpoint; send large bodies directly from now on.
+	// This host has no staging endpoint; send large bodies directly from now on.
 	if (prepared.status === 404) {
 		stagingUnavailable = true;
 		return sendDirect();

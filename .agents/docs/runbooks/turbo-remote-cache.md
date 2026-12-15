@@ -1,38 +1,21 @@
-# Turbo remote cache
+# Turbo 远程缓存
 
-Main-branch CI and Docker builds share Turbo task results through Vercel Remote Cache. Vercel deployments
-of the same team use it automatically. Pull requests keep only the Actions cache, which restores main's latest
-results, so nothing they build reaches a published image or a Vercel deployment.
+main 分支的 CI 通过 Vercel Remote Cache 共享 Turbo 任务结果。同一团队的 Vercel 部署会自动使用它。Pull request 只用 Actions 缓存，恢复 main 的最新结果，因此它们构建的内容不会进入已发布的部署。
 
-## Setup
+## 配置
 
-1. In the Vercel team that owns the deployment: Settings → Build and Deployment → OIDC Policies for CLI Access →
-   add a Turborepo CLI policy with a custom issuer and claims. A GitHub-preset policy rejected this repository's
-   tokens with `Not authorized.`: the repository uses GitHub's immutable OIDC subject, so `sub` carries owner and
-   repository IDs instead of names.
-   - Issuer: `https://token.actions.githubusercontent.com`
-   - Audience: `https://github.com/reactive-resume` (GitHub's default; the action requests none)
-   - Claim `sub`: `repo:reactive-resume@245328954/reactive-resume@249995750:ref:refs/heads/main`, which also limits
-     tokens to main-branch runs
-2. Add the repository variable `TURBO_TEAM` with the team slug (`gh variable set TURBO_TEAM --body <slug>`).
+1. 在拥有部署的 Vercel 团队中：Settings → Build and Deployment → OIDC Policies for CLI Access → 添加带自定义 issuer 和 claims 的 Turborepo CLI 策略。GitHub 预设策略曾以 `Not authorized.` 拒绝本仓库的 token：仓库使用 GitHub 不可变的 OIDC subject，`sub` 带的是 owner 和 repository 的 ID，而不是名称。
+   - Issuer：`https://token.actions.githubusercontent.com`
+   - Audience：`https://github.com/reactive-resume`（GitHub 默认值；action 不请求其他值）
+   - Claim `sub`：`repo:reactive-resume@245328954/reactive-resume@249995750:ref:refs/heads/main`，也把 token 限制在 main 分支运行
+2. 添加仓库变量 `TURBO_TEAM`，值为团队 slug（`gh variable set TURBO_TEAM --body <slug>`）。
 
-No secret is stored: `vercel/setup-turborepo-remote-cache-action` exchanges each job's GitHub OIDC token for a
-short-lived Turbo token and revokes it when the job ends. Without `TURBO_TEAM`, or on a ref the policy doesn't
-match, the step is skipped or fails softly and builds run as before.
+不存储任何密钥：`vercel/setup-turborepo-remote-cache-action` 把每个 job 的 GitHub OIDC token 换成短期 Turbo token，并在 job 结束时撤销。没有 `TURBO_TEAM` 或 ref 不匹配策略时，该步骤会跳过或软失败，构建照常运行。
 
-## Where it applies
+## 适用范围
 
-- `ci.yml` test job, push events only (main): unit `test:ci`, typecheck and the browser suite's build.
-- `docker-publish.yml` build job: the token reaches the image build as the `TURBO_TOKEN` BuildKit secret, never a
-  build arg, because published provenance records build args. `TURBO_TEAM` is an ordinary build arg.
+- `ci.yml` 的 test job，仅 push 事件（main）：单元测试 `test:ci`、类型检查和浏览器套件的构建。
 
-## Keeping hashes equal
+## 保持哈希一致
 
-A Docker build only reuses checkout results when Turbo computes the same task hashes in both places. The
-Dockerfile restores what `turbo prune` changes or drops: the original root `package.json`, `.gitignore` (without
-it, Turbo hashes `node_modules/.bin` links), and the `globalDependencies` files. Check after changing `turbo.json`
-globals or the Dockerfile's builder stage: compare `pnpm exec turbo run build --filter=web --filter=server
---dry=json` task hashes from a checkout with the same command run in the builder stage.
-
-The build task hashes the root `package.json` because web and server embed its version; without it, a release
-commit that only bumps the version would restore the previous build.
+构建版本由根 `package.json` 参与哈希，因为 web 和 server 都嵌入了它的版本号；没有它，只升版本的发布提交会恢复上一次的构建结果。

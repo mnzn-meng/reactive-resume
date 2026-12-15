@@ -7,12 +7,11 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createDefaultApplicationLanes } from "@zhiye/schema/applications/lanes";
-import { ImportApplicationsSheet } from "./import-applications-sheet";
 import { ManageLanesSheet } from "./manage-lanes-sheet";
 
-const api = vi.hoisted(() => ({ reorder: vi.fn(), import: vi.fn(), create: vi.fn(), invalidate: vi.fn() }));
+const api = vi.hoisted(() => ({ reorder: vi.fn(), invalidate: vi.fn() }));
 vi.mock("@/libs/orpc/client", () => ({
-	client: { applications: { lanes: { reorder: api.reorder, create: api.create }, import: api.import } },
+	client: { applications: { lanes: { reorder: api.reorder } } },
 	orpc: {
 		applications: {
 			lanes: {
@@ -88,34 +87,4 @@ it("keeps the same handle focused through pending saves and announces successive
 		expect(screen.getAllByRole("button", { name: /^Reorder / })[position - 1]).toBe(handle);
 		expect(handle).toHaveFocus();
 	}
-});
-it("offers every CSV stage, defaults aliases and new stages, and imports redirected categories", async () => {
-	api.create.mockResolvedValue({
-		revision: 1,
-		lanes: [
-			...createDefaultApplicationLanes(),
-			{ ...createDefaultApplicationLanes()[3], id: "take-home", label: "Take-home", systemKey: null },
-		],
-	});
-	api.import.mockResolvedValue({ imported: 3 });
-	show(<ImportApplicationsSheet open onOpenChange={() => {}} />);
-	fireEvent.click(screen.getByRole("button", { name: "Paste rows instead" }));
-	fireEvent.change(screen.getByRole("textbox", { name: /CSV data/ }), {
-		target: { value: "Company,Role,Status\nA,Designer,Phone screen\nB,Designer,Rejected\nC,Designer,Take-home" },
-	});
-	const phone = screen.getByRole("combobox", { name: "Stage Phone screen goes to" });
-	expect(phone).toHaveValue("screening");
-	expect(screen.getByRole("combobox", { name: "Stage Rejected goes to" })).toHaveValue("closed");
-	expect(screen.getByRole("combobox", { name: "Stage Take-home goes to" })).toHaveValue("new");
-	fireEvent.change(phone, { target: { value: "interview" } });
-	fireEvent.change(screen.getByRole("combobox", { name: "What Take-home counts as" }), {
-		target: { value: "interview" },
-	});
-	fireEvent.click(screen.getByRole("button", { name: "Import 3 applications" }));
-	await waitFor(() => expect(api.import).toHaveBeenCalled());
-	expect(api.import.mock.calls[0]?.[0].items).toEqual([
-		{ company: "A", role: "Designer", status: "interview", laneId: "interview" },
-		{ company: "B", role: "Designer", status: "closed", closedReason: "not-selected", laneId: "closed" },
-		{ company: "C", role: "Designer", status: "interview", laneId: "take-home" },
-	]);
 });

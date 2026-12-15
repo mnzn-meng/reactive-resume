@@ -3,61 +3,61 @@ name: fill-translations
 description: Fill missing 职页 translations across all configured web and mobile locales using parallel subagents, then prove catalog completeness. Use for “fill translations”, “complete translations”, missing locale strings, or a request to ensure translations are complete before release. Cover existing gaps unrelated to the current task unless the user explicitly narrows scope. Do not activate for ordinary prose translation or a read-only audit that forbids edits.
 ---
 
-# Fill translations
+# 补齐翻译
 
-Finish every active catalog entry, including older gaps outside the current feature. Preserve existing translations and unrelated work. Technical completeness and linguistic quality are separate claims.
+补全所有生效 catalog 条目，包括本次功能之外的历史缺口。保留已有翻译和无关改动。技术完整性与语言质量是两件事，分开陈述。
 
-Run from the 职页 checkout root. Follow its `AGENTS.md`, command wrappers, and current package scripts. Commands below match its Lingui 6 workflow; inspect installed `--help` if flags change. Use existing dependencies; no translation service or new dependency is required.
+在职页检出根目录运行。遵循其 `AGENTS.md`、命令包装脚本和当前包脚本。下列命令对应其 Lingui 6 工作流；参数有变化时查看已安装命令的 `--help`。使用现有依赖，不需要翻译服务或新依赖。
 
-## Establish the baseline
+## 建立基线
 
-1. Read `GLOSSARY.md` at the repository root (it is not in this skill folder), the web app's `lingui.config.ts`, and relevant package scripts. Derive locales, source locale, and pseudo-locale from current config rather than a fixed locale count. Currently `zu-ZA` is a generated pseudo-locale, not Zulu translation work.
-2. Capture `git status --short` and the initial diff. Save copies of catalog bytes outside the checkout so preservation checks compare against current work, not `HEAD`. Record pre-existing compiled locale files too. Keep staged/unstaged changes intact; no reset, checkout, clean, commit, push, or release unless separately requested.
-3. Extract all source strings in both apps before dispatching workers, and before any build: production bundles drop source text, so a build from stale catalogs shows raw message IDs.
+1. 读仓库根的 `GLOSSARY.md`（不在本技能目录）、web 应用的 `lingui.config.ts` 和相关包脚本。从当前配置推导语言列表、源语言和伪语言，不要按固定数量判断。当前 `zu-ZA` 是生成的伪语言，不是祖鲁语翻译工作。
+2. 记录 `git status --short` 和初始 diff。把 catalog 字节副本保存到检出目录之外，让保留性检查对比当前工作而非 `HEAD`。同时记录已有的编译 locale 文件。保留暂存/未暂存改动；除非另有要求，不 reset、checkout、clean、commit、push 或发布。
+3. 派发 worker 之前、任何构建之前，先提取两个应用的所有源字符串：生产打包会丢掉源文本，用陈旧 catalog 构建会显示原始 message ID。
 
    ```sh
    pnpm lingui:extract
    ```
 
-   It runs web, then mobile, then `pdf:translations`. Web's script cleans obsolete entries and overwrites the source locale from source messages; mobile's script also seeds empty entries from web. These extraction changes are expected. Compare preservation of active nonempty target translations against the post-extraction baseline.
+   它先跑 web，再跑 mobile，最后跑 `pdf:translations`。web 脚本清理过期条目并用源消息覆盖源语言；mobile 脚本还会用 web 填充空条目。这些提取改动是预期的。以提取后的基线为准，对比生效的非空目标翻译是否保留。
 
-4. Run both missing checks, capturing each exit code and verbose findings even when one fails:
+4. 运行两项缺失检查，即使其中一项失败也要记录各自的退出码和详细结果：
 
    ```sh
    pnpm --filter web exec lingui check missing --mode catalog --verbose
    pnpm --filter mobile exec lingui check missing --mode catalog --verbose
    ```
 
-   Redirect verbose output to a file and read counts or one locale at a time; the full log can exceed a million tokens. Inventory **all** missing entries by app and locale. Use installed `@lingui/format-po` through the owning workspace for structured inventory/edits; empty-line regexes misread multiline messages, headers, contexts, and obsolete entries. Keep msgid, context, translator comments, and source references with each work item. If no entries are missing, continue to verification without spawning translation workers.
+   把详细输出重定向到文件，按计数或逐语言读取；完整日志可能超过百万 token。按应用和语言盘点**所有**缺失条目。通过所属 workspace 使用已安装的 `@lingui/format-po` 做结构化盘点/编辑；空行正则会误读多行消息、头部、上下文和过期条目。每条工作项都要保留 msgid、context、译者注释和源码引用。若没有缺失条目，直接进入验证，不派发翻译 worker。
 
-## Translate in parallel
+## 并行翻译
 
-Complete web first, seed mobile again, then translate only remaining mobile gaps. This reuses shared strings and avoids duplicate or inconsistent work.
+先完成 web，再给 mobile 播种，然后只翻译 mobile 剩余缺口。这样复用共享字符串，避免重复和不一致。
 
-Assign disjoint whole locale files to workers. Keep a small bounded pool within available concurrency; balance by missing-entry count, group related locales where useful, and refill slots as workers finish. Never assign two writers to the same file, even for different messages. Give workers only missing messages plus relevant existing examples and source context instead of whole catalogs when possible.
+给 worker 分配互不重叠的整个语言文件。在可用并发范围内维持小而有限的 worker 池；按缺失条目数平衡，必要时把相关语言分组，worker 完成后补位。同一个文件绝不能有两个写入者，即使条目不同。尽可能只给 worker 缺失消息、相关已有示例和源码上下文，而不是整个 catalog。
 
-Use the environment's delegated-task tools. In T3 Code, inspect `orchestrator_capabilities` and use `delegate_task` when inherited model options require it; preserve the current provider/model/options unless the user requests another selection. Use shared-checkout tasks for disjoint files: worktrees start from committed state and can omit current uncommitted source/catalog changes. Use native subagents where supported and appropriate. If delegation is unavailable, complete the same inventory sequentially and disclose that limitation. Do not create ordinary top-level conversations.
+使用环境中的委派任务工具。在 T3 Code 中检查 `orchestrator_capabilities`，继承的模型选项需要时用 `delegate_task`；除非用户要求换选，保留当前 provider/模型/选项。对互不重叠的文件使用共享检出任务：worktree 从已提交状态开始，可能缺少当前未提交的源码/catalog 改动。在支持且合适的地方使用原生 subagent。如果无法委派，就按顺序完成同样的盘点，并如实说明限制。不要创建普通的顶层对话。
 
-Give each worker this brief, substituting exact paths and entries:
+给每个 worker 下面的简报，并替换成确切路径和条目：
 
-> Fill only empty active target translations in these owned files: [paths]. Work from this post-extraction inventory: [entries/counts]. Read the repository-root `GLOSSARY.md`, existing locale terminology, comments, and referenced UI when meaning is ambiguous. Translate natural interface language for each locale. Preserve IDs, contexts, source messages, existing nonempty translations, headers, references, and unrelated edits. Preserve named placeholders, ICU variable names/types, select keys, exact-number branches, `other` branches, plural `#`, numbered rich-text tag indexes/pairing, literal URLs/config identifiers, and brands. Adapt plural categories to the target language. Keep tags attached to their corresponding meaning when word order changes. Use the installed PO parser/serializer; review round-trip diffs. English copying is acceptable only for genuine shared words, brands, and literals, never to conceal a gap. You own translation edits only: no extraction, seeding, global formatting, compilation, commits, or cleanup. Other workers share this checkout. Return paths, filled counts, unresolved IDs, uncertainties, and checks actually run. Finish every assigned entry or identify the blocker; do not claim global completion.
+> 只补全这些归属文件中的空的目标翻译：[路径]。依据这份提取后的清单工作：[条目/计数]。含义不明时读仓库根的 `GLOSSARY.md`、现有语言术语、注释和引用的 UI。为每种语言翻译成自然的界面用语。保留 ID、context、源消息、已有非空翻译、头部、引用和无关改动。保留命名占位符、ICU 变量名/类型、select 键、精确数字分支、`other` 分支、复数 `#`、富文本标签的编号索引/配对、字面 URL/配置标识符和品牌。按目标语言调整复数类别。词序变化时让标签跟紧对应含义。使用已安装的 PO 解析/序列化工具；检查往返 diff。只有真正共用的词、品牌和字面量才可以照抄英文，绝不能借此掩盖缺口。你只负责翻译编辑：不做提取、播种、全局格式化、编译、提交或清理。其他 worker 共享这个检出。返回路径、填充计数、未解决 ID、不确定点和实际运行过的检查。完成全部分配条目，或说明阻塞原因；不要声称全局完成。
 
-The parent tracks completion against the inventory, reviews returned diffs/counts, and resolves failures. Worker summaries alone are insufficient evidence. Retry only failed files/entries; do not rerun successful batches.
+父 agent 按清单跟踪完成情况，复核返回的 diff/计数并解决失败。仅凭 worker 摘要不能算证据。只重试失败的文件/条目，不重跑成功批次。
 
-After every web worker finishes, seed once from the parent:
+每个 web worker 完成后，由父 agent 播种一次：
 
 ```sh
 pnpm --filter mobile exec node scripts/seed-locales.mjs
 pnpm --filter mobile exec lingui check missing --mode catalog --verbose
 ```
 
-Partition remaining mobile gaps into disjoint files and apply the same workflow. Existing nonempty mobile translations remain authoritative. Finish all workers before shared commands run.
+把 mobile 剩余缺口拆成互不重叠的文件，按同样流程处理。已有非空 mobile 翻译保持权威。所有 worker 完成后再运行共享命令。
 
-## Verify completion
+## 验证完成
 
-First run `pnpm locales:diff` (add `--base <ref>` for a base other than `origin/main`; it compares with the merge base). It parses every web and mobile catalog and fails on lost translations (nonempty became empty) and on placeholder, ICU argument or numbered-tag mismatches in new or changed translations, allowing plural forms the target language omits; it lists changed translations and counts new untranslated and removed messages. Do not write a one-off PO comparison script. Its base is committed history, so also confirm no extraction-era translation you saved in the baseline went missing. Review newly added messages against original source. A syntactically valid message can still omit a variable, so compilation alone is insufficient. Review glossary-sensitive wording and suspicious source-identical translations.
+先运行 `pnpm locales:diff`（base 不是 `origin/main` 时加 `--base <ref>`；它对比 merge base）。它解析所有 web 和 mobile catalog，发现翻译丢失（非空变空）以及新增或改动翻译中的占位符、ICU 参数或编号标签不匹配就失败，允许目标语言省略的复数形式；它列出改动翻译，统计新增未翻译和移除的消息。不要写一次性的 PO 对比脚本。它的 base 是已提交历史，所以还要确认基线中保存的提取期翻译没有丢失。对照原始源消息复核新增消息。语法合法的消息仍可能漏掉变量，仅编译不够。复核术语表敏感措辞和可疑的与源文相同的翻译。
 
-Run every gate below and record each result. These commands are for the **whole catalog**, not changed locales or changed source files:
+运行下面每一道关卡并记录结果。这些命令针对**整个 catalog**，不是改动语言或改动源文件：
 
 ```sh
 pnpm lingui:check
@@ -73,14 +73,14 @@ pnpm format:check
 git diff --check
 ```
 
-`lingui:check` (both apps' `check sync`, also run in CI) proves catalogs reflect current source; an old but fully filled catalog is insufficient. `--mode catalog` proves each target catalog is filled **before fallback**. Default missing checks and `compile --strict` allow fallback and cannot replace it. Compilation adds ICU syntax/bundle validation. The tooling test must actually execute its tests; zero tests is not proof.
+`lingui:check`（两个应用的 `check sync`，也在 CI 中运行）证明 catalog 反映当前源；陈旧但填满的 catalog 不算。catalog 模式的缺失检查证明每个目标 catalog 在回退**之前**已填满。默认缺失检查和 `compile --strict` 允许回退，不能替代它。编译增加 ICU 语法和打包校验。工具测试必须真的执行测试；零测试不算证据。
 
-Compilation writes locale `.js` files. Before compiling, back up existing output bytes and record absent output paths. After checking, restore pre-existing outputs to those exact bytes and remove only files created by this invocation. Preserve outputs that were already untracked. If another process changes an output during verification, preserve its change and report the conflict instead of overwriting it. Retain generated PDF section-title and Present-label changes, since those are maintained artifacts. Inspect final status/diff against the initial baseline.
+编译会写入 locale `.js` 文件。编译前备份现有输出字节并记录原本不存在的输出路径。检查后把已有输出恢复为完全相同的字节，只删除本次调用创建的文件。原本未跟踪的输出要保留。如果验证期间其他进程改动了输出，保留其改动并报告冲突，不要覆盖。保留生成的 PDF 分区标题和 Present 标签改动，它们是受维护的产物。对照初始基线检查最终 status/diff。
 
-If synchronization fails, inspect source drift and re-extract from the parent after workers finish, seed again, translate new gaps, and repeat affected gates. If missing checks fail, continue filling. Repair translation-introduced syntax/placeholder errors. Report unrelated pre-existing failures separately; do not change lint policy, fallback config, source strings, or locale lists to manufacture a pass. Never pipe away exit codes or treat a partial, timed-out, or unrun check as passing.
+同步失败时，检查源漂移，在 worker 结束后由父 agent 重新提取、再次播种、翻译新缺口并重复受影响的关卡。缺失检查失败就继续填充。修复翻译引入的语法/占位符错误。无关的既有失败单独报告；不要改 lint 策略、回退配置、源字符串或语言列表来制造通过。不要管道吞掉退出码，也不要把部分执行、超时或未运行的检查当作通过。
 
-Stop when all configured web and mobile catalogs are synchronized, all catalog-mode missing checks return zero, changed messages preserve their runtime structure, strict compilation and derived-artifact checks pass, and unrelated work remains intact. If a blocker prevents this, report exact outstanding app/locale/message counts and failed or unrun gates; do not claim completion.
+当所有配置的 web 和 mobile catalog 已同步、所有 catalog 模式缺失检查归零、改动消息保留运行时结构、严格编译和派生产物检查通过、无关工作完好时停止。若有阻塞，报告确切未完成的应用/语言/消息数量和失败或未运行的关卡；不要声称完成。
 
-## Report
+## 汇报
 
-Keep the handoff short: entries filled by app and locale count; final missing counts; commands/checks that passed or failed; unresolved linguistic uncertainty. State whether native-language review occurred. Mention parallelism only if workers actually ran. A clean catalog proves technical completeness, not native-language quality, browser/native behavior, deployment, or release readiness. Leave changes uncommitted unless asked otherwise.
+交接要简短：按应用和语言统计填充条目；最终缺失计数；通过或失败的 check/命令；尚未解决的语言不确定性。说明是否做过母语审阅。只有实际派发过 worker 才提并行。干净的 catalog 只证明技术完整性，不证明母语质量、浏览器/原生行为、部署或发布就绪。除非用户另有要求，保持改动未提交。

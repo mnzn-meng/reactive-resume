@@ -246,22 +246,6 @@ export const crudRouter = {
 		.output(applicationDto.create.output)
 		.handler(({ input, context }) => applicationService.create({ userId: context.user.id, ...input })),
 
-	import: protectedProcedure
-		.route({
-			method: "POST",
-			path: "/applications/import",
-			tags: ["Applications"],
-			operationId: "importApplications",
-			summary: "Bulk import applications",
-			description:
-				"Creates many applications at once from a parsed CSV. Each item requires company and role. Returns the number imported. Requires authentication.",
-			successDescription: "The number of applications imported.",
-		})
-		.input(applicationDto.import.input)
-		.use(resumeMutationRateLimit)
-		.output(applicationDto.import.output)
-		.handler(({ input, context }) => applicationService.importMany({ userId: context.user.id, items: input.items })),
-
 	update: protectedProcedure
 		.route({
 			method: "PUT",

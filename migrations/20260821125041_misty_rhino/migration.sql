@@ -11,7 +11,7 @@
 --
 -- Generic-OAuth providers configured with OAUTH_DISCOVERY_URL resolve their issuer from discovery
 -- at runtime, which is deployment-specific and cannot be known here. Those rows get the
--- `local:oauth:<id>` fallback; see docs/self-hosting/sso.mdx for the one-line UPDATE they need.
+-- `local:oauth:<id>` fallback; deployments using such a provider must map its issuer explicitly.
 
 ALTER TABLE "account" ADD COLUMN "issuer" text;--> statement-breakpoint
 

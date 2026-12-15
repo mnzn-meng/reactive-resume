@@ -1,19 +1,19 @@
-# Both app domains serve the public pages
+# 两个应用域名都提供公开页面
 
-Status: accepted (2026-10-26)
+状态：已接受（2026-10-26）
 
-职页 answers on `APP_URL` (`zhiye.example`) and an optional alias, `APP_ALIAS_URL` (`zy.example`). Every public page works on both without a redirect: resume web pages, the short link `/<username>`, the home page and marketing pages, and the API they call. A link that works on one domain works on the other, so people never meet "works here but not there". Share shows and copies the alias, the shorter address.
+职页同时在 `APP_URL`（`zhiye.example`）和可选别名 `APP_ALIAS_URL`（`zy.example`）上响应。所有公开页面在两个域名上都能直接使用、无需跳转：简历 Web 页面、短链 `/<username>`、首页与营销页，以及它们调用的 API。在一个域名上可用的链接在另一个上也可用，用户不会遇到“这里能用、那里不行”。分享功能展示并复制更短的别名地址。
 
-Sign-in and the editor (`/auth`, `/dashboard`, `/builder`, `/agent`) live on `APP_URL` only. On the alias, the server answers them with a 301 and the web app does the same for links followed inside it. Login cookies, passkeys and social sign-in callbacks belong to one domain.
+登录和编辑器（`/auth`、`/dashboard`、`/builder`、`/agent`）只在 `APP_URL` 上提供。在别名域名上，服务端用 301 跳转，Web 应用内部跟随的链接也做同样处理。登录 cookie、通行密钥和社交登录回调都属于同一个域名。
 
-## Considered options
+## 考虑过的方案
 
-- Alias redirects everything except `/<username>`: one address per page, but `zhiye.example/<username>` and `zy.example/<username>/<slug>` would behave differently.
-- Alias as the primary domain with 308s from `zhiye.example`: backlinks survive a 308, but `.cv` is a country-code domain search engines don't treat as generic, while `.me` is.
-- Full app on both domains: two sets of login cookies and passkey relying parties.
+- 别名除 `/<username>` 外全部跳转：每个页面只有一个地址，但 `zhiye.example/<username>` 与 `zy.example/<username>/<slug>` 行为会不同。
+- 别名作为主域名，`zhiye.example` 用 308 跳转：308 能保留外链权重，但 `.cv` 是国家代码顶级域，搜索引擎不像 `.me` 那样把它当作通用域名。
+- 两个域名都运行完整应用：会产生两套登录 cookie 和通行密钥依赖方。
 
-## Consequences
+## 影响
 
-- Canonical addresses always use `APP_URL`, so search engines index one copy of each page.
-- The alias host must point at the same server; no data or settings are per domain.
-- Custom domains are separate: they show only the owner's primary resume.
+- 规范地址始终使用 `APP_URL`，搜索引擎对每个页面只索引一份。
+- 别名主机必须指向同一台服务器；没有按域名区分的数据或设置。
+- 自定义域名是另一回事：它们只展示所有者简历的第一个版本。

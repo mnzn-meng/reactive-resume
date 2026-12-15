@@ -1,18 +1,18 @@
-# The web page is the resume's template, converted to responsive HTML
+# Web 页面由简历模板转换而来，并适配响应式
 
-Status: accepted (2026-10-26)
+状态：已接受（2026-10-26）
 
-A resume has one **Template** for both its PDF and its **Web page**; there is no separate web template to choose. Instead of hand-building a second design per template, the existing templates are rendered once more through an HTML converter that sits beside the PDF one: both read the same host tree (`View`, `Text`, `Image`, `Svg`, `Link`) the templates already produce. The converter makes the page fluid and folds the sidebar into one column on phones; a template folder may add small web-only adjustments for its absolute-positioned decorations. Every template works on the web at once, and template fixes and the author's Design settings reach the web page without a second implementation.
+简历的 PDF 和 **Web 页面** 使用同一个 **模板**，不需要另选 Web 模板。我们没有为每套模板手工再做一版设计，而是让现有模板再经过一个与 PDF 转换器并列的 HTML 转换器：两者读取模板已经生成的同一棵宿主树（`View`、`Text`、`Image`、`Svg`、`Link`）。转换器让页面流式布局，并在手机上把侧栏折成一列；模板目录可以为绝对定位的装饰添加少量 Web 专用调整。所有模板立刻都能用于 Web，模板修复和作者的 Design 设置无需第二套实现就能作用到 Web 页面。
 
-## Considered options
+## 考虑过的方案
 
-- Hand-built responsive web template per PDF template: full control, but two designs to keep in step for each of 18 templates.
-- A few generic web layouts styled by Design: cheap, but rejected because the web page must look like the chosen template.
-- A web-only template choice: dropped to keep one design per resume; the PDF and the web page always match.
-- HTML copies of the PDF pages at fixed page size: rejected because fixed widths, sidebars and page breaks don't fit phones.
+- 为每套 PDF 模板手工做响应式 Web 模板：完全可控，但 18 套模板都要维护两份设计。
+- 由 Design 样式驱动的少数通用 Web 布局：成本低，但被否决，因为 Web 页面必须看起来像所选模板。
+- 单独选一套 Web 专用模板：为保证每份简历只有一份设计而放弃；PDF 与 Web 页面始终一致。
+- 按固定页面尺寸复制 PDF 页面为 HTML：因固定宽度、侧栏和分页不适合手机而被否决。
 
-## Consequences
+## 影响
 
-- The web page draws the template once: header, then every page's main sections, then every page's sidebar sections. Print-only settings (page size, margins, page breaks, keep together, start on new page, free-form height) are ignored.
-- On wide screens the page is a centred sheet at about the template's page width; on phones it is full width, ordered header, main, sidebar.
-- Template changes must be checked in both outputs.
+- Web 页面只绘制一次模板：页眉，接着每页的主体分区，再接着每页的侧栏分区。仅打印用的设置（纸张尺寸、页边距、分页、保持同页、从新页开始、自由高度）会被忽略。
+- 宽屏上页面是居中、接近模板页宽的一张纸；手机上占满宽度，顺序为页眉、主体、侧栏。
+- 模板改动必须在两种输出中都检查。

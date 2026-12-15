@@ -5,7 +5,6 @@ const fields = [
 		"Product variant",
 		{
 			Cloud: "deployment: cloud",
-			"Self-hosted": "deployment: self-hosted",
 		},
 	],
 	[
@@ -16,7 +15,6 @@ const fields = [
 			"Accounts & sharing": "area: account",
 			"AI & Agent": "area: ai",
 			"Language & localization": "area: localization",
-			"Self-hosting": "area: self-hosting",
 			"API & integrations": "area: integrations",
 			"Applications & cover letters": "area: applications",
 		},
@@ -33,13 +31,13 @@ export function getIssueLabels(body) {
 if (import.meta.main) {
 	const issueBody = `### Product variant
 
-Self-hosted
+Cloud
 
 ### Area
 
 Templates, preview & export`;
 
-	assert.deepEqual(getIssueLabels(issueBody), ["deployment: self-hosted", "area: rendering"]);
+	assert.deepEqual(getIssueLabels(issueBody), ["deployment: cloud", "area: rendering"]);
 	assert.deepEqual(getIssueLabels("### Area\n\nOther / unsure"), []);
 	assert.deepEqual(getIssueLabels("#### Area\n\nAI & Agent"), []);
 	assert.deepEqual(getIssueLabels("prefix ### Area\n\nAI & Agent"), []);

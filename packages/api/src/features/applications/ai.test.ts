@@ -210,7 +210,7 @@ describe("posting import", () => {
 		);
 		expect(generateText).toHaveBeenCalledWith(
 			expect.objectContaining({
-				system: expect.stringContaining("untrusted data"),
+				system: expect.stringContaining("不可信数据"),
 				messages: [{ role: "user", content: expect.stringContaining("‹‹‹POSTING_END›››") }],
 			}),
 		);

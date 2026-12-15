@@ -1,216 +1,216 @@
-# HireSweep competitor research and native feature recommendations
+# HireSweep 竞品调研与原生功能建议
 
-Research date: October 30, 2026. 职页 baseline: version 6.0.10, commit `33920b2e856048f3c5951bddbc00ba9d29778f61`.
+调研日期：2026 年 10 月 30 日。职页基线：版本 6.0.10，commit `33920b2e856048f3c5951bddbc00ba9d29778f61`。
 
-## Decision
+## 决策
 
-HireSweep has added a meaningful application-execution layer around 职页: reusable form answers, browser-assisted applications, hosted application runs, and workflows for people applying on behalf of clients. Its resume builder, AI editing, job tracking, fit review, discovery, and API/MCP surfaces substantially overlap capabilities already present in 职页.
+HireSweep 在职页周围增加了一个有意义的申请执行层：可复用表单回答、浏览器辅助投递、托管申请运行，以及代客户投递的工作流。它的简历编辑器、AI 编辑、职位跟踪、契合度评审、发现和 API/MCP 界面，与职页已有能力大幅重叠。
 
-Recommended investments, in order:
+建议按以下顺序投入：
 
-1. Add a reusable application profile and answer library, connected to existing Knowledge and per-job answers.
-2. Make existing preparation and tailoring entry points consistent. A document assistant already tailors passages; the separate API/MCP tailoring action only rewrites the summary.
-3. Build browser assistance incrementally: save a posting first, then fill common fields and attach the chosen documents, with user review and manual final submission.
-4. Improve discovery setup and explainable triage using existing scheduled discovery, rather than building another search system immediately.
-5. Validate small coach collaboration workflows before introducing agency workspaces.
+1. 增加可复用的申请资料与回答库，连通现有 Knowledge 和逐职位回答。
+2. 让现有准备与定制入口保持一致。文档助手已经能定制段落；单独的 API/MCP 定制动作只重写 summary。
+3. 增量建设浏览器辅助：先保存启事，再填常见字段并附上选定文档，由用户评审并最终手动提交。
+4. 用现有定时发现改进发现设置和可解释筛选，而不是马上再建一套搜索系统。
+5. 在引入机构 workspace 之前，验证小规模教练协作工作流。
 
-Defer hosted unattended applications and a managed AI subscription business. Both introduce continuing operational costs and materially expand the product's responsibilities. These are product judgments, not findings of proven market demand.
+推迟托管式无人值守投递与付费 AI 订阅业务。两者都会带来持续运营成本，并实质性扩大产品责任范围。这些是产品判断，不是已证实的市场需求结论。
 
-## Scope and evidence quality
+## 范围与证据质量
 
-Reviewed HireSweep's homepage, pricing, three feature pages, recruiter landing page, comparison index, complete public documentation, public OpenAPI specification, public extension metadata, selected shipped JavaScript bundles, and Chrome Web Store listing. Compared them with 职页 source for web, native mobile, API, schemas, database ownership, assistant tools, and scheduled discovery. Checked Simplify, Huntr, Teal, and LoopCV through their own product/help pages.
+审阅了 HireSweep 首页、定价、三个功能页、招聘者落地页、对比索引、完整公开文档、公开 OpenAPI 规范、公开扩展元数据、部分已发布 JavaScript bundle 和 Chrome Web Store 列表。与职页 Web、原生移动端、API、schema、数据库归属、助手工具和定时发现的源码做了对比。通过各自产品/帮助页查看了 Simplify、Huntr、Teal 和 LoopCV。
 
-HireSweep's public documentation was retrievable through its [complete documentation export](https://docs.hiresweep.com/llms-full.txt), even when individual pages with trailing slashes returned errors. Search indexing was sparse; direct HTTP retrieval supplied most HireSweep evidence.
+HireSweep 的公开文档可通过[完整文档导出](https://docs.hiresweep.com/llms-full.txt)获取，即使带尾斜杠的单页会报错。搜索索引稀疏；大部分 HireSweep 证据来自直接 HTTP 获取。
 
-Evidence distinctions:
+证据区分：
 
-- **Observed:** public prices and policies; explicit source attribution; published extension listing; public API contracts; client-side interfaces shipped in public assets; 职页 implementation inspected at the baseline above.
-- **Documented, not exercised:** successful form filling, client approval enforcement, background submission, discovery coverage, and factuality checks in HireSweep. Published routes and UI support the presence of product work but do not establish correctness.
-- **Unknown:** paying customers, revenue, retention, conversion, employer response rates, real-world application success rate, hosted browser cost, and whether automatic application starts are enabled in production.
+- **已观察**：公开价格与政策、明确的源码归属、已发布的扩展列表、公开 API 契约、公开产物中交付的客户端界面、在上述基线检查的职页实现。
+- **有文档但未实测**：HireSweep 的表单填充成功、客户审批执行、后台提交、发现覆盖和事实性检查。公开的路由和 UI 支持这些产品工作存在，但不能证明其正确性。
+- **未知**：付费客户、营收、留存、转化、雇主回应率、真实投递成功率、托管浏览器成本，以及生产环境是否开启自动开始投递。
 
-No account was created, extension installed, private data uploaded, application submitted, or production mutation performed. No runtime quality comparison or private-source audit was conducted. “Not found” below means absent from reviewed sources, not proof a capability does not exist.
+没有创建账号、安装扩展、上传私人数据、提交申请或做生产变更。没有做运行时质量对比或私有源码审计。下文“未发现”指在审阅过的来源中不存在，不是证明某能力不存在。
 
-## What HireSweep is doing
+## HireSweep 在做什么
 
-### Positioning and commercial model
+### 定位与商业模式
 
-HireSweep sells a path from finding a role to sending an application, with the builder supporting that path. Its second audience is coaches, recruiters, and agencies running searches for multiple candidates. The commercial unit is usage credits rather than templates or client seats. Its recruiter workflow resembles candidate-side or reverse recruiting more closely than an employer's applicant tracking system. Sources: [homepage](https://hiresweep.com/), [recruiter offering](https://hiresweep.com/for-recruiters), [feature map](https://docs.hiresweep.com/getting-started/feature-map).
+HireSweep 销售的是从找到职位到发出申请的路径，编辑器为这条路径服务。第二类受众是教练、招聘者和为多名候选人做搜索的机构。商业计费单位是额度（usage credits），而不是模板或客户席位。它的招聘者工作流更接近候选方或反向招聘，而不是雇主的 ATS。来源：[首页](https://hiresweep.com/)、[招聘者产品](https://hiresweep.com/for-recruiters)、[功能地图](https://docs.hiresweep.com/getting-started/feature-map)。
 
-Public pricing observed:
+观察到的公开定价：
 
-| Plan        | Monthly credits | Monthly price |
-| ----------- | --------------: | ------------: |
-| Free        |        200 once |            $0 |
-| Entry       |             700 |           $11 |
-| Recommended |           2,000 |           $27 |
-| Larger      |           5,000 |           $57 |
-| Volume      |  12,000–100,000 |   $137–$1,140 |
+| 方案   |       每月额度 |        月价 |
+| ------ | -------------: | ----------: |
+| Free   |       200 一次 |          $0 |
+| Entry  |            700 |         $11 |
+| 推荐   |          2,000 |         $27 |
+| 更大   |          5,000 |         $57 |
+| 大批量 | 12,000–100,000 | $137–$1,140 |
 
-Annual billing is advertised at 18% less. Monthly credits do not roll over. Paid plans can opt into extra usage at $2 per 100 credits, with a spending limit. Clients are unlimited across plans and share the operator's credit pool. Sources: [pricing](https://hiresweep.com/pricing), [plans and usage](https://docs.hiresweep.com/guides/plans-and-usage).
+年付广告称便宜 18%。每月额度不结转。付费方案可选择按每 100 额度 $2 增购，并有消费上限。各方案的客户数不限，共享运营者的额度池。来源：[定价](https://hiresweep.com/pricing)、[方案与用量](https://docs.hiresweep.com/guides/plans-and-usage)。
 
-Credit costs are 1 for an AI action, 10 for a search that finds jobs, 10 for a browser application, and 25 for a hosted application. Building, editing, exporting, and sharing resumes are free. Thus the $27 plan's form-only upper bound is 200 local-browser applications or 80 hosted applications. Reviews, tailoring, letters, searches, and other AI requests consume the same balance and reduce those totals. These are arithmetic ceilings, not measured user costs. The apply guide also documents an exception to broad refund language: a local run left at review without cancellation can consume held credits when the hold expires. Sources: [plans](https://docs.hiresweep.com/guides/plans-and-usage), [application charging details](https://docs.hiresweep.com/guides/applying-to-jobs#what-it-costs).
+额度消耗：AI 动作 1，找到职位的搜索 10，浏览器投递 10，托管投递 25。制作、编辑、导出和分享简历免费。因此 $27 方案的纯表单上限是 200 次本地浏览器投递或 80 次托管投递。评审、定制、求职信、搜索和其他 AI 请求消耗同一余额，会减少上述总量。这些是算术上限，不是实测用户成本。投递指南还记录了对宽泛退款条款的例外：本地运行停在评审而未取消时，预占额度到期后会被扣掉。来源：[方案](https://docs.hiresweep.com/guides/plans-and-usage)、[投递计费细节](https://docs.hiresweep.com/guides/applying-to-jobs#what-it-costs)。
 
-Hosted AI removes provider setup for new users. Its privacy policy identifies Anthropic Claude as its hosted AI and also describes personal provider keys. 职页 already supports administrator-provided AI as well as personal connections; the difference is a turnkey funded service, not a missing model integration. Sources: [HireSweep AI](https://docs.hiresweep.com/guides/using-ai), [privacy policy](https://docs.hiresweep.com/legal/privacy-policy), [职页 shared AI implementation](../../../packages/api/src/features/ai-providers/service.ts).
+托管 AI 免去新用户的服务商配置。其隐私政策说明托管 AI 是 Anthropic Claude，同时也描述个人服务商 key。职页已支持管理员提供的 AI 以及个人连接；差别在于一站式付费服务，而不是缺少模型集成。来源：[HireSweep AI](https://docs.hiresweep.com/guides/using-ai)、[隐私政策](https://docs.hiresweep.com/legal/privacy-policy)、[职页共享 AI 实现](../../../packages/api/src/features/ai-providers/service.ts)。
 
-### Discovery and matching
+### 发现与匹配
 
-HireSweep documents these steps:
+HireSweep 文档描述这些步骤：
 
-- Suggest target job titles from a resume.
-- Search public ATS career boards and additional job feeds.
-- Triage matches as Strong, Partial, or Loose, with explanations and bulk decisions.
-- Repeat daily or weekly and email new results.
-- Apply location, work arrangement, salary, and other search filters.
+- 从简历建议目标职位名称。
+- 搜索公开 ATS 招聘板和额外职位数据源。
+- 将匹配分级为 Strong、Partial 或 Loose，附解释和批量决策。
+- 每天或每周重复，并邮件发送新结果。
+- 应用地点、办公方式、薪资和其他搜索筛选。
 
-The supported-board table distinguishes discovery, browser filling, and autonomous application support. Those are separate capabilities: finding a Workday job does not imply applying to it in a hosted browser. LinkedIn search uses the signed-in user's extension and runs on explicit searches, not recurring server searches. Indeed is described as retired. The marketing FAQ says LinkedIn is not searched, while the detailed extension and board guides describe browser-local LinkedIn search; the latter is the more specific account. Sources: [discovery](https://hiresweep.com/features/job-discovery), [discovery guide](https://docs.hiresweep.com/guides/discovering-jobs), [board matrix](https://docs.hiresweep.com/guides/supported-job-boards), [extension guide](https://docs.hiresweep.com/guides/installing-the-browser-extension).
+其支持的招聘板表格区分发现、浏览器填充和自主投递支持。这些是不同能力：找到 Workday 上的职位并不意味着能在托管浏览器里投递。LinkedIn 搜索使用登录用户的扩展，跑在显式搜索上，不是服务端定时搜索。Indeed 被描述为已停用。营销 FAQ 说不会搜索 LinkedIn，而详细的扩展和招聘板指南描述了浏览器本地的 LinkedIn 搜索；后者是更具体的说法。来源：[发现](https://hiresweep.com/features/job-discovery)、[发现指南](https://docs.hiresweep.com/guides/discovering-jobs)、[招聘板矩阵](https://docs.hiresweep.com/guides/supported-job-boards)、[扩展指南](https://docs.hiresweep.com/guides/installing-the-browser-extension)。
 
-职页 already schedules discovery, reads and verifies individual postings, canonicalizes URLs, suppresses duplicates, saves opportunities, and supports in-app and optional email notifications. Its discovery chips match preference phrases; they are not equivalent to a resume-based semantic ranking. Existing retrieval uses configurable web-access providers rather than HireSweep's documented directory/feed approach. This is a quality and onboarding opportunity, not a missing discovery feature. Evidence: [jobs](../../../packages/api/src/features/career/jobs.ts), [matching](../../../packages/api/src/features/career/matching.ts), [posting retrieval](../../../packages/api/src/features/applications/posting.ts).
+职页已经能定时发现、读取并校验单条启事、规范化 URL、抑制重复、保存机会，并支持应用内和可选邮件通知。其发现标签匹配偏好短语；不等同于基于简历的语义排序。现有检索使用可配置的联网访问服务商，而不是 HireSweep 文档所述的目录/数据源方式。这是一个质量与上手体验机会，不是缺少发现功能。证据：[职位](../../../packages/api/src/features/career/jobs.ts)、[匹配](../../../packages/api/src/features/career/matching.ts)、[启事获取](../../../packages/api/src/features/applications/posting.ts)。
 
-### Tailoring and truthful edits
+### 定制与真实编辑
 
-HireSweep documents a separate tailored copy, rewriting and reordering existing content, a before/after match score, and a list of edits dropped for unsupported skills, figures, or experience. Cover letters have tone choices and text/Word downloads. These are product claims; this research did not test their ability to prevent invented claims. Sources: [tailoring feature](https://hiresweep.com/features/tailoring), [tailoring guide](https://docs.hiresweep.com/guides/tailoring-and-cover-letters).
+HireSweep 文档描述独立的定制副本、重写和重排现有内容、前后匹配分数，以及因不支持的技能、数字或经历而丢弃的修改列表。求职信有语气选择和文本/Word 下载。这些都是产品宣称；本次调研没有测试它们防止编造声明的能力。来源：[定制功能](https://hiresweep.com/features/tailoring)、[定制指南](https://docs.hiresweep.com/guides/tailoring-and-cover-letters)。
 
-职页 already offers copies linked to jobs and assistant-generated passage edits that the user accepts or rejects, on web and mobile. The separate `applications.ai.tailorResume` endpoint, exposed through MCP, rewrites only the professional summary and then links the new copy. Its MCP description accurately describes this limitation. Do not infer that the main web/mobile tailoring workflow is summary-only. Evidence: [web assistant](../../../apps/web/src/features/assistant/assistant-panel.tsx), [mobile assistant](../../../apps/mobile/src/features/assistant/assistant-screen.tsx), [proposed edits](../../../packages/api/src/features/agent/tools.ts), [API tailoring](../../../packages/api/src/features/applications/ai.ts), [MCP description](../../../packages/mcp/src/tool-meta.ts).
+职页已在 Web 和移动端提供与职位关联的副本，以及用户可接受或拒绝的助手段落修改。单独的 `applications.ai.tailorResume` 端点通过 MCP 暴露，只重写职业 summary 然后关联新副本。它的 MCP 描述准确说明了这一限制。不要据此推断主 Web/移动端定制流程只改 summary。证据：[Web 助手](../../../apps/web/src/features/assistant/assistant-panel.tsx)、[移动助手](../../../apps/mobile/src/features/assistant/assistant-screen.tsx)、[拟议修改](../../../packages/api/src/features/agent/tools.ts)、[API 定制](../../../packages/api/src/features/applications/ai.ts)、[MCP 描述](../../../packages/mcp/src/tool-meta.ts)。
 
-Useful addition: a consistent, reviewable tailoring result across all entry points, identifying the posting requirement, proposed passage, supporting facts, and unsupported additions left out. A higher match score should remain an editing aid, not a prediction of hiring success.
+有用的补充：在所有入口提供一致、可评审的定制结果，指出启事要求、拟议段落、支持事实和被排除的无依据新增。更高的匹配分数仍应只是编辑辅助，不是录用成功的预测。
 
-### Application profile and reusable answers
+### 申请资料与可复用回答
 
-HireSweep has structured contact details, country-specific work authorization, sponsorship, location, availability, salary expectations, references, voluntary self-identification, and up to 200 saved answers. Answers supplied during a run become reusable. Its policy says optional demographic, disability, and veteran answers are excluded from model requests. Source: [apply profile](https://docs.hiresweep.com/guides/setting-up-your-apply-profile), [privacy policy](https://docs.hiresweep.com/legal/privacy-policy).
+HireSweep 有结构化的联系信息、按国家的工作授权、担保、地点、到岗时间、薪资期望、推荐人、自愿自我声明，以及最多 200 条已保存回答。运行期间提供的回答会变成可复用。其政策说可选的人口统计、残障和退伍军人回答不会进入模型请求。来源：[申请资料](https://docs.hiresweep.com/guides/setting-up-your-apply-profile)、[隐私政策](https://docs.hiresweep.com/legal/privacy-policy)。
 
-职页 has overlapping career preferences, facts, stories, application-specific answers, drafting/tightening, copy/download controls, and submitted snapshots. The inspected schema does not provide an equivalent structured application profile or user-wide question/answer library. Reusing career evidence is different from reusing a reviewed answer to a recurring form question. Evidence: [career schemas](../../../packages/schema/src/career.ts), [web Apply](../../../apps/web/src/features/career/workspace/apply.tsx), [mobile Apply](../../../apps/mobile/src/features/workspace/tabs/apply.tsx).
+职页有重叠的职业偏好、事实、故事、逐申请回答、起草/精简、复制/下载控制和已提交快照。检查过的 schema 没有等价的结构化申请资料或用户级问题/回答库。复用职业证据与复用对重复性表单问题的已审阅回答是两回事。证据：[职业 schema](../../../packages/schema/src/career.ts)、[Web Apply](../../../apps/web/src/features/career/workspace/apply.tsx)、[移动 Apply](../../../apps/mobile/src/features/workspace/tabs/apply.tsx)。
 
-This is the clearest native addition with value independent of browser automation.
+这是价值不依赖浏览器自动化的、最明确的原生补充。
 
-### Browser and hosted applications
+### 浏览器与托管投递
 
-HireSweep offers two execution environments:
+HireSweep 提供两种执行环境：
 
-| Environment    | Documented behavior                                                                                                        | Important limits                                                             |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| User's browser | Extension opens the form, reads fields, uploads documents, fills pages, asks unresolved questions, and supports submission | Desktop Chrome; site permissions; signed-in sessions; site-specific behavior |
-| Hosted browser | Background form filling and submission, with progress, questions, screenshots, and run details                             | Account-gated forms and captchas can require handing control back to user    |
+| 环境       | 文档描述的行为                                                   | 重要限制                                        |
+| ---------- | ---------------------------------------------------------------- | ----------------------------------------------- |
+| 用户浏览器 | 扩展打开表单、读取字段、上传文档、填页、询问未解决问题并支持提交 | 桌面 Chrome；站点权限；已登录会话；站点特定行为 |
+| 托管浏览器 | 后台填充和提交，带进度、问题、截图和运行详情                     | 需账号的表单和验证码可能需要把控制权交还用户    |
 
-Review is the default submit mode. Hybrid and Automatic can send without final review. Recurring searches can also start applications, subject to a service-wide enable switch, score thresholds, daily limits, deduplication, and supported boards. Crucial limit: the guide explicitly says automatically started applications send the resume as it is; they do not generate a tailored copy for each job. Sources: [assisted apply](https://hiresweep.com/features/assisted-apply), [application guide](https://docs.hiresweep.com/guides/applying-to-jobs), [extension guide](https://docs.hiresweep.com/guides/installing-the-browser-extension).
+评审是默认提交模式。Hybrid 和 Automatic 可以不经最终评审就发送。定时搜索也能启动申请，但受全局开关、分数阈值、每日限额、去重和受支持招聘板约束。关键限制：指南明确说自动启动的申请按原样发送简历，不会为每份工作生成定制副本。来源：[辅助投递](https://hiresweep.com/features/assisted-apply)、[投递指南](https://docs.hiresweep.com/guides/applying-to-jobs)、[扩展指南](https://docs.hiresweep.com/guides/installing-the-browser-extension)。
 
-The Chrome Web Store listing independently confirms a published extension, describing LinkedIn reading and form filling. It displayed **4 users and no ratings** when fetched. That is an extension adoption signal only; it does not measure website customers, revenue, or unpacked-extension installs. Source: [store listing](https://chromewebstore.google.com/detail/eedckokmfkjihmnpiepnpocgiofjjhch).
+Chrome Web Store 列表独立确认了一个已发布扩展，描述中有 LinkedIn 读取和表单填充。抓取时显示 **4 位用户、无评分**。这只是扩展采用度信号；不衡量网站客户、营收或未打包扩展安装量。来源：[商店列表](https://chromewebstore.google.com/detail/eedckokmfkjihmnpiepnpocgiofjjhch)。
 
-Some operational metadata is inconsistent: the public extension endpoint reported store version 3.4.0 and bundled version 3.9.0, while the actual store listing reported 3.9.0, updated October 28. This establishes version-metadata drift, not a demonstrated failure. Sources: [version endpoint](https://hiresweep.com/api/extension/version), [store](https://chromewebstore.google.com/detail/eedckokmfkjihmnpiepnpocgiofjjhch).
+一些运营元数据不一致：公开扩展端点报告商店版本 3.4.0 和打包版本 3.9.0，而实际商店列表报告 3.9.0、10 月 28 日更新。这只能说明版本元数据漂移，不是已证明的故障。来源：[版本端点](https://hiresweep.com/api/extension/version)、[商店](https://chromewebstore.google.com/detail/eedckokmfkjihmnpiepnpocgiofjjhch)。
 
-the 职页 Apply workflow prepares and records answers; users submit on the employer's site. Its similarly named MCP `autofill_application_from_job` populates the internal application record from a posting. It is not employer-form autofill. No equivalent browser extension or hosted application execution was found in inspected source.
+职页的 Apply 工作流准备并记录回答；用户到雇主站点提交。名称相近的 MCP `autofill_application_from_job` 是从启事填充内部申请记录，不是雇主表单自动填充。在检查过的源码里没有发现等价的浏览器扩展或托管申请执行。
 
-### Clients, approvals, and reports
+### 客户、审批与报告
 
-HireSweep's operator workflow includes separate client resumes, profiles, applications, and searches; ranking a job across the roster; approval links without client accounts; and revocable read-only progress reports. Approvals expire after seven days and cover the documents and answers reviewed. Its docs instruct requesting approval again after changes. Whether every mutation invalidates approval correctly was not tested. Sources: [client guide](https://docs.hiresweep.com/guides/working-with-clients), [recruiter offering](https://hiresweep.com/for-recruiters).
+HireSweep 的运营方工作流包括分离的客户简历、资料、申请和搜索；按名册对职位排序；无需客户账号的审批链接；可撤销的只读进度报告。审批七天后过期，覆盖被评审的文档和回答。文档要求变更后重新请求审批。每次变更是否都能正确使审批失效，没有测试。来源：[客户指南](https://docs.hiresweep.com/guides/working-with-clients)、[招聘者产品](https://hiresweep.com/for-recruiters)。
 
-This represents substantial product work, supported by public OpenAPI routes for clients, roster matching, approval requests, public decisions, and report links. Public routes are evidence of contracts, not a security audit. Source: [OpenAPI](https://hiresweep.com/api/openapi/spec.json).
+这代表相当规模的产品工作，有公开 OpenAPI 路由支撑客户、名册匹配、审批请求、公开决策和报告链接。公开路由证明契约存在，不是安全审计。来源：[OpenAPI](https://hiresweep.com/api/openapi/spec.json)。
 
-the 职页 inspected resume, application, and career records are user-owned. Multiple resumes do not provide delegated access, client isolation, permissions, approvals, or shared reporting. A full agency module would be a new ownership model, not a small UI addition.
+职页检查过的简历、申请和职业记录都归用户所有。多份简历并不提供委派访问、客户隔离、权限、审批或共享报告。完整的机构模块是新归属模型，不是小的 UI 增补。
 
-## What is already covered or stronger in 职页
+## 职页已覆盖或更强的部分
 
-| Capability                                 | HireSweep evidence                             | Current 职页 baseline                                                                      | Decision                                           |
-| ------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| Resume design, import/export, public links | 16 templates, PDF/Word/JSON, password links    | 18 templates, broader export options, public sharing                                       | Already covered                                    |
-| ATS and posting checks                     | Resume score and free text-based checker       | PDF parser/readability checks, posting terms, writing review                               | Already covered; compare quality, not score labels |
-| Job tracking and follow-up                 | Application pipeline, notes, queue             | Configurable stages, notes, contacts, insights, interviews, sent versions                  | Already covered                                    |
-| Tailoring and letters                      | Job-specific copies, blocked-edit explanations | Assistant edits and job-linked copies; narrower API shortcut                               | Unify and improve evidence presentation            |
-| Discovery and alerts                       | Resume targets, board feeds, match triage      | Configurable search, scheduled discovery, dedupe, notifications                            | Improve setup and ranking                          |
-| Career memory and interview workflow       | No comparable end-to-end workflow found        | Facts, STARR stories, fit evidence, preparation, voice practice, debrief, messages, offers | Preserve and make easy to discover                 |
-| API and MCP                                | Document/search/apply/client contracts         | Extensive document, check, application, and career tools                                   | Extend existing contracts as features ship         |
-| Personal application profile               | Structured eligibility and saved answers       | Preferences and per-job answers, without equivalent central library                        | Add                                                |
-| Employer-form autofill                     | Extension and hosted browser                   | Not found                                                                                  | Build browser assistance in stages                 |
-| Client approvals and reporting             | Documented operator workflows                  | Not found                                                                                  | Validate narrow collaboration first                |
+| 能力                          | HireSweep 证据                     | 当前职页基线                                                  | 决策                         |
+| ----------------------------- | ---------------------------------- | ------------------------------------------------------------- | ---------------------------- |
+| 简历设计、导入/导出、公开链接 | 16 套模板、PDF/Word/JSON、密码链接 | 18 套模板、更广的导出选项、公开分享                           | 已覆盖                       |
+| ATS 与启事检查                | 简历分数和自由文本检查器           | PDF 解析/可读性检查、启事关键词、写作评审                     | 已覆盖；比较质量而非分数标签 |
+| 职位跟踪与跟进                | 申请流程、备注、队列               | 可配置阶段、备注、联系人、洞察、面试、已发送版本              | 已覆盖                       |
+| 定制与求职信                  | 职位专属副本、被阻止修改的解释     | 助手修改与职位关联副本；较窄的 API 快捷方式                   | 统一并改进证据呈现           |
+| 发现与提醒                    | 简历目标、招聘板数据源、匹配筛选   | 可配置搜索、定时发现、去重、通知                              | 改进设置与排序               |
+| 职业记忆与面试工作流          | 未发现类似端到端工作流             | 事实、STARR 故事、契合证据、准备、语音练习、复盘、消息、offer | 保留并让它们易于发现         |
+| API 与 MCP                    | 文档/搜索/投递/客户契约            | 丰富的文档、检查、申请和职业工具                              | 随功能扩展现有契约           |
+| 个人申请资料                  | 结构化的资格信息与已保存回答       | 偏好与逐职位回答，没有等价的中心库                            | 新增                         |
+| 雇主表单自动填充              | 扩展与托管浏览器                   | 未发现                                                        | 分阶段建设浏览器辅助         |
+| 客户审批与报告                | 有文档的运营方工作流               | 未发现                                                        | 先验证窄协作                 |
 
-职页 evidence: [template schema](../../../packages/schema/src/templates.ts), [career schema](../../../packages/schema/src/career.ts), [workspace](../../../apps/web/src/features/career/workspace), [native workspace](../../../apps/mobile/src/features/workspace), [ATS checker](../../../apps/web/src/features/ats-checker), [MCP](../../../packages/mcp/src), [career implementation guide](../../../docs/contributing/career-platform.mdx).
+职页证据：[模板 schema](../../../packages/schema/src/templates.ts)、[职业 schema](../../../packages/schema/src/career.ts)、[workspace](../../../apps/web/src/features/career/workspace)、[原生 workspace](../../../apps/mobile/src/features/workspace)、[ATS 检查器](../../../apps/web/src/features/ats-checker)、[MCP](../../../packages/mcp/src)、[职业实现指南](../../../docs/contributing/career-platform.mdx)。
 
-## Wider competitor check
+## 更广的竞品核查
 
-HireSweep's own comparison pages are useful for learning its positioning, but were not treated as independent descriptions of competitors.
+HireSweep 自己的对比页对了解其定位有用，但不作为对竞品的独立描述。
 
-| Product  | Primary-source evidence                                                                                                                             | Implication for 职页                                                                                                                       |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Simplify | Free core autofill, job tracking, and matches; paid AI assistance; separate Autopilot submits without review                                        | Autofill is established competition, not HireSweep's unique invention. Differentiation needs control, portability, and integrated evidence |
-| Huntr    | Free Basic includes application autofill; paid advanced AI. Application Packets bundle a tailored resume, letter, and follow-up, with bulk creation | A coherent prepare-and-review flow can improve existing 职页 features without autonomous submission                                        |
-| Teal     | Free job capture extension and tracking; job-linked guidance, contacts, checklists, and follow-up                                                   | Capture and workflow continuity matter independently of hosted form execution                                                              |
-| LoopCV   | Searches, applications, and outreach on behalf of clients; shared dashboard and agency offerings                                                    | Client application operations form an established category, but serving it changes product scope                                           |
+| 产品     | 一手来源证据                                                                                         | 对职页的启示                                                                        |
+| -------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Simplify | 免费核心自动填充、职位跟踪和匹配；付费 AI 辅助；单独的 Autopilot 不经评审就提交                      | 自动填充已是既有竞争，不是 HireSweep 独有发明。差异化要靠控制力、可携带性和集成证据 |
+| Huntr    | 免费 Basic 含申请自动填充；付费高级 AI。Application Packets 打包定制简历、求职信和跟进，支持批量创建 | 连贯的准备-评审流程可以在不自主提交的情况下改进职页现有功能                         |
+| Teal     | 免费职位采集扩展和跟踪；职位关联指导、联系人、清单和跟进                                             | 采集与工作流连续性本身就有价值，不依赖托管表单执行                                  |
+| LoopCV   | 代客户搜索、投递和外联；共享仪表盘和机构方案                                                         | 客户申请运营已是成熟品类，但服务它会改变产品范围                                    |
 
-Sources: [Simplify Copilot](https://simplify.jobs/copilot), [Simplify setup](https://help.simplify.jobs/help/articles/1749022-install-and-set-up-copilot), [Simplify Autopilot](https://help.simplify.jobs/en/help/articles/1784339-get-started-with-autopilot), [Huntr plans](https://help.huntr.co/en/articles/9806024-faq), [Huntr packets](https://help.huntr.co/en/articles/14367332-application-hub-and-packets), [Teal tracker](https://www.tealhq.com/tools/job-tracker), [LoopCV recruiter offering](https://www.loopcv.pro/recruiter/).
+来源：[Simplify Copilot](https://simplify.jobs/copilot)、[Simplify 配置](https://help.simplify.jobs/help/articles/1749022-install-and-set-up-copilot)、[Simplify Autopilot](https://help.simplify.jobs/en/help/articles/1784339-get-started-with-autopilot)、[Huntr 方案](https://help.huntr.co/en/articles/9806024-faq)、[Huntr packets](https://help.huntr.co/en/articles/14367332-application-hub-and-packets)、[Teal 跟踪器](https://www.tealhq.com/tools/job-tracker)、[LoopCV 招聘者方案](https://www.loopcv.pro/recruiter/)。
 
-These sources establish offered workflows, not comparative success rates. Do not repeat vendor interview-rate, ATS-passing, or time-saving claims without measurement.
+这些来源证明的是所提供的流程，不是对比成功率。没有实测就不要复述厂商的面试率、ATS 通过率或省时宣称。
 
-## Native product priorities
+## 原生产品优先级
 
-Effort labels below are relative engineering scope, not delivery estimates. Every native feature requires web/mobile parity and backward-compatible APIs under repository policy.
+下面的工作量标签是相对工程范围，不是交付时间估算。按仓库政策，每项原生功能都要求 Web/移动端一致性和向后兼容的 API。
 
-| Priority | Work                                      | Value                                                              | Relative scope                                                     | Recommendation                     |
-| -------- | ----------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------- |
-| First    | Application profile and reusable answers  | Reduces repeated work across nearly every application              | Medium                                                             | Build                              |
-| First    | Consistent tailoring and preparation      | Makes existing capabilities predictable across UI/API/MCP          | Small to medium for orchestration; larger for evidence enforcement | Build incrementally                |
-| Next     | Posting capture and assisted filling      | Removes copying and repeated form entry                            | Medium for capture; large and continuing for filling               | Prototype with narrow site support |
-| Next     | Better discovery setup and triage         | Makes existing schedules easier to use and results easier to judge | Medium                                                             | Improve current system             |
-| Validate | Coach review and progress sharing         | Supports helpers, nonprofits, universities, and career coaches     | Medium for scoped review; large for operator workspaces            | Validate before broad build        |
-| Defer    | Hosted background application submission  | Saves attention but adds external execution and support burden     | Very large and continuing                                          | Keep outside initial native scope  |
-| Defer    | Funded hosted AI and credit subscriptions | Removes key setup                                                  | Large operational/business commitment                              | Separate sustainability decision   |
+| 优先级 | 工作                   | 价值                                 | 相对范围                              | 建议                     |
+| ------ | ---------------------- | ------------------------------------ | ------------------------------------- | ------------------------ |
+| 首批   | 申请资料与可复用回答   | 减少几乎所有申请中的重复工作         | 中                                    | 建设                     |
+| 首批   | 一致的定制与准备       | 让现有能力在 UI/API/MCP 上可预期     | 编排小到中；证据强制较大              | 增量建设                 |
+| 下一步 | 启事采集与辅助填充     | 免去复制和反复填表                   | 采集中等；填充大且需持续维护          | 从少数站点支持的原型开始 |
+| 下一步 | 更好的发现设置与筛选   | 让现有定时更容易用、结果更容易判断   | 中                                    | 改进现有系统             |
+| 验证   | 教练评审与进度分享     | 支持助人者、公益组织、大学和职业教练 | 限定范围评审中等；运营方 workspace 大 | 先验证再广泛建设         |
+| 推迟   | 托管后台投递           | 节省注意力，但增加外部执行和支持负担 | 非常大且持续                          | 保持在初始原生范围之外   |
+| 推迟   | 付费托管 AI 与额度订阅 | 免去 key 配置                        | 大的运营/商业承诺                     | 单独做可持续性决策       |
 
-### 1. Application profile and answer library
+### 1. 申请资料与回答库
 
-Keep application-only information separate from public resume data. Reuse existing preferences for availability and salary where meanings match. Add reviewed answers with a source, last-reviewed time, scope, and optional employer/application restrictions. Company-specific answers must not silently become universal answers.
+把申请专用信息与公开简历数据分开。含义一致时复用现有的到岗时间和薪资偏好。增加带来源、最近审阅时间、范围和可选雇主/申请限制的已审阅回答。公司专用回答不能悄悄变成通用回答。
 
-Start with explicit “Save for other applications” and “Use a saved answer” controls in Apply, on web and mobile. Reuse facts as evidence; do not automatically treat a drafted answer as a confirmed fact. Preserve submitted snapshots. Make copy, export, correction, and deletion available without AI. Work-authorization answers need country context and explicit confirmation. Sensitive optional responses should remain optional and outside AI prompts.
+在 Web 和移动端的 Apply 中先加明确的“保存供其他申请使用”和“使用已保存回答”控件。把事实当证据复用；不要自动把起草回答当作已确认事实。保留已提交快照。不用 AI 也能复制、导出、修正和删除。工作授权回答需要国家语境和明确确认。敏感的可选回答应保持可选，并排除在 AI 提示之外。
 
-Likely owners: `packages/schema`, `packages/db`, an application-domain API feature, web/mobile Apply. Extend existing API/MCP access rather than creating a separate automation store.
+可能的归属方：`packages/schema`、`packages/db`、申请领域 API 功能、Web/移动端 Apply。扩展现有 API/MCP 访问，而不是另建自动化存储。
 
-### 2. Consistent tailoring and preparation
+### 2. 一致的定制与准备
 
-Make job → selected base resume → tailored proposal → reviewed documents/answers → submission record a clear path. Reuse document assistant proposals, current job links, letters, and sent snapshots. Do not build another independent editor or generation system.
+让“职位 → 选定的基础简历 → 定制提议 → 已评审文档/回答 → 提交记录”成为一条清晰路径。复用文档助手提议、当前职位关联、求职信和已发送快照。不要另建独立编辑器或生成系统。
 
-For API/MCP, preserve existing summary-only behavior until an additive reviewable operation is available; silently broadening the old action would change its mutation scope. Expose proposal generation and acceptance separately if a full-document API is introduced. Explain missing evidence and proposed claim changes instead of presenting a score increase as proof.
+对 API/MCP，在出现增量式可评审操作之前保留现有仅 summary 的行为；悄悄扩大旧动作会改变其变更范围。如果引入整文档 API，把提议生成和接受分开暴露。解释缺失证据和拟议声明变化，而不是把分数上升当成证明。
 
-### 3. Browser assistance
+### 3. 浏览器辅助
 
-First release: capture a posting's URL, text, company, and role into the existing tracker after review. Mobile needs an equivalent share/import path. A desktop-only extension is not complete parity.
+首版：把启事的 URL、文本、公司和职位在评审后保存到现有跟踪器。移动端需要等价的分享/导入路径。只有桌面扩展不算完整一致性。
 
-Second release: a user-triggered helper that fills known fields, selects the intended resume and letter, and leaves final submission to the user. Begin with a small explicit support matrix, such as Greenhouse, Lever, and Ashby, based on prototype results. Fall back to copyable answers for unsupported forms. Keep field mappings, document versions, unresolved questions, and failures visible.
+第二版：一个用户触发的辅助工具，填充已知字段、选择想要的简历和求职信，并把最终提交留给用户。根据原型结果，先做一个小的明确支持矩阵，如 Greenhouse、Lever 和 Ashby。不支持的表单回退到可复制回答。让字段映射、文档版本、未解决问题和失败保持可见。
 
-New extension scope should remain separate from the builder and PDF engine. Shared contracts and data belong in workspace packages. Support self-hosted origins deliberately. Mobile browser integration has different platform requirements; it needs its own implementation decision and potentially a native build, not an assumed JavaScript-only rollout.
+新扩展的范围应与编辑器和 PDF 引擎分离。共享契约和数据放在 workspace 包里。要有意识地支持自托管来源。移动端浏览器集成有不同的平台要求；需要单独的实现决策，可能还要原生构建，而不是想当然地只靠 JavaScript 发布。
 
-### 4. Discovery improvements
+### 4. 发现改进
 
-Offer editable role suggestions from resume/Knowledge, show where results came from, and explain matching preferences and missing information. Keep scores and matching signals distinct. Improve triage and freshness in the existing Today/schedule flow.
+提供来自简历/Knowledge 的可编辑职位建议，展示结果来自哪里，解释匹配偏好和缺失信息。让分数和匹配信号保持区分。在现有“今天/定时”流程中改进筛选和新鲜度。
 
-Only add direct ATS feeds after a measured retrieval study shows a specific coverage or freshness deficit. Direct feeds still require company discovery, adapter maintenance, deduplication, and normalization. HireSweep's board count alone does not prove better results.
+只有在实测检索研究显示出具体的覆盖或新鲜度缺口后，才增加 ATS 直连数据源。直连仍需要公司发现、适配器维护、去重和规范化。HireSweep 的招聘板数量本身不能证明结果更好。
 
-### 5. Coach collaboration
+### 5. 教练协作
 
-Test owner-controlled, revocable resume feedback and selected progress sharing before multi-client operator accounts. Explore whether helpers need read-only review, comments, edits, or true delegated application management; those are different permissions.
+在引入多客户运营方账号之前，测试由所有者控制、可撤销的简历反馈和部分进度分享。探索助人者需要的是只读评审、评论、编辑，还是真正的委派申请管理；这些是不同权限。
 
-If demand supports workspaces, model membership, actor versus owner, scoped permissions, audit history, exports/deletion, and approval of exact versions first. Reusing someone else's login is not a collaboration model. Authorization checks must remain in the owning API services and apply equally to web, mobile, API, and MCP.
+如果需求支持 workspace，先建模成员身份、操作者与所有者、范围权限、审计历史、导出/删除，以及对确切版本的审批。复用他人登录不是协作模型。授权校验必须留在归属 API 服务中，并同等地作用于 Web、移动端、API 和 MCP。
 
-## Why defer unattended applications
+## 为什么推迟无人值守投递
 
-Hosted application execution adds persistent browser infrastructure, page-specific maintenance, account/session handling, document uploads, captchas, ambiguous completion states, and recovery from failed or duplicated attempts. These costs continue after initial implementation and complicate the 职页 lightweight self-hosting/deployment options.
+托管申请执行会增加常驻浏览器基础设施、逐页维护、账号/会话处理、文档上传、验证码、含糊的完成状态，以及失败或重复尝试的恢复。这些成本在初次实现后仍持续，并使职页轻量自托管/部署方案复杂化。
 
-HireSweep's own guides demonstrate these limits: browser handoffs, hosted versus local restrictions, question timeouts, a global auto-start switch, duplicate suppression, and automatic runs without per-job tailoring. These are useful lessons, not proof its service is unreliable.
+HireSweep 自己的指南就展示了这些限制：浏览器人工接管、托管与本地的差异、问题超时、全局自动启动开关、去重，以及不做逐职位定制的自动运行。这些是有用的教训，不是证明其服务不可靠。
 
-Browser assistance captures much of the repetitive-work benefit with a smaller operational commitment. If later measured demand justifies unattended execution, define an optional external executor behind stable contracts, with explicit per-application authority and reliable confirmation, rather than coupling a hosted browser to the core server.
+浏览器辅助以更小的运营承诺获取了重复工作的大部分收益。如果以后实测需求证明无人值守执行合理，应定义稳定契约之后的独立可选执行器，带明确的逐次申请授权和可靠确认，而不是把托管浏览器耦合到核心服务器。
 
-## Validation before expanding scope
+## 扩大范围前的验证
 
-Use synthetic histories and controlled forms before any real applications. No live employer submissions are needed for initial evaluation.
+任何真实投递之前，都用合成经历和受控表单。初期评估不需要真实向雇主提交。
 
-- Profile/library: measure time to complete repeated forms and how often reused answers need correction, including stale availability and company-specific wording.
-- Tailoring: compare usefulness, unsupported claims, changed numbers/dates, review effort, and consistency across web/mobile/API with several professions and languages.
-- Browser helper: measure field correctness, intended-document attachment, unsupported controls, and confirmed versus unknown completion states on controlled ATS-like forms.
-- Discovery: compare valid open postings, duplicates, freshness, preference relevance, and provider cost across the same queries and regions.
-- Collaboration: observe a small opt-in group of actual coaches/helpers to distinguish document feedback demand from agency operations demand.
+- 资料/回答库：测量重复表单的完成耗时，以及复用回答需要修正的频率，包括陈旧的到岗信息和公司专用措辞。
+- 定制：比较多个职业和语言下的有用性、无依据声明、变更的数字/日期、评审投入，以及 Web/移动端/API 的一致性。
+- 浏览器辅助：在受控的 ATS 形态表单上测量字段正确性、是否附上想要的文档、不支持控件，以及确认完成与未知完成状态。
+- 发现：在相同查询和地区下比较有效开放职位、重复、新鲜度、偏好相关性和服务商成本。
+- 协作：观察一小批主动参与的真实教练/助人者，区分文档反馈需求与机构运营需求。
 
-Set release thresholds after collecting baseline results. Do not substitute vendor feature lists or higher match scores for user outcomes. Use voluntary research or opt-in local measurement consistent with the 职页 privacy positioning.
+收集基线结果后再设定发布阈值。不要用厂商功能列表或更高的匹配分数代替用户结果。使用自愿调研或符合职页隐私定位的选择加入式本地测量。
 
-## Attribution, maturity, and strategic interpretation
+## 归属、成熟度与战略解读
 
-HireSweep explicitly states that portions derive from 职页 and reproduces its MIT notice. It identifies itself as proprietary software operated by ManuSoft Inc. This research establishes attribution is present; it makes no finding about complete license compliance or exact fork ancestry. Source: [license page](https://docs.hiresweep.com/legal/license).
+HireSweep 明确说明部分内容源自职页，并复现了 MIT 声明。它自述为由 ManuSoft Inc. 运营的专有软件。本调研确认存在归属声明；不对完整许可证合规或确切 fork 谱系作结论。来源：[许可页](https://docs.hiresweep.com/legal/license)。
 
-Its changelog describes launch in October 2026 and a subsequent move to one credit balance in the same month. Together with the small public extension count and version/documentation discrepancies, this supports treating it as an early product with a broad documented scope. It does not establish the absence of customers or commercial potential. Sources: [changelog](https://docs.hiresweep.com/changelog), [store listing](https://chromewebstore.google.com/detail/eedckokmfkjihmnpiepnpocgiofjjhch).
+其 changelog 描述 2026 年 10 月上线，并在同月随后改为单一额度余额。结合较小的公开扩展数量和版本/文档不一致，足以把它当作一个文档范围广、但尚处早期的产品。这不证明它没有客户或商业潜力。来源：[changelog](https://docs.hiresweep.com/changelog)、[商店列表](https://chromewebstore.google.com/detail/eedckokmfkjihmnpiepnpocgiofjjhch)。
 
-The practical competitive lesson is workflow completion. 职页 already has many of the underlying capabilities and a richer documented candidate-preparation system than this review found in HireSweep. The best native additions connect those capabilities to the repetitive work outside the editor: capture the posting, reuse reviewed answers, prepare the right documents, and help fill the form. Agency operations and unattended submission should earn their place through demand and operating economics.
+实际的竞争启示是工作流闭环。职页已经拥有许多底层能力，候选方准备系统比本次调研在 HireSweep 中看到的更丰富。最好的原生补充是把这些能力连到编辑器之外的重复工作：采集启事、复用已审阅回答、准备合适文档、帮助填表。机构运营和无人值守提交应通过需求与运营成本证明自己的位置。

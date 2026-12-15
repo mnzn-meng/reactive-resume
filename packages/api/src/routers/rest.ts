@@ -101,10 +101,6 @@ export const restAliases = {
 		path: "/applications/{id}/ai/tailored-resumes",
 		operationId: "createTailoredResume",
 	}),
-	applicationImport: router.applications.import.route({
-		path: "/applications/imports",
-		operationId: "createApplicationImport",
-	}),
 	applicationBulkUpdate: router.applications.bulkUpdate.route({
 		method: "PATCH",
 		path: "/applications",

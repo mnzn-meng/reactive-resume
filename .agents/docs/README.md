@@ -1,24 +1,20 @@
-# Agent docs
+# Agent 文档
 
-Tracked reference for coding agents working on 职页. Everything here is in git, so it exists in every
-worktree. `pnpm check:agent-docs` checks that repo paths named in these docs exist.
+供职页编码 agent 使用的受版本控制参考资料。这里的内容都在 git 中，每个 worktree 都有。`pnpm check:agent-docs` 会检查这些文档里提到的仓库路径是否存在。
 
-| Path               | Holds                                                                          |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `issue-tracker.md` | Linear `RX` tickets and GitHub issues: reading specs, states, labels, branches |
-| `decisions/`       | Decision records: what was decided, why, and what would reopen it              |
-| `research/`        | Investigations behind decisions; historical, so paths in them may be gone      |
-| `runbooks/`        | Maintainer procedures: container publishing, Turbo remote cache                |
+| 路径               | 内容                                                       |
+| ------------------ | ---------------------------------------------------------- |
+| `issue-tracker.md` | Linear `RX` 工单与 GitHub issues：读规范、状态、标签、分支 |
+| `decisions/`       | 决策记录：决定了什么、为什么、什么情况会重新讨论           |
+| `research/`        | 决策背后的调查；属历史记录，里面的路径可能已不存在         |
+| `runbooks/`        | 维护者操作流程：Turbo 远程缓存                             |
 
-## What goes where
+## 什么放哪里
 
-- **Durable and public-safe** (a convention, a runbook, a decision): here. Name files by topic, never by ticket;
-  `check:agent-docs` rejects ticket IDs in file names.
-- **Area guides**: an `AGENTS.md` in the area's folder, with a `CLAUDE.md` symlink beside it, listed in the root
-  `AGENTS.md`.
-- **Ticket notes** (delivery logs, handoffs, review results, evidence): a comment on the Linear issue.
-- **Private maintainer notes** (store accounts, secret locations, production topology, personal data): outside the
-  repository, in `~/Projects/reactive-resume-private/` on the maintainer's machine. Never commit them here.
-- **Repo skills**: `.agents/skills/<name>/SKILL.md`. Only skills allow-listed in `.gitignore` are tracked.
+- **长期有效且可公开**（约定、runbook、决策）：放这里。文件名按主题命名，绝不用工单号；`check:agent-docs` 会拒绝文件名中的工单 ID。
+- **领域指南**：在对应领域目录放 `AGENTS.md`，旁边放 `CLAUDE.md` 符号链接，并登记在根 `AGENTS.md`。
+- **工单记录**（交付日志、交接、评审结果、证据）：写在 Linear issue 的评论里。
+- **维护者私有记录**（商店账号、密钥位置、生产拓扑、个人数据）：放在仓库外，维护者机器的 `~/Projects/reactive-resume-private/`。绝不提交到这里。
+- **仓库技能**：`.agents/skills/<name>/SKILL.md`。只有 `.gitignore` 中放行的技能才被跟踪。
 
-New decision records take the next number: `decisions/<NNNN>-<topic>.md` with a `Status:` line and dated decision.
+新决策记录取下一个编号：`decisions/<NNNN>-<topic>.md`，带 `Status:` 行和注明日期的决策。

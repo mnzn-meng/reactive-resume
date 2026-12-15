@@ -35,7 +35,6 @@
 - 可读性检查，每条问题都标在对应的那一行
 - 招聘启事关键词匹配，并展示筛选软件实际读到的文本
 - 对导出的 PDF 做检查，另可选 AI 写作评审
-- 公开的 [ATS 检查器](https://zhiye.example/ats-checker)，在浏览器内读取 PDF，无需账号
 
 **文档**
 
@@ -49,8 +48,8 @@
 - 列表、看板、洞察和日历四种视图，跟踪从「已收藏」到「Offer」的全过程
 - 从链接或粘贴的招聘启事保存职位；可选通过 Firecrawl、Tavily 或 Exa 做关键词搜索
 - 针对已保存的职位定制简历
-- 记录联系人、笔记、跟进、申请结果以及投出去的文档
-- 安排面试、导出日历事件，以 CSV 导入或导出申请
+- 记录联系人、笔记、申请结果
+- 安排面试
 
 **AI 助手**
 
@@ -58,7 +57,7 @@
 - 拟修改会说明改了什么、为什么改；每条建议都可接受或拒绝
 - 改进选中文字、评审写作，或根据简历与招聘启事起草求职信
 - 可接入 OpenAI、Anthropic、Google Gemini、OpenRouter、Ollama 等服务商及兼容端点
-- 可选的联网搜索与页面阅读；自托管者可配置共享的 AI 与联网服务
+- 可选的联网搜索与页面阅读
 
 **导入、导出与分享**
 
@@ -160,25 +159,30 @@
 
 ## 快速开始
 
-想马上开始写，用[线上版本](https://zhiye.example)；想在本地跑这份代码，用 Docker 与 Docker Compose：
+想马上开始写，用[线上版本](https://zhiye.example)；想从源码本地开发，按下面步骤操作：
 
 ```bash
 # 克隆仓库
 git clone --depth=1 https://github.com/mnzn-meng/zhiye.git zhiye
 cd zhiye
 
+# 安装依赖
+pnpm install
+
 # 生成本地配置
 cp .env.example .env
 # 编辑 .env：设置 AUTH_SECRET 和一个单独的 ENCRYPTION_SECRET。
 # 每个密钥可以这样生成：openssl rand -hex 32
 
-# 构建应用，并启动 PostgreSQL、Redis 与 SeaweedFS
-docker compose up -d --build
+# 启动本地 PostgreSQL、Redis 与 SeaweedFS
+docker compose -f compose.dev.yml up -d
 
-# 在浏览器中打开 http://localhost:3000
+# 建表并启动开发服务器
+pnpm db:migrate
+pnpm dev
 ```
 
-这样构建的是当前检出的源码。
+打开 http://localhost:3000。`compose.dev.yml` 只提供本地开发所需的服务。
 
 ## 技术栈
 

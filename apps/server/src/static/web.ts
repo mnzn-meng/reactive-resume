@@ -117,8 +117,6 @@ function htmlResponse(html: string, headers: Record<string, string>, template = 
 		headers: {
 			...headers,
 			Link: [headers.Link, ...preloadLinks(template)].filter(Boolean).join(", "),
-			// Pages name the current build's assets, so a release purges this tag from Cloudflare's cache
-			// (.github/workflows/docker-publish.yml).
 			"Cache-Tag": "html",
 			"Content-Security-Policy": contentSecurityPolicy(template),
 		},
@@ -159,7 +157,6 @@ const FEATURE_LIST = [
 	"Public or password-protected sharing links",
 	"A job application tracker",
 	"Optional AI assistant with your own API key",
-	"Self-hosting with Docker",
 ];
 
 /** The page's own words, as its prerendered HTML has them in the visitor's language, for the structured data. */
@@ -273,7 +270,7 @@ export const serveWebDistStatic = env.CLOUDFLARE
 	? undefined
 	: serveStatic({
 			root: staticRoot,
-			// The Docker build writes brotli copies beside the text files and WASM (tooling/docker/precompress.mjs).
+			// The build writes brotli copies beside the text files and WASM.
 			precompressed: true,
 			onFound: (_path, context) => {
 				// Vite fingerprints everything under /assets, so a file there never changes.

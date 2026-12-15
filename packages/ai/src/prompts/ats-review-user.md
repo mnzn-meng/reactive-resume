@@ -1,12 +1,12 @@
-Review the resume below and return the JSON object described in your instructions. Return raw JSON only.
+评审下面的简历，并返回指令中规定的 JSON 对象。只返回原始 JSON。
 
-## Extracted resume text
+## 提取出的简历文本
 
 <<<RESUME_TEXT_START>>>
 {{EXTRACTED_TEXT}}
 <<<RESUME_TEXT_END>>>
 
-## Formatting findings already reported (context only — do not repeat these)
+## 已报告的格式检查结果（仅供上下文参考，请勿复述）
 
 {{FINDINGS}}
 {{JOB_DESCRIPTION_SECTION}}

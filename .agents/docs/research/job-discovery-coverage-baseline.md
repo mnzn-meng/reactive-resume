@@ -1,54 +1,54 @@
-# RX-78: discovery coverage baseline and direct ATS feed decision
+# RX-78：职位发现覆盖率基线与 ATS 直连决策
 
-Measured November 1, 2026 against `main` at `6a595ebf2`. Linear: RX-78 (plan item APP-09).
+2026 年 11 月 1 日基于 `main` 的 `6a595ebf2` 测量。Linear：RX-78（计划项 APP-09）。
 
-## Decision
+## 决策
 
-**No-go on direct employer ATS feed adapters.** The search provider found the exact open posting for most targeted queries, and every applicant-tracking-system posting it returned was still open. The largest measured loss is not search coverage. It is the posting check in `packages/api/src/features/applications/posting.ts`, which refuses many employer-hosted copies of postings that search did find. Fixing that check is cheaper than a feed adapter and stays inside the existing posting owner.
+**否决雇主 ATS 直连适配器。** 搜索服务商为大多数定向查询找到了确切的开放职位，且它返回的每条招聘系统职位都仍开放。最大的实测损失不是搜索覆盖率，而是 `packages/api/src/features/applications/posting.ts` 中的启事校验：它拒绝了很多搜索确实找到的、由雇主自己托管的启事副本。修复这个校验比做数据源适配器便宜，而且仍在现有启事归属方范围内。
 
-Revisit feed adapters only if a later baseline shows a coverage or freshness deficit that the posting check cannot explain.
+只有后续基线出现启事校验无法解释的覆盖或新鲜度缺口时，才重新审视数据源适配器。
 
-## What was measured
+## 测量内容
 
-- **Ground truth:** public job-board APIs for Greenhouse (`boards-api.greenhouse.io`), Lever (`api.lever.co`) and Ashby (`api.ashbyhq.com`). For each company, the open postings were sorted by ID and the postings at one third and two thirds were taken. That gave 26 postings across 14 companies (Greenhouse: GitLab, Airbnb, Stripe, Figma, Cloudflare, Databricks; Lever: Spotify, Palantir, Zoox; Ashby: Ramp, Notion, Linear, Supabase). Vercel and Deel had fewer than three open postings and were skipped.
-- **Search:** Firecrawl search, one of the supported web connections, 10 results per query. Queries use the same suffix as `searchJobPostings`, which appends `job posting` to the user's text:
-  - **Targeted:** `{company} {title} job posting`, as when a user looks for a role they already know about.
-  - **Discovery:** `{title} {first listed location} job posting`, with no company name, as in a scheduled discovery search.
-- **Exact hit:** a result address carries the posting's ID (or, for Spotify's own site, the title slug).
-- **Accepted:** the exact hit matches the `POSTING_URLS` list in `posting.ts`, excluding LinkedIn. Pages outside that list are accepted only when they carry exactly one JobPosting record.
-- **Freshness:** each Greenhouse, Lever or Ashby posting address returned by any query was checked against the same public API.
+- **基准真值**：Greenhouse（`boards-api.greenhouse.io`）、Lever（`api.lever.co`）和 Ashby（`api.ashbyhq.com`）的公开招聘板 API。每家公司的开放职位按 ID 排序，取三分之一和三分之二处的职位。共得到 14 家公司的 26 条职位（Greenhouse：GitLab、Airbnb、Stripe、Figma、Cloudflare、Databricks；Lever：Spotify、Palantir、Zoox；Ashby：Ramp、Notion、Linear、Supabase）。Vercel 和 Deel 的开放职位少于三条，跳过。
+- **搜索**：Firecrawl search，一种受支持的联网连接，每次查询 10 条结果。查询后缀与 `searchJobPostings` 相同，会在用户输入后追加 `job posting`：
+  - **定向**：`{公司} {职位} job posting`，模拟用户查找已知职位。
+  - **发现**：`{职位} {首个列出的地点} job posting`，不带公司名，模拟定时发现搜索。
+- **精确命中**：结果地址带有该职位的 ID（Spotify 自有站点则用标题 slug）。
+- **被接受**：精确命中与 `posting.ts` 中的 `POSTING_URLS` 列表匹配，排除 LinkedIn。列表之外的页面只有在恰好带一条 JobPosting 记录时才被接受。
+- **新鲜度**：任何查询返回的每条 Greenhouse、Lever 或 Ashby 职位地址，都用同一公开 API 复核。
 
-## Results
+## 结果
 
-| Query     | Completed | Exact posting found | Exact hit on a recognized posting address | LinkedIn copy found |
-| --------- | --------: | ------------------: | ----------------------------------------: | ------------------: |
-| Targeted  |        26 |            21 (81%) |                                  13 (50%) |            19 (73%) |
-| Discovery |        25 |            12 (48%) |                                   8 (32%) |            10 (40%) |
+| 查询 | 完成数 | 找到确切职位 | 精确命中被认可的职位地址 | 找到 LinkedIn 副本 |
+| ---- | -----: | -----------: | -----------------------: | -----------------: |
+| 定向 |     26 |    21（81%） |                13（50%） |          19（73%） |
+| 发现 |     25 |    12（48%） |                 8（32%） |          10（40%） |
 
-One discovery query hit the provider's rate limit after retries and is excluded.
+一条发现查询在重试后触发服务商限流，已排除。
 
-- **Freshness:** 22 of 22 distinct Greenhouse, Lever and Ashby posting addresses returned across all queries were still open. No stale posting was returned.
-- **Found but refused:** 8 targeted exact hits were on employer careers sites (Airbnb, Stripe, Databricks, Spotify, Linear) rather than the tracking system's own address. In fetched page HTML, only Stripe carried a JobPosting record. Airbnb, Databricks, Linear and Spotify did not, so `readOpenPosting` would treat those pages as not being a single posting. Several of those addresses still carry the tracking system's ID: Databricks puts the Greenhouse ID at the end of the path, Linear puts the Ashby posting UUID in `linear.app/careers/{uuid}`.
-- **Not found:** 5 targeted queries found no copy of the posting: Cloudflare (Mumbai account executive), Databricks (Melbourne solutions architect), both Palantir postings (published 2021 and 2025), and Ramp (commercial account executive manager). Discovery queries without a company name mostly returned board search pages, which the existing listing filter already drops.
+- **新鲜度**：所有查询返回的 22 个不同 Greenhouse、Lever 和 Ashby 职位地址都仍然开放。没有返回过期职位。
+- **找到却被拒**：8 条定向精确命中位于雇主招聘站点（Airbnb、Stripe、Databricks、Spotify、Linear），而不是招聘系统自己的地址。抓取的页面 HTML 中只有 Stripe 带 JobPosting 记录。Airbnb、Databricks、Linear 和 Spotify 没有，所以 `readOpenPosting` 会把这些页面视为不是单条启事。其中几个地址仍带招聘系统 ID：Databricks 把 Greenhouse ID 放在路径末尾，Linear 把 Ashby 职位 UUID 放在 `linear.app/careers/{uuid}`。
+- **未找到**：5 条定向查询没有找到职位副本：Cloudflare（孟买客户经理）、Databricks（墨尔本解决方案架构师）、Palantir 的两条职位（发布于 2021 和 2025 年），以及 Ramp（商业客户经理经理）。不带公司名的发现查询大多返回招聘板搜索页，现有列表过滤器已经丢弃它们。
 
-## Cost a feed adapter would add
+## 数据源适配器会带来的成本
 
-Each adapter needs employer discovery (which board slug belongs to which employer), normalization across three or more payload shapes, duplicate handling against search results and LinkedIn copies, closed-posting detection, rate limits, and ongoing maintenance when an API changes. It would also have to stay behind the existing web-access and posting boundaries and work the same on web and mobile. The baseline above does not show a gap large enough to justify that.
+每个适配器都需要雇主发现（哪个 board slug 属于哪家雇主）、三种以上载荷格式的规范化、与搜索结果和 LinkedIn 副本的重复处理、关闭职位检测、限流，以及 API 变化时的持续维护。它还必须留在现有联网访问和启事边界之后，并在 Web 和移动端表现一致。上面的基线没有显示出足以证明这些成本合理的大缺口。
 
-## Recommended follow-up (not started)
+## 建议的后续（未开始）
 
-Within `posting.ts`, accept an employer-hosted page as one posting when its address carries a recognizable tracking-system ID, or confirm it by reading that tracking system's public posting. This would have turned up to 8 of the 21 targeted exact hits from refused into accepted in this sample. It needs no new provider, schema or user-facing flow.
+在 `posting.ts` 中，当雇主托管页面地址带有可识别的招聘系统 ID，或通过读取该招聘系统的公开启事确认时，把它当作一条启事接受。在本样本中，这最多能把 21 条定向精确命中中的 8 条从被拒变为被接受。它不需要新服务商、schema 或用户可见流程。
 
-## Limits
+## 局限
 
-- One search provider. Exa, Tavily and SearXNG were not measured because no credentials or instance were available in this environment.
-- 26 postings, 14 companies, English titles, mostly US and European locations, measured on one day. Treat percentages as a baseline to repeat, not as release thresholds.
-- JobPosting detection used the raw HTML returned to a plain request. A provider that renders JavaScript may see records that this check missed.
-- No account data, credentials or real applications were used.
+- 只测了一个搜索服务商。Exa、Tavily 和 SearXNG 因本环境没有凭据或实例而未测。
+- 26 条职位、14 家公司、英文标题、多为美国和欧洲地点，且在一天内测量。百分比应视为需要重复的基线，不是发布阈值。
+- JobPosting 检测用的是普通请求返回的原始 HTML。会渲染 JavaScript 的服务商可能看到本次检查漏掉的记录。
+- 没有使用账号数据、凭据或真实申请。
 
-## Reproducing
+## 复现
 
-1. Fetch each company's open postings from the public board API and take the postings at one third and two thirds of the ID-sorted list.
-2. Run both query forms through the web connection's search with 10 results.
-3. Score exact hits and recognized addresses with the `POSTING_URLS` patterns from `posting.ts`.
-4. Check every returned Greenhouse, Lever and Ashby address against the board API.
+1. 从公开招聘板 API 抓取每家公司的开放职位，取按 ID 排序列表中三分之一和三分之二处的职位。
+2. 用联网连接的搜索分别跑两种查询，每次 10 条结果。
+3. 用 `posting.ts` 的 `POSTING_URLS` 模式给精确命中和被认可地址打分。
+4. 用招聘板 API 复核每条返回的 Greenhouse、Lever 和 Ashby 地址。

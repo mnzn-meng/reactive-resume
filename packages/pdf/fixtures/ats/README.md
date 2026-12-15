@@ -1,21 +1,15 @@
-# ATS extraction fixtures
+# ATS 提取 fixture
 
-Minimal, hand-authored PDFs for `src/ats-extraction.integration.test.tsx`. Each one isolates a
-single file-level defect the ATS checker claims to detect, so the test proves the claim against a
-real PDF reader rather than against a hand-built extraction object.
+供 `src/ats-extraction.integration.test.tsx` 使用的最小、手工编写的 PDF。每份都只隔离一个 ATS 检查器声称能发现的文件级缺陷，这样测试是用真实 PDF 阅读器而不是手工构造的提取对象来证明该能力。
 
-They are written uncompressed, so `cat` shows the whole file. Nothing here came from a third party:
-every byte was generated for this repository, and none of them contain personal data.
+它们以未压缩方式写入，所以 `cat` 能看到整个文件。这里没有任何第三方内容：每个字节都是为本仓库生成的，且都不含个人数据。
 
-| File                  | What it is                                                                       | What it proves                                                                                                         |
-| --------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `image-only-scan.pdf` | One page, one image scaled to fill the page, no text operators.                  | The image-coverage measurement is real page area, and `NO_TEXT_LAYER` / `IMAGE_ONLY_DOCUMENT` fire together on a scan. |
-| `type3-font.pdf`      | One page of text set in a Type 3 font whose glyph procedure draws a rectangle.   | `isType3Font` is read off the font object, and `TYPE3_FONT` caps the score.                                            |
-| `outlined-text.pdf`   | 672 filled rectangles laid out like lines of text, and no text operators at all. | Text converted to vector outlines looks like a page to a human and like nothing at all to a parser.                    |
+| 文件                  | 它是什么                                               | 它证明了什么                                                                                    |
+| --------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `image-only-scan.pdf` | 一页，一张铺满页面的图片，没有文本操作符。             | 图片覆盖率测量的是真实页面面积，`NO_TEXT_LAYER` 与 `IMAGE_ONLY_DOCUMENT` 会在扫描件上同时触发。 |
+| `type3-font.pdf`      | 一页用 Type 3 字体排的文本，其字形绘制过程画的是矩形。 | `isType3Font` 从字体对象读出，`TYPE3_FONT` 会压低分数。                                         |
+| `outlined-text.pdf`   | 672 个填充矩形排成文本行的样子，完全没有文本操作符。   | 转成矢量轮廓的文字对人来说像一页文档，对解析器却什么都不是。                                    |
 
-## Regenerating
+## 重新生成
 
-There is no build step. To change one, edit the bytes directly or re-derive it: each file is a
-five-to-seven object PDF with a correct `xref` table, and the offsets must be updated if the object
-bodies change. Keep every fixture under 50 KB — they exist to make one assertion each, not to be
-realistic resumes.
+没有构建步骤。要改其中一份，直接编辑字节或重新推导：每个文件都是五到七个对象的 PDF，带正确的 `xref` 表，对象体变化时必须更新偏移量。每份 fixture 都保持在 50 KB 以下——它们是为了各支撑一条断言，不是为了做成真实简历。

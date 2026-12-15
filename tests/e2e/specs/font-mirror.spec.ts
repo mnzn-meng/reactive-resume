@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "../fixtures/test";
 
-// Operator smoke gate: run against the mirror prepared in docs/self-hosting/fonts.mdx.
+// Operator gate: run against a mirror prepared with `pnpm fonts:mirror`.
 test("uses the configured mirror for browser and server PDFs", async ({ authPage: page }, testInfo) => {
-	test.skip(!process.env.FONT_MIRROR_URL, "Requires a prepared FONT_MIRROR_URL (see the font self-hosting guide).");
+	test.skip(!process.env.FONT_MIRROR_URL, "Requires a prepared FONT_MIRROR_URL (run pnpm fonts:mirror).");
 	test.setTimeout(180_000);
 	const mirror = process.env.FONT_MIRROR_URL ?? "";
 	const external: string[] = [];
