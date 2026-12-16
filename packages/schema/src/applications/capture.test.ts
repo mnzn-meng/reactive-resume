@@ -11,7 +11,7 @@ describe("posting capture trust boundary", () => {
 		expect(capturePostingUrl("javascript:alert(1)")).toBe("");
 	});
 	it("matches legacy tracking links without merging distinct query identities or transferring unknown values", () => {
-		const legacy = "https://jobs.example.test/role?jk=74&source=LinkedIn";
+		const legacy = "https://jobs.example.test/role?jk=74&source=Board";
 		expect(canonicalOpportunityUrl(legacy)).toBe(capturePostingUrl(legacy));
 		expect(capturePostingUrl(legacy)).toBe("https://jobs.example.test/role?jk=74");
 		expect(capturePostingUrl("https://jobs.example.test/role?jk=75")).not.toBe(capturePostingUrl(legacy));

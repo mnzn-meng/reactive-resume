@@ -17,12 +17,11 @@ import { useConfirm, usePrompt } from "@/hooks/use-confirm";
 import { authClient } from "@/libs/auth/client";
 import { getReadableErrorMessage } from "@/libs/error-message";
 
-const SOCIAL: AuthProvider[] = ["apple", "google", "github", "linkedin", "custom"];
+const SOCIAL: AuthProvider[] = ["apple", "google", "github", "custom"];
 
 const PROVIDER_ICON: Partial<Record<AuthProvider, IconName>> = {
 	google: "google-logo",
 	github: "github-logo",
-	linkedin: "linkedin-logo",
 };
 
 const monthYear = (date: Date) => i18n.date(date, { month: "long", year: "numeric" });

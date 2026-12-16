@@ -50,7 +50,7 @@ export function nextFutureCareerRun(previous: Date, days: number, timezone: stri
 }
 
 const JOB_BOARDS =
-	/^(linkedin|indeed|glassdoor|welcome to the jungle|otta|wellfound|greenhouse|lever|workable|ashby|stepstone|xing|monster)\b/i;
+	/^(indeed|glassdoor|welcome to the jungle|otta|wellfound|greenhouse|lever|workable|ashby|stepstone|xing|monster)\b/i;
 
 /**
  * Reads "Role at Company", "Role - Company | Board" and "Company: Role" listing titles. Job-board names are dropped;

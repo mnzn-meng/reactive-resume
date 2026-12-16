@@ -3,17 +3,16 @@ import { env } from "@zhiye/env/server";
 import { auth, isEmailChangeToken } from "./config";
 
 describe("social provider signup policy", () => {
-	it.each(["google", "github", "linkedin"] as const)(
-		"allows implicit signup through %s while honoring the global signup restriction",
-		(provider) => {
+	for (const provider of ["google", "github"] as const) {
+		it(`allows implicit signup through ${provider} while honoring the global signup restriction`, () => {
 			// Better Auth 1.7 allows a lazy `() => config` form; ours are always static objects.
 			const config = auth.options.socialProviders?.[provider];
 			if (typeof config === "function") throw new TypeError(`${provider} provider config should be a static object`);
 
 			expect(config).not.toHaveProperty("disableImplicitSignUp");
 			expect(config?.disableSignUp).toBe(env.FLAG_DISABLE_SIGNUPS);
-		},
-	);
+		});
+	}
 });
 
 describe("session freshness", () => {

@@ -73,11 +73,6 @@ describe("opportunity URL identity", () => {
 		expect(canonicalOpportunityUrl("https://jobs.example.com/opening?jobId=ACME-43&location=Berlin")).toBe(
 			"https://jobs.example.com/opening?jobId=ACME-43&location=Berlin",
 		);
-		expect(
-			canonicalOpportunityUrl(
-				"https://www.linkedin.com/jobs/view/designer-at-lumen-42?refId=a&trackingId=b&position=3",
-			),
-		).toBe("https://www.linkedin.com/jobs/view/designer-at-lumen-42");
 	});
 
 	it.each([
@@ -100,7 +95,7 @@ describe("opportunity URL identity", () => {
 describe("listing titles", () => {
 	it.each([
 		["Reliability engineer at ACME", "ACME"],
-		["Reliability engineer - ACME | LinkedIn", "ACME"],
+		["Reliability engineer - ACME | Indeed", "ACME"],
 		["ACME: Reliability engineer", "ACME"],
 		["Reliability engineer", ""],
 	])("reads %s", (title, company) => {

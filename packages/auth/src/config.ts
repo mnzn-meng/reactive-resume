@@ -645,18 +645,6 @@ const getAuthConfig = () => {
 				clientSecret: env.GITHUB_CLIENT_SECRET ?? "",
 				mapProfileToUser: createGithubProfileMapper(),
 			},
-
-			linkedin: {
-				enabled: !!env.LINKEDIN_CLIENT_ID && !!env.LINKEDIN_CLIENT_SECRET,
-				disableSignUp: env.FLAG_DISABLE_SIGNUPS,
-				clientId: env.LINKEDIN_CLIENT_ID ?? "",
-				clientSecret: env.LINKEDIN_CLIENT_SECRET ?? "",
-				mapProfileToUser: createProfileMapper({
-					providerName: "LinkedIn",
-					getName: (profile, context) => profile.name ?? context.emailLocalPart,
-					getImage: (profile) => profile.picture,
-				}),
-			},
 		},
 
 		plugins: [

@@ -43,12 +43,6 @@ export function getProviderName(providerId: AuthProvider): string {
 				message: "GitHub",
 			}),
 		)
-		.with("linkedin", () =>
-			t({
-				comment: "Authentication provider display name in account settings",
-				message: "LinkedIn",
-			}),
-		)
 		.with("custom", () =>
 			t({
 				comment: "Authentication provider display name in account settings",
@@ -160,7 +154,7 @@ export function useAuthProviderActions() {
 
 /**
  * Hook to get enabled social providers for the current user
- * Possible values: "credential", "passkey", "apple", "google", "github", "linkedin", "custom"
+ * Possible values: "credential", "passkey", "apple", "google", "github", "custom"
  */
 export function useEnabledProviders() {
 	const { data: enabledProviders = {} } = useQuery(orpc.auth.providers.list.queryOptions());

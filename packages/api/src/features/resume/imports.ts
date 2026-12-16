@@ -49,14 +49,14 @@ export const importResumeFile = protectedProcedure
 		path: "/resumes/file-imports",
 		tags: ["Resumes"],
 		operationId: "importResumeFile",
-		summary: "Import a PDF, resume JSON or LinkedIn archive",
+		summary: "Import a PDF or resume JSON",
 		description:
 			"Multipart form with file and format fields. PDF imports read the text layer without AI. For AI-assisted PDF and Word imports, use the AI parsing endpoints then create a resume import.",
 	})
 	.input(
 		z.object({
 			file: z.file().max(10 * 1024 * 1024),
-			format: z.enum(["REACTIVE_RESUME", "REACTIVE_RESUME_V4", "JSON_RESUME", "LINKEDIN", "PDF"]),
+			format: z.enum(["REACTIVE_RESUME", "REACTIVE_RESUME_V4", "JSON_RESUME", "PDF"]),
 			locale: localeSchema.optional(),
 		}),
 	)
@@ -70,9 +70,6 @@ export const importResumeFile = protectedProcedure
 				if (preview.source.partial) throw new Error("The PDF has too many pages to import completely.");
 				if (!preview.data) throw new Error("The PDF has no readable text layer.");
 				data = preview.data;
-			} else if (input.format === "LINKEDIN") {
-				const { parseLinkedInExport } = await import("@zhiye/import/linkedin");
-				data = parseLinkedInExport(new Uint8Array(await input.file.arrayBuffer()));
 			} else {
 				const text = await input.file.text();
 				if (input.format === "JSON_RESUME") {

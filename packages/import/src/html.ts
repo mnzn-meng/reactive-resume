@@ -38,7 +38,7 @@ export function toHtmlBlocks(lines: string[]): string {
 	return blocks.join("");
 }
 
-/** LinkedIn's historical rule treats predominantly bulleted descriptions as a list. */
+/** A historical import rule treats predominantly bulleted descriptions as a list. */
 export function toHtml(lines: string[]): string {
 	const cleaned = lines.map((line) => line.trim()).filter(Boolean);
 	const bulleted = cleaned.filter((line) => BULLET_PATTERN.test(line));

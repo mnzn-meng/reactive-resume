@@ -378,8 +378,8 @@ async function parsePdf(input: ParsePdfInput): Promise<ResumeData> {
 }
 
 /**
- * The addresses behind a PDF's links ("LinkedIn" linking to the profile): a model reading the page sees only the
- * words. Best effort; an unreadable file still imports.
+ * The addresses behind a PDF's link labels: a model reading the page sees only the words.
+ * Best effort; an unreadable file still imports.
  */
 async function pdfLinks(file: z.infer<typeof fileInputSchema>, signal?: AbortSignal) {
 	try {

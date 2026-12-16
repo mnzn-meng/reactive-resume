@@ -1267,7 +1267,7 @@ describe.skipIf(!databaseUrl)("application lanes: persisted owner and workflow i
 		).rejects.toMatchObject({ code: "NOT_FOUND" });
 	});
 	it("matches legacy query URLs across lookup/create/import/update without losing distinct job identity", async () => {
-		const legacy = "https://jobs.example.test/job/legacy?jk=74&source=LinkedIn";
+		const legacy = "https://jobs.example.test/job/legacy?jk=74&source=Board";
 		const canonical = "https://jobs.example.test/job/legacy?jk=74";
 		// Seed an old row directly: matching must work without a migration or rewriting stored URLs.
 		await getDb()

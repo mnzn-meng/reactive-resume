@@ -57,7 +57,7 @@ describe("buildAccountZip", () => {
 		expect(unzipSync(buildAccountZip(base as never))).not.toHaveProperty("document-versions.json");
 	});
 
-	it("explains how to restore documents instead of treating an account zip as LinkedIn", async () => {
+	it("explains how to restore documents from an account zip", async () => {
 		const archive = buildAccountZip({
 			user: {},
 			resumes: [],

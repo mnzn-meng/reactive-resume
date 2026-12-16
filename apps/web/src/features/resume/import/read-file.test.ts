@@ -33,9 +33,9 @@ describe("detectJsonImportKind", () => {
 describe("detectImportKind", () => {
 	const file = (bytes: BlobPart, name: string, type = "") => new File([bytes], name, { type });
 
-	it("prefers LinkedIn for .zip and Word for other ZIP containers", async () => {
+	it("does not treat a named .zip as an importable format, but still reads Word ZIP containers", async () => {
 		const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
-		expect(await detectImportKind(file(zip, "Basic_LinkedInDataExport.zip"))).toBe("linkedin");
+		expect(await detectImportKind(file(zip, "resume.zip"))).toBeNull();
 		expect(await detectImportKind(file(zip, "resume.docx"))).toBe("docx");
 	});
 });

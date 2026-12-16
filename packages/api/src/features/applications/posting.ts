@@ -77,8 +77,6 @@ export async function searchJobPostings(query: string, { locations, ...context }
 function isListingUrl(url: string) {
 	try {
 		const { hostname, pathname } = new URL(url);
-		if (/(^|\.)linkedin\.com$/.test(hostname))
-			return pathname.startsWith("/jobs") && !pathname.startsWith("/jobs/view/");
 		if (/(^|\.)indeed\.com$/.test(hostname)) return pathname === "/jobs";
 		if (/(^|\.)glassdoor\.[a-z.]+$/.test(hostname)) return pathname.startsWith("/Job/");
 		if (
@@ -104,7 +102,6 @@ const POSTING_URLS = [
 	/^https:\/\/apply\.workable\.com\/([^/]+)\/j\/[\da-z]+/i,
 	/^https:\/\/jobs\.smartrecruiters\.com\/([^/]+)\/\d+/,
 	/^https:\/\/([^/.]+)\.wd\d+\.myworkdayjobs\.com\/.+\/job\//,
-	/^https:\/\/(?:[\w-]+\.)?linkedin\.com\/jobs\/view\/(?:.+-at-([\w-]+?)-)?\d+(?:[/?]|$)/,
 	/^https:\/\/([^/.]+)\.recruitee\.com\/o\//,
 	/^https:\/\/([^/.]+)\.jobs\.personio\.(?:de|com)\/job\/\d+/,
 	/^https:\/\/([^/.]+)\.teamtailor\.com\/jobs\/\d+/,

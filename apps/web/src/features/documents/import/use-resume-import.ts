@@ -50,9 +50,7 @@ function requireImportKind(kind: ImportKind | null, file: File): ImportKind {
 		// JSON is a supported type: say what's wrong with this JSON, not that the type is.
 		if (file.name.toLowerCase().endsWith(".json"))
 			throw new ImportError(t`This JSON isn't a 职页 or JSON Resume file.`);
-		throw new ImportError(
-			t`This file type can't be imported. Use a PDF, Word, 职页 or JSON Resume file, or a LinkedIn export (.zip).`,
-		);
+		throw new ImportError(t`This file type can't be imported. Use a PDF, Word, 职页 or JSON Resume file`);
 	}
 	return kind;
 }
@@ -149,7 +147,7 @@ export function useResumeImport({ initialFile, applicationId, locale }: ResumeIm
 			});
 			if (!current()) return;
 			// A PDF or Word file is read by a model or a heuristic: the user sees what came in, and what didn't,
-			// before anything is created. Structured files (JSON, LinkedIn) come in as they are.
+			// before anything is created. Structured files (JSON) come in as they are.
 			if (kind === "pdf" || kind === "docx") {
 				advance(1, t`file read`);
 				const source = await readImportSource(file, kind);

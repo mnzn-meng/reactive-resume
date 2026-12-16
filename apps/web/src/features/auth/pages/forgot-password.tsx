@@ -225,7 +225,7 @@ function WaysBackIn({ expired }: { expired: boolean }) {
 }
 
 // Brand names: not translated.
-const providerNames = { apple: "Apple", google: "Google", github: "GitHub", linkedin: "LinkedIn" } as const;
+const providerNames = { apple: "Apple", google: "Google", github: "GitHub" } as const;
 
 type PostForgotPasswordScreenProps = { onResend: () => Promise<void> };
 

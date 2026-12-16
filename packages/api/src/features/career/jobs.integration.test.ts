@@ -816,7 +816,7 @@ describe.skipIf(!databaseUrl)("durable career scheduling", () => {
 		const careers = (await import("./service")).careerService;
 		const url = "https://example.test/jobs/42";
 		fixture.search.mockResolvedValue([
-			{ title: "Reliability engineer at ACME | LinkedIn", url, description: "Maintain reliable services." },
+			{ title: "Reliability engineer at ACME | Indeed", url, description: "Maintain reliable services." },
 		]);
 		await schedule();
 		await run();

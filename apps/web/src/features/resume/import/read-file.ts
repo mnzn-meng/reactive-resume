@@ -12,13 +12,7 @@ import { client } from "@/libs/orpc/client";
 export { ImportError } from "./error";
 
 /** What a file holds, read from its bytes and shape rather than its extension or type. */
-export type ImportKind =
-	| "pdf"
-	| "docx"
-	| "linkedin"
-	| "reactive-resume-json"
-	| "reactive-resume-v4-json"
-	| "json-resume-json";
+export type ImportKind = "pdf" | "docx" | "reactive-resume-json" | "reactive-resume-v4-json" | "json-resume-json";
 
 type ResumeJsonKind = "reactive-resume-json" | "reactive-resume-v4-json" | "json-resume-json";
 
@@ -65,8 +59,8 @@ export async function detectImportKind(file: File): Promise<ImportKind | null> {
 		throw new ImportError(t`Legacy Word files aren't supported. Open the file in Word and save it as .docx first.`);
 	}
 
-	// Word documents are also ZIPs, so a bare "PK" header is ambiguous. LinkedIn's export is
-	// only ever named with a .zip extension, so check that first and let it win the tie.
+	// Word documents are also ZIPs, so a bare "PK" header is ambiguous. A named .zip is
+	// checked for an account archive; no ZIP-based resume format is supported any more.
 	if (name.endsWith(".zip") || mime === "application/zip") {
 		const { unzipSync } = await import("fflate");
 		let accountArchive = false;
@@ -79,14 +73,14 @@ export async function detectImportKind(file: File): Promise<ImportKind | null> {
 				},
 			});
 		} catch {
-			// The LinkedIn reader reports malformed archives when the file is read.
+			// An unreadable archive still isn't a supported resume format.
 		}
 		if (accountArchive) {
 			throw new ImportError(
 				t`Extract this account archive, then import a JSON file from its resumes or letters folder.`,
 			);
 		}
-		return "linkedin";
+		return null;
 	}
 
 	if (
@@ -129,7 +123,7 @@ function fileToBase64(file: File): Promise<string> {
 }
 
 /**
- * Reads a resume from a file. PDFs use the explicitly chosen AI or browser reader; Word needs a provider; LinkedIn exports and JSON never leave the browser. `onRead` reports the
+ * Reads a resume from a file. PDFs use the explicitly chosen AI or browser reader; Word needs a provider; JSON never leaves the browser. `onRead` reports the
  * end of the first step (the file's text is in hand) with a short note.
  */
 export async function readResumeFile(
@@ -148,13 +142,6 @@ export async function readResumeFile(
 		const text = await file.text();
 		options.onRead?.(t`JSON read`);
 		return parseResumeJson(text, kind);
-	}
-
-	if (kind === "linkedin") {
-		const { parseLinkedInExport } = await import("@zhiye/import/linkedin");
-		const bytes = new Uint8Array(await file.arrayBuffer());
-		options.onRead?.(t`export opened`);
-		return parseLinkedInExport(bytes);
 	}
 
 	if (kind === "docx") {
@@ -207,7 +194,7 @@ export async function readResumeFile(
 
 /**
  * The file's own text and link targets, to review an import against before it's created: what the reader left out,
- * and profile addresses behind words like "LinkedIn". Null when the file can't be read this way (it never blocks).
+ * and link targets behind their labels. Null when the file can't be read this way (it never blocks).
  */
 export async function readImportSource(
 	file: File,

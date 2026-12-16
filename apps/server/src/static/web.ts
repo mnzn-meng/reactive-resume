@@ -152,7 +152,7 @@ const FEATURE_LIST = [
 	"Resume editor with a live page preview",
 	`${templateSchema.options.length} templates`,
 	"PDF, Word (DOCX), Markdown and JSON export",
-	"Import from PDF, LinkedIn and JSON Resume, or Word with an AI provider",
+	"Import from PDF and JSON Resume, or Word with an AI provider",
 	"ATS readability checker",
 	"Public or password-protected sharing links",
 	"A job application tracker",

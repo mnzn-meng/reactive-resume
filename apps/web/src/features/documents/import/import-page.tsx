@@ -47,7 +47,7 @@ type ImportPageProps = {
 
 /**
  * Import a resume: choose or drop a file, say how a PDF or Word file is read, watch it being read, then check what
- * was found before anything is created. JSON and LinkedIn files come in as they are and skip the review.
+ * was found before anything is created. JSON files come in as they are and skip the review.
  */
 export function ImportPage({ applicationId }: ImportPageProps) {
 	const navigate = useNavigate();
@@ -106,7 +106,7 @@ export function ImportPage({ applicationId }: ImportPageProps) {
 						lead={<Trans>Word files and scanned PDFs are read with AI.</Trans>}
 						onSetUp={() => setSettingUpAi(true)}
 					>
-						<Trans>PDF, JSON and LinkedIn files import on this device without it.</Trans>
+						<Trans>PDF and JSON files import on this device without it.</Trans>
 					</SetUpAiLine>
 				)}
 				<AiProviderLoadState state={providerState} />
@@ -377,11 +377,6 @@ function Choice({ step, canUseAi, creating, onRead, onChooseFile, onStartBlank, 
 						icon="file-pdf"
 						title={<Trans>Save it as a PDF, then choose the PDF</Trans>}
 						subtitle={<Trans>In Word: File › Save as › PDF. A PDF with real text is read on this device, free.</Trans>}
-					/>
-					<WayIn
-						icon="file-zip"
-						title={<Trans>Use your LinkedIn export</Trans>}
-						subtitle={<Trans>The data archive LinkedIn sends you is read on this device.</Trans>}
 					/>
 					<ListRow
 						render={<button type="button" disabled={creating} onClick={onStartBlank} />}
@@ -868,11 +863,6 @@ function Formats() {
 			name: "JSON Resume",
 			extension: ".json",
 			note: <Trans>The open format other resume builders export. Comes in exactly as it is.</Trans>,
-		},
-		{
-			name: t`LinkedIn export`,
-			extension: ".zip",
-			note: <Trans>The data archive LinkedIn sends you. Read on this device.</Trans>,
 		},
 	];
 

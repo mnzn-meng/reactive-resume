@@ -13,8 +13,6 @@ export function canonicalOpportunityUrl(value: string): string | null {
 		)
 			return null;
 		url.hash = "";
-		// A LinkedIn posting's query only tracks the click (refId, trackingId, position, pageNum, trk).
-		if (/(?:^|\.)linkedin\.com$/.test(host) && url.pathname.startsWith("/jobs/view/")) url.search = "";
 		const trackingKeys = Array.from(url.searchParams.keys()).filter((key) =>
 			/^(?:utm_|fbclid$|gclid$|msclkid$|gh_src$|trk$|refid$|trackingid$|source$|ref$|referrer$|token$|access_token$|auth$|authorization$|session$|sessionid$|session_id$|password$|key$|api_key$|signature$|expires$)/i.test(
 				key,

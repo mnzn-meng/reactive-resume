@@ -312,7 +312,7 @@ export const referenceItemSchema = baseItemSchema.extend({
 			"The name of the reference, or a note such as 'Available upon request'. Empty while the entry is a draft, which isn't printed.",
 		),
 	position: z.string().describe("The position or job title of the reference."),
-	website: itemWebsiteSchema.describe("The website or LinkedIn profile of the reference, if any."),
+	website: itemWebsiteSchema.describe("The website or professional profile of the reference, if any."),
 	phone: z.string().describe("The phone number of the reference."),
 	description: z
 		.string()

@@ -119,12 +119,6 @@ describe("readOpenPosting", () => {
 		["a closed posting", "https://lumen.example/careers/designer", [posting({ validThrough: "2020-01-01" })], null],
 		["a careers page", "https://lumen.example/careers", [], null],
 		["a Lever posting", "https://jobs.lever.co/lumen/0c5b9e8a-3f7e-4a43-9d36-0d4c1b1e2f3a", [], "lumen"],
-		[
-			"a LinkedIn posting",
-			"https://www.linkedin.com/jobs/view/senior-designer-at-simple-club-4264843261",
-			[],
-			"simple club",
-		],
 	])("%s: %j", async (_name, url, postings, expected) => {
 		vi.mocked(readPage).mockResolvedValue({
 			requestedUrl: url,
@@ -143,7 +137,7 @@ describe("readOpenPosting", () => {
 describe("posting retrieval", () => {
 	it("rejects a board search page instead of sending its many roles for extraction", async () => {
 		vi.mocked(readPage).mockResolvedValue({
-			requestedUrl: "https://www.linkedin.com/jobs/search/",
+			requestedUrl: "https://www.indeed.com/jobs",
 			content: "Many jobs",
 			format: "text",
 			retrievedAt: "2026-10-08T12:00:00Z",
@@ -152,18 +146,18 @@ describe("posting retrieval", () => {
 			completeness: "unknown",
 		});
 		await expect(
-			fetchJobPosting("https://www.linkedin.com/jobs/search/", { userId: "user", connection: null }),
+			fetchJobPosting("https://www.indeed.com/jobs", { userId: "user", connection: null }),
 		).rejects.toMatchObject({ reason: "not-a-page" });
 	});
 	it("omits aggregate search results while preserving individual postings", async () => {
 		vi.mocked(searchWeb).mockResolvedValue([
-			{ url: "https://www.linkedin.com/jobs/search/?keywords=designer", title: "Designer jobs" },
+			{ url: "https://www.indeed.com/jobs?q=designer", title: "Designer jobs" },
 			{ url: "https://jobs.lever.co/acme", title: "Acme roles" },
 			{ url: "https://board.example/designer", title: "100 Designer Jobs in Berlin" },
-			{ url: "https://www.linkedin.com/jobs/view/123456", title: "Designer at Acme" },
+			{ url: "https://acme.example/careers/designer", title: "Designer at Acme" },
 		]);
 		expect(await searchJobPostings("designer", { userId: "user", connection: null })).toEqual([
-			{ url: "https://www.linkedin.com/jobs/view/123456", title: "Designer at Acme", description: "" },
+			{ url: "https://acme.example/careers/designer", title: "Designer at Acme", description: "" },
 		]);
 	});
 	it.each(["broken JSON", { "@graph": { unrelated: true } }, { "@graph": "not an array" }, null])(

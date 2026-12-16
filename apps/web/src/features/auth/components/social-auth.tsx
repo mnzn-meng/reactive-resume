@@ -18,7 +18,7 @@ import { orpc } from "@/libs/orpc/client";
 import { sessionQueryKey } from "@/libs/root-context";
 
 type Providers = RouterOutput["auth"]["providers"]["list"];
-const SOCIAL = ["apple", "custom", "google", "github", "linkedin"] as const;
+const SOCIAL = ["apple", "custom", "google", "github"] as const;
 type Social = (typeof SOCIAL)[number];
 
 /** The providers this server offers besides a passkey, in the order the buttons show them. */
@@ -84,14 +84,12 @@ function SocialAuthButtons({ providers }: SocialAuthButtonsProps) {
 		custom: <Icon name="key" />,
 		google: <Icon name="google-logo" />,
 		github: <Icon name="github-logo" />,
-		linkedin: <Icon name="linkedin-logo" />,
 	};
 	const label: Record<Social, React.ReactNode> = {
 		apple: <Trans comment="Brand name label for Apple social sign-in button">Apple</Trans>,
 		custom: providers.custom,
 		google: <Trans comment="Brand name label for Google social sign-in button">Google</Trans>,
 		github: <Trans comment="Brand name label for GitHub social sign-in button">GitHub</Trans>,
-		linkedin: <Trans comment="Brand name label for LinkedIn social sign-in button">LinkedIn</Trans>,
 	};
 
 	return (

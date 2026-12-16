@@ -99,7 +99,7 @@ export function handleLlms() {
 		"",
 		"- Price: free, every feature.",
 		"- Export: PDF, Word (DOCX), Markdown and JSON.",
-		"- Import: PDF, LinkedIn data export, JSON Resume, 职页 JSON; Word files with an AI provider.",
+		"- Import: PDF, JSON Resume, 职页 JSON; Word files with an AI provider.",
 		"- Private by default: a resume stays in the account and is never published to a link.",
 		"- AI: optional, with the user's own API key (OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama and others). Nothing is sent to an AI service without one.",
 		"- Also includes: a job application tracker, version history and passkeys.",
