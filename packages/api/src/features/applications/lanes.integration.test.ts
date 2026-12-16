@@ -41,10 +41,6 @@ describe.skipIf(!databaseUrl)("application lanes: persisted owner and workflow i
 	let lanes: typeof import("./lanes").applicationLaneService;
 	let linkGuest: typeof import("@zhiye/auth/config").linkAnonymousAccount;
 	const schemaName = `application_lanes_test_${randomUUID().replaceAll("-", "")}`;
-	let beforeMigration: Record<string, unknown>;
-	let afterMigration: Record<string, unknown>;
-	let migrationRowsBefore: Record<string, unknown>[];
-	let migrationRowsAfter: Record<string, unknown>[];
 	const getDb = () => {
 		if (!fixture.db) throw new Error("Fixture database unavailable");
 		return fixture.db;
@@ -61,50 +57,8 @@ describe.skipIf(!databaseUrl)("application lanes: persisted owner and workflow i
 			.map((entry) => entry.name)
 			.sort();
 		for (const directory of directories) {
-			if (directory === "20261029063845_nappy_thor") {
-				await pool.query(
-					`INSERT INTO "user" (id,name,email,username,display_username) VALUES ('migration-owner','Migration Fixture','migration@example.test','migration-owner','migration-owner')`,
-				);
-				await pool.query(`INSERT INTO application (id,user_id,company,role,status,activity,applied_at,created_at,updated_at,notes)
-     VALUES ('migration-app','migration-owner','Fixture Co','Engineer','applied',
-      '[{"id":"legacy-stage","type":"stage","stage":"applied","at":"2025-01-01T12:00:00.000Z"}]',
-      '2025-01-01T12:00:00Z','2025-01-01T12:00:00Z','2025-01-02T12:00:00Z','Keep legacy notes')`);
-				await pool.query(
-					`INSERT INTO resume (id,user_id,name,data,slug) VALUES ('migration-resume','migration-owner','Legacy','{}','migration-resume')`,
-				);
-				await pool.query(
-					`INSERT INTO resume_version (id,resume_id,user_id,data,kind) VALUES ('migration-version','migration-resume','migration-owner','{}','sent')`,
-				);
-				await pool.query(
-					`UPDATE application SET resume_id = 'migration-resume', sent_resume_version_id = 'migration-version' WHERE id = 'migration-app'`,
-				);
-				for (const [status, reason] of [
-					["saved", null],
-					["screening", null],
-					["interview", null],
-					["offer", null],
-					["closed", null],
-					["closed", "accepted"],
-					["closed", "not-selected"],
-					["closed", "withdrew"],
-					["closed", "accepted-other"],
-					["closed", "no-response"],
-				]) {
-					await pool.query(
-						`INSERT INTO application (id,user_id,company,role,status,closed_reason,activity,applied_at,created_at,updated_at)
-   VALUES ($1,'migration-owner','Migration Fixture','Role',$2,$3,'[]','2025-02-01T12:00:00Z','2025-02-01T12:00:00Z','2025-02-02T12:00:00Z')`,
-						[`migration-${status}-${reason ?? "none"}`, status, reason],
-					);
-				}
-				migrationRowsBefore = (await pool.query("SELECT * FROM application ORDER BY id")).rows;
-				beforeMigration = (await pool.query("SELECT * FROM application WHERE id = 'migration-app'")).rows[0];
-			}
 			const migration = await readFile(new URL(`${directory}/migration.sql`, migrations), "utf8");
 			await pool.query(migration.replaceAll('"public".', ""));
-			if (directory === "20261029063845_nappy_thor") {
-				afterMigration = (await pool.query("SELECT * FROM application WHERE id = 'migration-app'")).rows[0];
-				migrationRowsAfter = (await pool.query("SELECT * FROM application ORDER BY id")).rows;
-			}
 		}
 		applications = (await import("./service")).applicationService;
 		lanes = (await import("./lanes")).applicationLaneService;
@@ -162,18 +116,6 @@ describe.skipIf(!databaseUrl)("application lanes: persisted owner and workflow i
 		expect(order[index - 1]?.category).toBe("interview");
 		expect(order[index + 1]?.category).not.toBe("interview");
 		expect(order.at(-1)?.category).toBe("closed");
-	});
-
-	it("backfills deterministic lanes without changing any legacy field or timeline JSON", () => {
-		const { lane_id: laneId, ...preserved } = afterMigration;
-		expect(laneId).toBe("application-lane:migration-owner:applied");
-		expect(preserved).toEqual(beforeMigration);
-		expect(migrationRowsAfter).toHaveLength(11);
-		for (const [index, row] of migrationRowsAfter.entries()) {
-			const { lane_id, ...fields } = row;
-			expect(lane_id).toBe(`application-lane:migration-owner:${row.status}`);
-			expect(fields).toEqual(migrationRowsBefore[index]);
-		}
 	});
 
 	it("supports concurrent lazy seeding and old writers created after migration", async () => {

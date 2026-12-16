@@ -1,1 +1,0 @@
-ALTER TABLE "agent_threads" DROP COLUMN "review_patches";

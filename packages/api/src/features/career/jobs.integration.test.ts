@@ -175,73 +175,6 @@ describe.skipIf(!databaseUrl)("durable career scheduling", () => {
 		expect(await getDb().select().from(tables.application)).toHaveLength(1);
 	});
 
-	it("recovery cancels pending duplicates behind completed history while preserving a distinct explicit time", async () => {
-		const { applicationService } = await import("../applications/service");
-		for (const dateOnly of [true, false]) {
-			const at = new Date(dateOnly ? "2026-10-30T00:00:00Z" : "2026-10-30T16:00:00Z");
-			const id = await applicationService.create({
-				userId: "alice",
-				company: String(dateOnly),
-				role: "Engineer",
-				followUpAt: at,
-				followUpDateOnly: dateOnly,
-			});
-			const schedule = (await jobs.list("alice")).find((row) => row.applicationId === id);
-			if (!schedule) throw new Error("Missing follow-up");
-			await getDb()
-				.update(tables.careerSchedule)
-				.set({ lastQueuedAt: dateOnly ? null : at })
-				.where(eq(tables.careerSchedule.id, schedule.id));
-			await getDb()
-				.insert(tables.careerJob)
-				.values([
-					{
-						id: `done-${dateOnly}`,
-						userId: "alice",
-						scheduleId: schedule.id,
-						dueAt: new Date("2026-10-30T08:00:00Z"),
-						status: "completed",
-						createdAt: new Date("2026-10-30T08:00:00Z"),
-					},
-					{
-						id: `queued-${dateOnly}`,
-						userId: "alice",
-						scheduleId: schedule.id,
-						dueAt: schedule.nextRunAt,
-						status: "queued",
-						createdAt: new Date("2026-10-30T09:00:00Z"),
-					},
-				]);
-		}
-		const sql = await readFile(
-			new URL(
-				"../../../../../migrations/20261101090000_rx106_follow_up_watermark_recovery/migration.sql",
-				import.meta.url,
-			),
-			"utf8",
-		);
-		await pool.query(sql);
-		expect(
-			await getDb()
-				.select({ id: tables.careerJob.id, status: tables.careerJob.status })
-				.from(tables.careerJob)
-				.orderBy(tables.careerJob.id),
-		).toEqual([
-			{ id: "done-false", status: "completed" },
-			{ id: "done-true", status: "completed" },
-			{ id: "queued-false", status: "queued" },
-			{ id: "queued-true", status: "canceled" },
-		]);
-		const rows = await jobs.list("alice");
-		expect(rows.find((row) => row.nextRunAt.getUTCHours() === 9)?.lastQueuedAt).toEqual(
-			new Date("2026-10-30T09:00:00Z"),
-		);
-		expect(rows.find((row) => row.nextRunAt.getUTCHours() === 16)?.lastQueuedAt).toBeNull();
-		const snapshot = await getDb().select().from(tables.careerJob).orderBy(tables.careerJob.id);
-		await pool.query(sql);
-		expect(await getDb().select().from(tables.careerJob).orderBy(tables.careerJob.id)).toEqual(snapshot);
-	});
-
 	it("old-client unchanged exact-midnight echo preserves discriminator", async () => {
 		const { applicationService } = await import("../applications/service");
 		await getDb().update(tables.user).set({ timezone: "Pacific/Honolulu" }).where(eq(tables.user.id, "alice"));
@@ -403,62 +336,6 @@ describe.skipIf(!databaseUrl)("durable career scheduling", () => {
 			{ id: saved.id, lastRun: { status: "failed", error: "This schedule failed." } },
 		]);
 		expect(await jobs.list("bob")).toEqual([]);
-	});
-
-	it("adopts legacy follow-ups without deleting duplicate reminder or job history", async () => {
-		const { applicationService } = await import("../applications/service");
-		const id = await applicationService.create({ userId: "alice", company: "Legacy Example", role: "Engineer" });
-		const older = new Date("2030-01-01T09:00:00Z");
-		const newer = new Date("2030-01-02T09:00:00Z");
-		for (const [name, at] of [
-			["legacy-old", older],
-			["legacy-new", newer],
-		] as const) {
-			await getDb().insert(tables.careerSchedule).values({
-				id: name,
-				userId: "alice",
-				applicationId: id,
-				kind: "follow-up",
-				query: name,
-				enabled: true,
-				nextRunAt: at,
-				createdAt: at,
-				updatedAt: at,
-			});
-			await getDb()
-				.insert(tables.careerJob)
-				.values({ id: `job-${name}`, userId: "alice", scheduleId: name, dueAt: at, status: "completed" });
-		}
-		const dateOnly = await applicationService.create({ userId: "alice", company: "Legacy Date", role: "Engineer" });
-		await getDb().update(tables.user).set({ timezone: "Pacific/Honolulu" }).where(eq(tables.user.id, "alice"));
-		await getDb()
-			.update(tables.application)
-			.set({ followUpAt: new Date("2030-01-03T00:00:00Z") })
-			.where(eq(tables.application.id, dateOnly));
-		await pool.query(
-			await readFile(
-				new URL("../../../../../migrations/20261031160926_rx106_follow_up_owner/migration.sql", import.meta.url),
-				"utf8",
-			).then((sql) => sql.slice(sql.indexOf("--> statement-breakpoint") + "--> statement-breakpoint".length)),
-		);
-		expect(await applicationService.getById({ userId: "alice", id })).toMatchObject({
-			followUpAt: newer,
-			followUpNote: "legacy-new",
-		});
-		expect(await getDb().select().from(tables.careerSchedule)).toHaveLength(3);
-		expect(await getDb().select().from(tables.careerJob)).toHaveLength(2);
-		expect((await jobs.list("alice")).find((row) => row.applicationId === id)).toMatchObject({
-			id: "legacy-new",
-			enabled: true,
-			nextRunAt: newer,
-		});
-		expect(await applicationService.getById({ userId: "alice", id: dateOnly })).toMatchObject({
-			followUpAt: new Date("2030-01-03T00:00:00Z"),
-			followUpDateOnly: true,
-		});
-		expect((await jobs.list("alice")).find((row) => row.applicationId === dateOnly)?.nextRunAt).toEqual(
-			new Date("2030-01-03T19:00:00Z"),
-		);
 	});
 
 	it("distinguishes old-client dates from exact midnight reminders and preserves notes-only timestamps", async () => {

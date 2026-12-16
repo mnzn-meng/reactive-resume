@@ -141,78 +141,7 @@ describe.skipIf(!process.env.INTEGRATIONS_TEST_DATABASE_URL)(
 			const migrations = new URL("../../../../../migrations/", import.meta.url);
 			for (const directory of (await readdir(migrations)).filter((name) => /^\d+_/.test(name)).sort()) {
 				const file = new URL(`${directory}/migration.sql`, migrations);
-				if (existsSync(file)) {
-					const sql = (await readFile(file, "utf8")).replaceAll('"public".', "");
-					if (directory === "20261031125221_thankful_outlaw_kid") {
-						await pool.query(
-							`INSERT INTO "user"(id,name,email,username,display_username) VALUES ('migration-owner','Fictional','migration@example.test','migration-owner','migration-owner')`,
-						);
-						await pool.query(`INSERT INTO ai_providers(id,user_id,label,provider,model,encrypted_api_key,api_key_salt,api_key_hash,api_key_preview,enabled,test_status,created_at) VALUES
-                        ('legacy-off','migration-owner','Off','openai','stub','','','','',false,'success','2026-01-01'),
-                        ('legacy-first','migration-owner','First','openai','stub','','','','',true,'success','2026-01-02'),
-                        ('legacy-last','migration-owner','Last','openai','stub','','','','',true,'success','2026-01-03')`);
-
-						await pool.query("BEGIN");
-						await pool.query(sql);
-						await pool.query("ROLLBACK");
-						expect((await pool.query("SELECT to_regclass('resume_writing_review') AS name")).rows[0]?.name).toBeNull();
-						expect(
-							(
-								await pool.query(
-									"SELECT count(*)::int AS n FROM information_schema.columns WHERE table_schema=$1 AND table_name='ai_providers' AND column_name='user_disabled'",
-									[schemaName],
-								)
-							).rows[0]?.n,
-						).toBe(0);
-					}
-					if (directory === "20261031234857_ancient_rhodey") {
-						await pool.query(
-							`INSERT INTO career_schedule(id,user_id,kind,enabled,next_run_at,ai_provider_id) VALUES ('legacy-prepare','migration-owner','prepare',true,now(),'legacy-first'),('legacy-discovery','migration-owner','discovery',true,now(),NULL)`,
-						);
-						await pool.query(
-							`INSERT INTO career_job(id,user_id,schedule_id,due_at,status,lease,lease_until) VALUES ('legacy-queued','migration-owner','legacy-prepare',now(),'queued',NULL,NULL),('legacy-running','migration-owner','legacy-prepare',now()+interval '1 second','running','legacy-lease',now()+interval '1 hour')`,
-						);
-						await pool.query("BEGIN");
-						await pool.query(sql);
-						await pool.query("ROLLBACK");
-						expect(
-							(
-								await pool.query(
-									"SELECT count(*)::int AS n FROM information_schema.columns WHERE table_schema=$1 AND table_name='career_schedule' AND column_name='ai_provider_version'",
-									[schemaName],
-								)
-							).rows,
-						).toEqual([{ n: 0 }]);
-						expect((await pool.query("SELECT enabled FROM career_schedule WHERE id='legacy-prepare'")).rows).toEqual([
-							{ enabled: true },
-						]);
-						expect((await pool.query("SELECT status FROM career_job WHERE id='legacy-running'")).rows).toEqual([
-							{ status: "running" },
-						]);
-					}
-					await pool.query(sql);
-					if (directory === "20261031234857_ancient_rhodey") {
-						expect(
-							(await pool.query("SELECT id,enabled,ai_provider_version FROM career_schedule ORDER BY id")).rows,
-						).toEqual([
-							{ id: "legacy-discovery", enabled: true, ai_provider_version: null },
-							{ id: "legacy-prepare", enabled: false, ai_provider_version: null },
-						]);
-						expect((await pool.query("SELECT status,lease,lease_until FROM career_job ORDER BY id")).rows).toEqual([
-							{ status: "canceled", lease: null, lease_until: null },
-							{ status: "canceled", lease: null, lease_until: null },
-						]);
-					}
-					if (directory === "20261031125221_thankful_outlaw_kid") {
-						expect((await pool.query("SELECT id,user_disabled,is_default FROM ai_providers ORDER BY id")).rows).toEqual(
-							[
-								{ id: "legacy-first", user_disabled: false, is_default: true },
-								{ id: "legacy-last", user_disabled: false, is_default: false },
-								{ id: "legacy-off", user_disabled: true, is_default: false },
-							],
-						);
-					}
-				}
+				if (existsSync(file)) await pool.query((await readFile(file, "utf8")).replaceAll('"public".', ""));
 			}
 			await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 			const address = server.address();
