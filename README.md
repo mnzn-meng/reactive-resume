@@ -61,14 +61,14 @@
 
 **导入、导出与分享**
 
-- 导入职页 JSON、JSON Resume、LinkedIn 数据导出、PDF 与 Word 文件
-- JSON、LinkedIn 与可读 PDF 的导入不依赖 AI；Word 导入需要已接入的服务商
+- 导入职页 JSON、JSON Resume、PDF 与 Word 文件
+- JSON 与可读 PDF 的导入不依赖 AI；Word 导入需要已接入的服务商
 - 简历可导出为 PDF、Word（DOCX）、Markdown 或 JSON
 - REST API，覆盖文档管理、导入、导出、检查与申请流程
 
 **隐私与掌控**
 
-- 没有追踪和广告；可导出账号数据或删除账号
+- 没有追踪和广告；可删除账号
 - 支持通行密钥（passkey）与关联的第三方登录
 - 英文与简体中文界面、浅色/深色/跟随系统主题，以及减少动态效果
 
