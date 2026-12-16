@@ -41,7 +41,7 @@ function lockConflictCode(error: unknown): string | undefined {
 	return undefined;
 }
 
-export async function runDatabaseMigrations() {
+async function runDatabaseMigrations() {
 	console.info("Running database migrations...");
 
 	const pool = new Pool({

@@ -1,27 +1,5 @@
 import type { ResumeDates, YearMonth } from "@zhiye/schema/resume/dates";
 
-// ponytail: Intl replaces the 12-line MONTH_NAMES array; pinned to en-US so output is stable
-const fmt = new Intl.DateTimeFormat("en-US", { month: "long" });
-
-function getMonthName(month: string | undefined): string {
-	const index = Number.parseInt(month ?? "1", 10) - 1;
-	if (index < 0 || index > 11) return "undefined";
-	return fmt.format(new Date(2000, index, 1));
-}
-
-/** Formats a partial ISO 8601 date (YYYY, YYYY-MM or YYYY-MM-DD) as "January 2024", or the year alone. */
-export function formatDate(date: string): string {
-	const parts = date.split("-");
-
-	if (parts.length >= 2) {
-		const [year, month] = parts;
-		return `${getMonthName(month)} ${year}`;
-	}
-
-	// YYYY only
-	return date;
-}
-
 /** The year and month of an ISO 8601 date ("2024-01-15" → "2024-01"); null when it isn't one. */
 function toYearMonth(date?: string): YearMonth | null {
 	const match = /^(\d{4})(?:-(0[1-9]|1[0-2]))?/.exec(date?.trim() ?? "");
